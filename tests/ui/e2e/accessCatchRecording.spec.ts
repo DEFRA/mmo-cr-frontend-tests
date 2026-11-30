@@ -15,6 +15,8 @@ const validCredentials = {
 const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD must be set in .env';
 
 test.describe('Access Catch Recording', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test(
     'Fisher signs in successfully',
     {

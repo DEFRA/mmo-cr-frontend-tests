@@ -4,6 +4,7 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { daysAgo } from '../helpers/catchRecordFlow';
 import { vessels } from '../../../test-data/testData';
 
 type DateParts = {
@@ -34,10 +35,8 @@ const dateOffsets = {
   futureEnd: { start: 0, end: 1 }
 } satisfies Record<string, TripDateOffsets>;
 
-const datePartsAtOffset = (offset: number): DateParts => {
-  const date = new Date();
-  date.setHours(12, 0, 0, 0);
-  date.setDate(date.getDate() + offset);
+const datePartsAtOffset = (offset: number, referenceDate: Date): DateParts => {
+  const date = daysAgo(-offset, referenceDate);
 
   return {
     day: String(date.getDate()),
@@ -46,13 +45,16 @@ const datePartsAtOffset = (offset: number): DateParts => {
   };
 };
 
-const tripDatesAtOffsets = ({ start, end }: TripDateOffsets): TripDates => ({
-  start: datePartsAtOffset(start),
-  end: datePartsAtOffset(end)
+const tripDatesAtOffsets = ({ start, end }: TripDateOffsets, referenceDate: Date): TripDates => ({
+  start: datePartsAtOffset(start, referenceDate),
+  end: datePartsAtOffset(end, referenceDate)
 });
 
 test.describe('Trip date validation', () => {
+  let referenceDate: Date;
+
   test.beforeEach(async ({ navigationFlow, tripDatePage }) => {
+    referenceDate = new Date();
     await test.step('The user signs in to the service', async () => {
       await navigationFlow.signIn({
         requiredCredentialsMessage:
@@ -79,14 +81,14 @@ test.describe('Trip date validation', () => {
     'Accepts a valid trip',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.validTrip);
+      const dates = tripDatesAtOffsets(dateOffsets.validTrip, referenceDate);
 
       await test.step('The trip start date is not in the future', async () => {
-        dates.start = datePartsAtOffset(-1);
+        dates.start = datePartsAtOffset(-1, referenceDate);
       });
 
       await test.step('The trip start date is no more than 365 days before the date of entry', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.validTrip.start);
+        dates.start = datePartsAtOffset(dateOffsets.validTrip.start, referenceDate);
       });
 
       await test.step('The trip end date is the same as or later than the trip start date', async () => {
@@ -94,7 +96,7 @@ test.describe('Trip date validation', () => {
       });
 
       await test.step('The trip length does not exceed 30 days', async () => {
-        dates.end = datePartsAtOffset(dateOffsets.validTrip.end);
+        dates.end = datePartsAtOffset(dateOffsets.validTrip.end, referenceDate);
       });
 
       await test.step('The user continues', async () => {
@@ -121,10 +123,10 @@ test.describe('Trip date validation', () => {
     'Rejects a trip start date more than 365 days ago',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.olderThan365Days);
+      const dates = tripDatesAtOffsets(dateOffsets.olderThan365Days, referenceDate);
 
       await test.step('The trip start date is more than 365 days before the date of entry', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.olderThan365Days.start);
+        dates.start = datePartsAtOffset(dateOffsets.olderThan365Days.start, referenceDate);
       });
 
       await test.step('The user continues', async () => {
@@ -149,11 +151,11 @@ test.describe('Trip date validation', () => {
     'Rejects a trip longer than 30 days',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.longerThan30Days);
+      const dates = tripDatesAtOffsets(dateOffsets.longerThan30Days, referenceDate);
 
       await test.step('The trip length exceeds 30 days', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.longerThan30Days.start);
-        dates.end = datePartsAtOffset(dateOffsets.longerThan30Days.end);
+        dates.start = datePartsAtOffset(dateOffsets.longerThan30Days.start, referenceDate);
+        dates.end = datePartsAtOffset(dateOffsets.longerThan30Days.end, referenceDate);
       });
 
       await test.step('The user continues', async () => {
@@ -180,11 +182,11 @@ test.describe('Trip date validation', () => {
     'Rejects an end date before the start date',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.endBeforeStart);
+      const dates = tripDatesAtOffsets(dateOffsets.endBeforeStart, referenceDate);
 
       await test.step('The trip end date is earlier than the trip start date', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.endBeforeStart.start);
-        dates.end = datePartsAtOffset(dateOffsets.endBeforeStart.end);
+        dates.start = datePartsAtOffset(dateOffsets.endBeforeStart.start, referenceDate);
+        dates.end = datePartsAtOffset(dateOffsets.endBeforeStart.end, referenceDate);
       });
 
       await test.step('The user continues', async () => {
@@ -211,10 +213,10 @@ test.describe('Trip date validation', () => {
     'Rejects a future trip start date',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.futureStart);
+      const dates = tripDatesAtOffsets(dateOffsets.futureStart, referenceDate);
 
       await test.step('The trip start date is in the future', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.futureStart.start);
+        dates.start = datePartsAtOffset(dateOffsets.futureStart.start, referenceDate);
       });
 
       await test.step('The user continues', async () => {
@@ -240,10 +242,10 @@ test.describe('Trip date validation', () => {
     'Accepts the 365-day boundary',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.exactly365Days);
+      const dates = tripDatesAtOffsets(dateOffsets.exactly365Days, referenceDate);
 
       await test.step('The trip start date is exactly 365 days before the date of entry', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.exactly365Days.start);
+        dates.start = datePartsAtOffset(dateOffsets.exactly365Days.start, referenceDate);
       });
 
       await test.step('All other trip date validations are satisfied', async () => {
@@ -271,14 +273,14 @@ test.describe('Trip date validation', () => {
     'Accepts the 30-day boundary',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.exactly30Days);
+      const dates = tripDatesAtOffsets(dateOffsets.exactly30Days, referenceDate);
 
       await test.step('The trip length is exactly 30 days', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.exactly30Days.start);
+        dates.start = datePartsAtOffset(dateOffsets.exactly30Days.start, referenceDate);
       });
 
       await test.step('All other trip date validations are satisfied', async () => {
-        dates.end = datePartsAtOffset(dateOffsets.exactly30Days.end);
+        dates.end = datePartsAtOffset(dateOffsets.exactly30Days.end, referenceDate);
       });
 
       await test.step('The user continues', async () => {
@@ -302,10 +304,10 @@ test.describe('Trip date validation', () => {
     'Accepts a same-day trip',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.sameDay);
+      const dates = tripDatesAtOffsets(dateOffsets.sameDay, referenceDate);
 
       await test.step('The trip start and end dates are the same', async () => {
-        dates.start = datePartsAtOffset(dateOffsets.sameDay.start);
+        dates.start = datePartsAtOffset(dateOffsets.sameDay.start, referenceDate);
       });
 
       await test.step('All other trip date validations are satisfied', async () => {
@@ -333,10 +335,10 @@ test.describe('Trip date validation', () => {
     'Rejects a future trip end date',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ tripDepartureDatePage, tripReturnDatePage }) => {
-      const dates = tripDatesAtOffsets(dateOffsets.futureEnd);
+      const dates = tripDatesAtOffsets(dateOffsets.futureEnd, referenceDate);
 
       await test.step('The trip end date is in the future', async () => {
-        dates.end = datePartsAtOffset(dateOffsets.futureEnd.end);
+        dates.end = datePartsAtOffset(dateOffsets.futureEnd.end, referenceDate);
       });
 
       await test.step('The user continues', async () => {

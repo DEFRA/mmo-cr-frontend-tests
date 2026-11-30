@@ -8,6 +8,8 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { signInData } from '../../../test-data/testData';
 
 test.describe('Create an account information panel', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test.beforeEach(async ({ navigationFlow }) => {
     await test.step('The user is on the Sign In screen', async () => {
       await navigationFlow.openSignIn();

@@ -74,12 +74,29 @@ export class NavigationFlow {
   }
 
   async signIn(options: SignInOptions = {}): Promise<void> {
-    const { signInPage, recordsPage } = this.pages;
+    const { homePage, signInPage, recordsPage } = this.pages;
 
     const email = options.email ?? process.env.CATCH_RECORDING_EMAIL ?? '';
     const password = options.password ?? process.env.CATCH_RECORDING_PASSWORD ?? '';
     if (options.requiredCredentialsMessage && (!email || !password)) {
       throw new Error(options.requiredCredentialsMessage);
+    }
+
+    const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
+    if (!hasCustomCredentials) {
+      await recordsPage.goto('/records');
+      await expect(
+        recordsPage.pageHeading().or(signInPage.pageHeading()).or(homePage.pageHeading()),
+        'Records, Sign in, or Home page heading to be visible'
+      ).toBeVisible();
+      if (await recordsPage.pageHeading().isVisible()) {
+        return;
+      }
+      if (await signInPage.pageHeading().isVisible()) {
+        await signInPage.login(email, password);
+        await recordsPage.expectOnPage();
+        return;
+      }
     }
 
     await this.openSignIn();

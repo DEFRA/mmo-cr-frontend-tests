@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { errors, expect, type Locator, type Page } from '@playwright/test';
 
 export const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -129,6 +130,18 @@ export abstract class BasePage {
 
   async expectUrl(url: string | RegExp) {
     await expect(this.page, `Page to have url ${url}`).toHaveURL(url);
+  }
+
+  /**
+   * Assert the current page has no WCAG 2.2 AA accessibility violations.
+   */
+  async expectNoAccessibilityViolations(options: { exclude?: string[] } = {}) {
+    let builder = new AxeBuilder({ page: this.page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']);
+    for (const selector of options.exclude ?? []) {
+      builder = builder.exclude(selector);
+    }
+    const results = await builder.analyze();
+    expect(results.violations, 'Expected no WCAG 2.2 AA accessibility violations').toEqual([]);
   }
 }
 

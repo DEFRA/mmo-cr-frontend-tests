@@ -18,13 +18,30 @@ export abstract class BaseApi {
     }
   }
 
+  private async executeWithDnsRetry(execute: () => Promise<APIResponse>): Promise<APIResponse> {
+    const maxAttempts = 4;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await execute();
+      } catch (error) {
+        // The test environment's DNS intermittently fails to resolve; retry with a growing back-off
+        const message = error instanceof Error ? error.message : String(error);
+        const isDnsFailure = message.includes('ENOTFOUND') || message.includes('EAI_AGAIN');
+        if (!isDnsFailure || attempt === maxAttempts) {
+          throw error;
+        }
+        await new Promise((resolve) => setTimeout(resolve, attempt * 3_000));
+      }
+    }
+  }
+
   private async send(method: string, url: string, execute: () => Promise<APIResponse>): Promise<APIResponse> {
     if (!this.isInsideTest()) {
-      return execute();
+      return this.executeWithDnsRetry(execute);
     }
 
     return test.step(`${method} ${url}`, async () => {
-      const response = await execute();
+      const response = await this.executeWithDnsRetry(execute);
       await test.step(`Response: ${response.status()} ${response.statusText()}`, () => {});
       return response;
     });

@@ -23,7 +23,12 @@ const testFavourites: Favourites = {
   species: [catchSpecies.cod.name]
 };
 
-type TripScenario = { tripType: string; uat: string; tripDates?: TripDates; tripStepTitle: string };
+type TripScenario = {
+  tripType: string;
+  uat: string;
+  multiDayOffsets?: { departure: number; return: number };
+  tripStepTitle: string;
+};
 
 const tripScenarios: TripScenario[] = [
   { tripType: 'same-day', uat: 'UAT-04', tripStepTitle: 'My trip started and finished today' },
@@ -31,7 +36,7 @@ const tripScenarios: TripScenario[] = [
     tripType: 'multi-day',
     uat: 'UAT-05',
     // Departure two days ago, return yesterday
-    tripDates: { departureDate: daysAgo(2), returnDate: daysAgo(1) },
+    multiDayOffsets: { departure: 2, return: 1 },
     tripStepTitle: 'My trip did not start and finish today'
   }
 ];
@@ -43,7 +48,7 @@ test.describe('Create Catch Record', () => {
     test.slow();
   });
 
-  for (const { tripType, uat, tripDates, tripStepTitle } of tripScenarios) {
+  for (const { tripType, uat, multiDayOffsets, tripStepTitle } of tripScenarios) {
     test(
       `Submit a ${tripType} trip`,
       {
@@ -59,6 +64,13 @@ test.describe('Create Catch Record', () => {
         submittedRecordPage,
         navigationFlow
       }) => {
+        const referenceDate = new Date();
+        const resolvedTripDates: TripDates | undefined = multiDayOffsets
+          ? {
+              departureDate: daysAgo(multiDayOffsets.departure, referenceDate),
+              returnDate: daysAgo(multiDayOffsets.return, referenceDate)
+            }
+          : undefined;
         let reference = '';
 
         await test.step('I am signed in', async () => {
@@ -67,7 +79,7 @@ test.describe('Create Catch Record', () => {
         });
 
         await test.step(tripStepTitle, async () => {
-          // Trip dates are computed at runtime from today's date
+          // Trip dates are anchored to a single UK-time snapshot per test
         });
 
         await test.step('I create a new catch record', async () => {
@@ -76,8 +88,8 @@ test.describe('Create Catch Record', () => {
         });
 
         await test.step('I enter the trip dates', async () => {
-          if (tripDates) {
-            await catchRecordFlow.enterMultiDayTrip(tripDates);
+          if (resolvedTripDates) {
+            await catchRecordFlow.enterMultiDayTrip(resolvedTripDates);
           } else {
             await catchRecordFlow.enterSameDayTrip();
           }
@@ -96,7 +108,7 @@ test.describe('Create Catch Record', () => {
         });
 
         await test.step(`The ${tripType} trip should be recorded successfully`, async () => {
-          const tripEndDate = tripDates?.returnDate ?? new Date();
+          const tripEndDate = resolvedTripDates?.returnDate ?? daysAgo(0, referenceDate);
           await navigationFlow.openRecords();
           await expect(
             recordsPage.recordStatus(reference),

@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { apiAuthHeaders } from './services/apiContext';
 
@@ -22,6 +22,13 @@ const baseURL = environmentUrls[environmentName as keyof typeof environmentUrls]
 const apiBaseURL = process.env.CATCH_RECORDING_API_BASE_URL || baseURL;
 
 const hdViewport = { width: 1280, height: 720 };
+const authFile = resolve(__dirname, `playwright/.auth/user-${environmentName}.json`);
+
+/* Ensure storageState file exists even when a targeted --grep skips the setup project. */
+if (!existsSync(authFile)) {
+  mkdirSync(dirname(authFile), { recursive: true });
+  writeFileSync(authFile, JSON.stringify({ cookies: [], origins: [] }));
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -58,31 +65,41 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry'
+    /* Collect trace when retrying the failed test on CI, or retain failures locally. See https://playwright.dev/docs/trace-viewer */
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure'
   },
 
   /* Configure projects for the supported desktop browsers. */
   projects: [
     {
+      name: 'setup',
+      testDir: './tests',
+      testMatch: /auth\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport }
+    },
+    {
       name: 'Chrome',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport }
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport, storageState: authFile }
     },
     {
       name: 'Edge',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: hdViewport }
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: hdViewport, storageState: authFile }
     },
     {
       name: 'Firefox',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Firefox'], viewport: hdViewport }
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Firefox'], viewport: hdViewport, storageState: authFile }
     },
     {
       name: 'Safari',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Safari'], viewport: hdViewport }
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Safari'], viewport: hdViewport, storageState: authFile }
     },
     {
       name: 'api',

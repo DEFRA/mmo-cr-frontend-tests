@@ -9,6 +9,7 @@ import { BasePage } from './basePage';
  * @since 2026-09-03
  */
 export class HomePage extends BasePage {
+  public readonly mainContent = (): Locator => this.page.getByRole('main');
   public readonly startNowButton = (): Locator => this.page.getByRole('button', { name: 'Start now' });
   public readonly privacyPolicyLink = (): Locator => this.page.getByRole('link', { name: 'Privacy policy' });
   public readonly privacyNoticeLink = (): Locator => this.page.getByRole('link', { name: 'Privacy notice' });

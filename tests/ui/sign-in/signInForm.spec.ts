@@ -13,7 +13,9 @@ const validCredentials = {
 };
 const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD must be set in .env';
 
-test.describe.skip('Sign in form', () => {
+test.describe('Sign in form', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test.beforeEach(async ({ navigationFlow }) => {
     await test.step('The user is on the Sign In screen', async () => {
       await navigationFlow.openSignIn();
@@ -110,9 +112,16 @@ test.describe.skip('Sign in form', () => {
     }
   );
 
-  test(
+  // Blocked: test environment auth stub redirects to /records without validating credentials (same as UAT-02)
+  test.fixme(
     'Displays an error when sign-in credentials are invalid',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Defect',
+        description: 'Sign-in credential validation bypassed by test environment auth stub'
+      }
+    },
     async ({ signInPage }) => {
       await test.step('The user enters incorrect credentials and taps Sign in', async () => {
         await signInPage.login(signInData.unregisteredCredentials.email, signInData.unregisteredCredentials.password);

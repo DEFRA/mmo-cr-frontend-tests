@@ -14,6 +14,8 @@
     "test:ui:all": "playwright test --project=Chrome --project=Edge --project=Firefox --project=Safari",
     "test:api": "playwright test --project=api",
     "test:pipeline": "playwright test --project=Chrome --project=api",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "tsc --noEmit",
@@ -26,6 +28,7 @@
     "generate:report": "allure generate allure-results --clean -o allure-report && allure open allure-report"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
     "allure-commandline": "2.46.1",

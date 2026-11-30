@@ -44,10 +44,22 @@ export const noFavourites: Favourites = { ports: [], gears: [], species: [] };
 
 export { recordReferencePattern } from '../../../pages/tripDatePage';
 
-export const daysAgo = (days: number): Date => {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date;
+const londonDatePartsFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric'
+});
+
+/**
+ * Return a local-noon Date for the UK (Europe/London) calendar day `days` before `referenceDate`.
+ */
+export const daysAgo = (days: number, referenceDate: Date = new Date()): Date => {
+  const parts = londonDatePartsFormatter.formatToParts(referenceDate);
+  const day = Number(parts.find((part) => part.type === 'day')?.value);
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const year = Number(parts.find((part) => part.type === 'year')?.value);
+  return new Date(year, month - 1, day - days, 12, 0, 0);
 };
 
 // Check your details shows dates as "14 November 2026"
