@@ -40,7 +40,7 @@ First read [playwright-tests.instructions.md](../instructions/playwright-tests.i
 ## Workflow
 
 1. **Capture:** Treat pasted Gherkin/AC as a planning request. Ask for `CRAR-<number>` if missing (if running as subagent, list as an open question). Draft Given/When/Then from AC if needed (include error/edge cases and `Cymraeg` where supported).
-2. **Research:** Search `tests/ui/` and `tests/api/` for overlap (extend rather than duplicate). Read target `pages/`, `tests/ui/helpers/`, and `fixtures/commonfixture.ts`; map every step to existing methods (or plan new helper/page-object additions) and verify planned code follows all conventions (no `.goto()`, no `waitForLoadState()`, no unused code, JSDoc headers). Flag ambiguous/contradictory/untestable AC.
+2. **Research:** Search `tests/ui/` and `tests/api/` for overlap (extend rather than duplicate). Read target `pages/`, `tests/ui/helpers/`, and `fixtures/commonfixture.ts`; map every step to existing methods (or plan new helper/page-object additions) and verify planned code follows all conventions (no `.goto()`, no `waitForLoadState()`, no unused code, JSDoc headers). For UI specs, plan `test.use(user1)` (or `user2`–`user4`) on authenticated `test.describe` blocks or `test.use({ storageState: { cookies: [], origins: [] } })` on unauthenticated/sign-out blocks, `daysAgo(..., referenceDate)` per-test date snapshots when using relative dates, and `expectNoAccessibilityViolations()` / `toMatchAriaSnapshot()` where appropriate. Flag ambiguous/contradictory/untestable AC.
 3. **Resolve gaps:** Check repo evidence first, then live app via Playwright MCP; mark anything unverified as `UNVERIFIED` (never guess).
 4. **Write plan:** Save `test-cases/CRAR-<number>_<kebab-description>.md` (or `test-cases/<kebab-feature>_<YYYY-MM-DD>.md` if no ticket) with `Status: Draft` using the template below, then run `npx prettier --write <plan file>`.
 5. **Request approval:** Report plan path, summary (scenarios, target files, new/`UNVERIFIED` items, open questions), and ask for approval (or return summary if subagent). Stop.
@@ -102,7 +102,7 @@ First read [playwright-tests.instructions.md](../instructions/playwright-tests.i
 ## Proposed spec
 
 ```ts
-<Complete spec formatted per .prettierrc.json>
+<Complete spec formatted per .prettierrc.json (import { expect, test, user1 } from '...'; include test.use(user1) or empty storageState as appropriate)>
 ```
 
 ## Tags

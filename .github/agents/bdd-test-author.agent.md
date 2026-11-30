@@ -32,8 +32,8 @@ On failure: edit nothing, explain what is missing, and defer to **Playwright BDD
    - **Files:** Only Target files changed since baseline.
    - **Scenarios & Background:** Exact titles/order; `Background` → `test.beforeEach` steps.
    - **Steps & Calls:** 1:1 `test.step` titles/order and calls matching Step mapping.
-   - **Assertions & Data:** Explicit `expect` only in `Then` with descriptive messages; values from `test-data/testData.ts`.
-   - **Tags & Conventions:** Matching tags; imports from `fixtures/commonfixture.ts`; no `page.locator`/`page.getBy*`, `.goto()`, sleeps, redundant `waitForLoadState()`, unused identifiers, or `test.only`.
+   - **Assertions & Data:** Explicit `expect` only in `Then` with descriptive messages; values from `test-data/testData.ts`; `daysAgo(days, referenceDate)` anchored to a per-test `referenceDate = new Date()` when computing trip dates.
+   - **Tags & Conventions:** Matching tags; imports from `fixtures/commonfixture.ts`; `test.use(user1)` (or `user2`–`user4`) on authenticated `test.describe` blocks or `test.use({ storageState: { cookies: [], origins: [] } })` on unauthenticated/sign-out blocks; no `page.locator`/`page.getBy*`, `.goto()`, sleeps, redundant `waitForLoadState()`, unused identifiers, or `test.only`.
 6. **Update plan:** Fill Implementation record (template below), set `Status: Implemented` (or `Status: Deviations found`), add Change log row, and run `npx prettier --write <plan file>`.
 
 ## Implementation record template
@@ -72,4 +72,4 @@ On failure: edit nothing, explain what is missing, and defer to **Playwright BDD
 ## Final summary
 
 - Plan path, new status, changed files, conformance results, deviations (if any), and checks run.
-- Run commands: `npx playwright test <spec path> --project=Chrome`, `--grep @<featureTag>`, `npm run test:ui:all`.
+- Run commands: `npx playwright test <spec path> --project=Chrome`, `--grep @<featureTag>`, `npm run test:smoke`, `npm run test:regression`, `npm run test:ui:all`.

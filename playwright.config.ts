@@ -22,7 +22,7 @@ const baseURL = environmentUrls[environmentName as keyof typeof environmentUrls]
 /* Falls back to the frontend baseURL when the API is served from the same host. */
 const apiBaseURL = process.env.CATCH_RECORDING_API_BASE_URL || baseURL;
 
-const hdViewport = { width: 1280, height: 720 };
+const hdViewport = { width: 1920, height: 1080 };
 const configuredAccounts = getConfiguredTestAccounts();
 const parallelWorkers = configuredAccounts.length > 1 ? configuredAccounts.length : 1;
 

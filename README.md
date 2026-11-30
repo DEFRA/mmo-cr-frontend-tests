@@ -58,7 +58,9 @@ npx playwright install firefox webkit chrome msedge
 
 Copy `.env.example` to `.env` (loaded automatically by [playwright.config.ts](playwright.config.ts)) and set
 `CATCH_RECORDING_ENV` to `dev`, `test` or `prod` to choose the frontend under test (defaults to `test`). Set
-`CATCH_RECORDING_EMAIL` and `CATCH_RECORDING_PASSWORD` for the test account used by the UI journeys.
+`CATCH_RECORDING_USER1_EMAIL` and `CATCH_RECORDING_USER1_PASSWORD` (or `CATCH_RECORDING_EMAIL` /
+`CATCH_RECORDING_PASSWORD`) for the primary UI test account, plus `CATCH_RECORDING_USER2_EMAIL`..`USER4` for
+parallel workers.
 
 | Command                   | Runs                                                       |
 | ------------------------- | ---------------------------------------------------------- |
@@ -71,12 +73,13 @@ Copy `.env.example` to `.env` (loaded automatically by [playwright.config.ts](pl
 | `npm run test:regression` | Tests tagged `@regression`                                 |
 
 UI tests run with one worker when a single test account is configured because tests mutate that account's
-favourites. To unlock parallel workers (`workers: 4+`) or target a specific account in a spec with
-`test.use(user1)` (or `user2`, `user3`, `user4`, `user('custom')`), configure accounts in `.env` using
-`CATCH_RECORDING_USER1_EMAIL` / `CATCH_RECORDING_USER1_PASSWORD` (through `USER20`, or `CATCH_RECORDING_ACCOUNTS`).
-`CATCH_RECORDING_EMAIL` / `CATCH_RECORDING_PASSWORD` remains supported as `user1`. When no `user` is pinned,
-workers scale automatically to the number of configured accounts and each worker is assigned its own account
-and `storageState` via `testInfo.parallelIndex`.
+favourites. Authenticated specs currently pin `test.use(user1)` from [fixtures/commonfixture.ts](fixtures/commonfixture.ts)
+and reuse the session saved by [tests/auth.setup.ts](tests/auth.setup.ts), while unauthenticated and sign-out
+specs isolate with `test.use({ storageState: { cookies: [], origins: [] } })`. To unlock parallel workers
+(`workers: 4+`) or target another account with `test.use(user2)`–`user4` (or `user('custom')`), configure
+`CATCH_RECORDING_USER1_EMAIL` / `CATCH_RECORDING_USER1_PASSWORD` (through `USER20`, or `CATCH_RECORDING_ACCOUNTS`)
+in `.env`; workers scale automatically to the number of configured accounts, and unpinned tests are assigned an
+account and `storageState` via `testInfo.parallelIndex`.
 
 Draft cleanup uses `catchRecordFlow.deleteCreatedDrafts()` to delete only drafts opened by the current
 test through `navigationFlow.openNewRecord()` (also used by `startCatchRecord()` and
@@ -93,8 +96,11 @@ npx playwright test tests/ui/favourites/createAndAmendFavourites.spec.ts
 
 ### Debugging local tests
 
+Failed tests automatically retain Playwright traces locally (`trace: 'retain-on-failure'`; `'on-first-retry'` on CI).
+
 ```bash
 npx playwright test --debug
+npx playwright show-trace test-results/<failed-test>/trace.zip
 ```
 
 ### Reports
@@ -112,6 +118,7 @@ npx playwright show-report # open the Playwright HTML report
 npm run format        # apply Prettier formatting
 npm run format:check  # check formatting
 npm run lint          # TypeScript type check (tsc --noEmit)
+npm run typecheck     # alias for tsc --noEmit
 ```
 
 The Husky pre-commit hook runs `format:check` and `lint`.
@@ -133,11 +140,15 @@ Use `navigationFlow`, `favouritesFlow`, `gearFlow`, `speciesFlow`, `mapFlow`, an
 to static helper methods. Each flow reuses the current test's page objects; calls take only the data they need.
 
 ```ts
-import { test } from '../../../fixtures/commonfixture';
+import { test, user1 } from '../../../fixtures/commonfixture';
 
-test('add a favourite gear', async ({ navigationFlow, favouritesFlow }) => {
-  await navigationFlow.signInAndOpenAccount();
-  await favouritesFlow.ensureGearAdded('Pots');
+test.describe('Favourite gear', () => {
+  test.use(user1);
+
+  test('add a favourite gear', async ({ navigationFlow, favouritesFlow }) => {
+    await navigationFlow.signInAndOpenAccount();
+    await favouritesFlow.ensureGearAdded('Pots');
+  });
 });
 ```
 
