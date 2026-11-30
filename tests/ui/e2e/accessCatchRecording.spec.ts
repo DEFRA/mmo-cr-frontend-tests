@@ -8,10 +8,6 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 import { errorMessages, signInData } from '../../../test-data/testData';
 
-const validCredentials = {
-  email: process.env.CATCH_RECORDING_EMAIL ?? '',
-  password: process.env.CATCH_RECORDING_PASSWORD ?? ''
-};
 const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD must be set in .env';
 
 test.describe('Access Catch Recording', () => {
@@ -23,9 +19,9 @@ test.describe('Access Catch Recording', () => {
       tag: ['@ui', '@smoke', '@signIn', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-01' }
     },
-    async ({ navigationFlow, signInPage, recordsPage }) => {
+    async ({ testAccount, navigationFlow, signInPage, recordsPage }) => {
       await test.step('I am a registered user', async () => {
-        test.skip(!validCredentials.email || !validCredentials.password, missingCredentialsReason);
+        test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
       });
 
       await test.step('I am on the Sign in screen', async () => {
@@ -33,8 +29,8 @@ test.describe('Access Catch Recording', () => {
       });
 
       await test.step('I enter valid sign-in details', async () => {
-        await signInPage.emailInput().fill(validCredentials.email);
-        await signInPage.passwordInput().fill(validCredentials.password);
+        await signInPage.emailInput().fill(testAccount!.email);
+        await signInPage.passwordInput().fill(testAccount!.password);
       });
 
       await test.step('I select Sign in', async () => {
@@ -60,7 +56,10 @@ test.describe('Access Catch Recording', () => {
     'Incorrect sign-in details',
     {
       tag: ['@ui', '@regression', '@signIn', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-02' }
+      annotation: [
+        { type: 'UAT', description: 'UAT-02' },
+        { type: 'Defect', description: 'Sign-in credential validation bypassed by test environment auth stub' }
+      ]
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('I am on the Sign in screen', async () => {

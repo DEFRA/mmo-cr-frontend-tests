@@ -5,6 +5,7 @@
  * @since 2026-10-27
  */
 import { expect } from '@playwright/test';
+import { type TestAccount } from '../../../utils/testAccounts';
 import { type AccountPage } from '../../../pages/accountPage';
 import { type AddGearPage } from '../../../pages/addGearPage';
 import { type AddPortPage } from '../../../pages/addPortPage';
@@ -54,7 +55,8 @@ export class NavigationFlow {
       catchNotLandedPage: CatchNotLandedPage;
       checkAnswersPage: CheckAnswersPage;
       addGearPage: AddGearPage;
-    }
+    },
+    private readonly defaultAccount?: TestAccount
   ) {}
 
   async openHomePage(): Promise<void> {
@@ -76,8 +78,8 @@ export class NavigationFlow {
   async signIn(options: SignInOptions = {}): Promise<void> {
     const { homePage, signInPage, recordsPage } = this.pages;
 
-    const email = options.email ?? process.env.CATCH_RECORDING_EMAIL ?? '';
-    const password = options.password ?? process.env.CATCH_RECORDING_PASSWORD ?? '';
+    const email = options.email ?? this.defaultAccount?.email ?? process.env.CATCH_RECORDING_EMAIL ?? '';
+    const password = options.password ?? this.defaultAccount?.password ?? process.env.CATCH_RECORDING_PASSWORD ?? '';
     if (options.requiredCredentialsMessage && (!email || !password)) {
       throw new Error(options.requiredCredentialsMessage);
     }

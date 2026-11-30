@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { apiAuthHeaders } from './services/apiContext';
+import { ensureAuthStorageFile, getAuthFilePath, getConfiguredTestAccounts } from './utils/testAccounts';
 
 const envFile = resolve(__dirname, '.env');
 
@@ -22,12 +23,12 @@ const baseURL = environmentUrls[environmentName as keyof typeof environmentUrls]
 const apiBaseURL = process.env.CATCH_RECORDING_API_BASE_URL || baseURL;
 
 const hdViewport = { width: 1280, height: 720 };
-const authFile = resolve(__dirname, `playwright/.auth/user-${environmentName}.json`);
+const configuredAccounts = getConfiguredTestAccounts();
+const parallelWorkers = configuredAccounts.length > 1 ? configuredAccounts.length : 1;
 
-/* Ensure storageState file exists even when a targeted --grep skips the setup project. */
-if (!existsSync(authFile)) {
-  mkdirSync(dirname(authFile), { recursive: true });
-  writeFileSync(authFile, JSON.stringify({ cookies: [], origins: [] }));
+/* Ensure storageState files exist for every worker even when a targeted --grep skips the setup project. */
+for (let index = 0; index < parallelWorkers; index++) {
+  ensureAuthStorageFile(getAuthFilePath(environmentName, index));
 }
 
 /**
@@ -37,12 +38,12 @@ export default defineConfig({
   testDir: './tests',
   timeout: 90_000,
   globalSetup: ['./allure-setup.ts', './reference-data-setup.ts'],
-  fullyParallel: false,
+  fullyParallel: parallelWorkers > 1,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  workers: 1,
+  workers: parallelWorkers,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     [
@@ -81,25 +82,25 @@ export default defineConfig({
       name: 'Chrome',
       testDir: './tests/ui',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport, storageState: authFile }
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport }
     },
     {
       name: 'Edge',
       testDir: './tests/ui',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: hdViewport, storageState: authFile }
+      use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: hdViewport }
     },
     {
       name: 'Firefox',
       testDir: './tests/ui',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Firefox'], viewport: hdViewport, storageState: authFile }
+      use: { ...devices['Desktop Firefox'], viewport: hdViewport }
     },
     {
       name: 'Safari',
       testDir: './tests/ui',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Safari'], viewport: hdViewport, storageState: authFile }
+      use: { ...devices['Desktop Safari'], viewport: hdViewport }
     },
     {
       name: 'api',

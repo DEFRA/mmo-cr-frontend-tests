@@ -7,10 +7,6 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 import { errorMessages, signInData } from '../../../test-data/testData';
 
-const validCredentials = {
-  email: process.env.CATCH_RECORDING_EMAIL ?? '',
-  password: process.env.CATCH_RECORDING_PASSWORD ?? ''
-};
 const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD must be set in .env';
 
 test.describe('Sign in form', () => {
@@ -73,11 +69,11 @@ test.describe('Sign in form', () => {
   test(
     'Leading and trailing spaces in the email address are removed',
     { tag: ['@ui', '@regression', '@signIn'] },
-    async ({ signInPage, recordsPage }) => {
-      test.skip(!validCredentials.email || !validCredentials.password, missingCredentialsReason);
+    async ({ testAccount, signInPage, recordsPage }) => {
+      test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
 
       await test.step('The user signs in with a valid email address surrounded by spaces', async () => {
-        await signInPage.login(`  ${validCredentials.email}  `, validCredentials.password);
+        await signInPage.login(`  ${testAccount!.email}  `, testAccount!.password);
       });
 
       await test.step('The user is signed in and taken to the home screen', async () => {
@@ -99,11 +95,11 @@ test.describe('Sign in form', () => {
   test(
     'Opens the records page when sign-in credentials are valid',
     { tag: ['@ui', '@smoke', '@signIn'] },
-    async ({ signInPage, recordsPage }) => {
-      test.skip(!validCredentials.email || !validCredentials.password, missingCredentialsReason);
+    async ({ testAccount, signInPage, recordsPage }) => {
+      test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
 
       await test.step('The user enters valid credentials and taps Sign in', async () => {
-        await signInPage.login(validCredentials.email, validCredentials.password);
+        await signInPage.login(testAccount!.email, testAccount!.password);
       });
 
       await test.step('The user is taken to the application home screen', async () => {

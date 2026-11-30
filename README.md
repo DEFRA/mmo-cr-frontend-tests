@@ -60,16 +60,21 @@ Copy `.env.example` to `.env` (loaded automatically by [playwright.config.ts](pl
 `CATCH_RECORDING_ENV` to `dev`, `test` or `prod` to choose the frontend under test (defaults to `test`). Set
 `CATCH_RECORDING_EMAIL` and `CATCH_RECORDING_PASSWORD` for the test account used by the UI journeys.
 
-| Command                 | Runs                                                       |
-| ----------------------- | ---------------------------------------------------------- |
-| `npm test`              | All projects: every browser project plus the `api` project |
-| `npm run test:ui`       | UI tests in Chrome only                                    |
-| `npm run test:ui:all`   | UI tests in Chrome, Edge, Firefox and Safari               |
-| `npm run test:api`      | API tests only                                             |
-| `npm run test:pipeline` | Chrome UI tests plus API tests (used by the CDP pipeline)  |
+| Command                   | Runs                                                       |
+| ------------------------- | ---------------------------------------------------------- |
+| `npm test`                | All projects: every browser project plus the `api` project |
+| `npm run test:ui`         | UI tests in Chrome only                                    |
+| `npm run test:ui:all`     | UI tests in Chrome, Edge, Firefox and Safari               |
+| `npm run test:api`        | API tests only                                             |
+| `npm run test:pipeline`   | Chrome UI tests plus API tests (used by the CDP pipeline)  |
+| `npm run test:smoke`      | Tests tagged `@smoke`                                      |
+| `npm run test:regression` | Tests tagged `@regression`                                 |
 
-UI tests run with one worker because they use the same account and mutate its favourites. Keep browser
-projects sequential; parallel execution requires isolated accounts for each worker.
+UI tests run with one worker when a single test account is configured because tests mutate that account's
+favourites. To unlock parallel workers (`workers: 4+`), configure additional accounts via
+`CATCH_RECORDING_EMAIL_1` / `CATCH_RECORDING_PASSWORD_1` (through `_20`) or `CATCH_RECORDING_ACCOUNTS`;
+workers scale automatically to the number of configured accounts, with each worker assigned its own account
+and `storageState` via `testInfo.parallelIndex`.
 
 Draft cleanup uses `catchRecordFlow.deleteCreatedDrafts()` to delete only drafts opened by the current
 test through `navigationFlow.openNewRecord()` (also used by `startCatchRecord()` and

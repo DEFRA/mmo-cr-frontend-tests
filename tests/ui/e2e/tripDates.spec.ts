@@ -28,8 +28,9 @@ test.describe('Trip Dates', () => {
       tripReturnDatePage,
       departurePortPage
     }) => {
-      const departureDate = daysAgo(2);
-      const returnDate = daysAgo(1);
+      const referenceDate = new Date();
+      const departureDate = daysAgo(2, referenceDate);
+      const returnDate = daysAgo(1, referenceDate);
 
       await test.step('My trip did not start and finish today', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
@@ -91,8 +92,9 @@ test.describe('Trip Dates', () => {
       annotation: { type: 'UAT', description: 'UAT-26' }
     },
     async ({ createdRecords, catchRecordFlow, tripDatePage, tripDepartureDatePage, tripReturnDatePage }) => {
-      const departureDate = daysAgo(2);
-      const earlierReturnDate = daysAgo(3);
+      const referenceDate = new Date();
+      const departureDate = daysAgo(2, referenceDate);
+      const earlierReturnDate = daysAgo(3, referenceDate);
 
       await test.step('My trip did not start and finish today', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));

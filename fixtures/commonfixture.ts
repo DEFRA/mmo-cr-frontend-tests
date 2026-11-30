@@ -31,6 +31,13 @@ import { AccountPage } from '../pages/accountPage';
 import { RemoveGearPage } from '../pages/removeGearPage';
 import { RemovePortPage } from '../pages/removePortPage';
 import { withSteps } from '../utils/withSteps';
+import {
+  ensureAuthStorageFile,
+  getAuthFilePath,
+  getConfiguredTestAccounts,
+  getTestAccount,
+  type TestAccount
+} from '../utils/testAccounts';
 import { MapFlow } from '../tests/ui/helpers/mapFlow';
 import { NavigationFlow } from '../tests/ui/helpers/navigationFlow';
 import { GearFlow } from '../tests/ui/helpers/gearFlow';
@@ -57,6 +64,7 @@ type CatchRecordSessionFixtures = {
 };
 
 type CommonFixtures = CatchRecordSessionFixtures & {
+  testAccount: TestAccount | undefined;
   signInPage: SigninPage;
   homePage: HomePage;
   recordsPage: RecordsPage;
@@ -96,6 +104,17 @@ type CommonFixtures = CatchRecordSessionFixtures & {
 };
 
 export const test = base.extend<CommonFixtures>({
+  storageState: async ({}, use, testInfo) => {
+    const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
+    const accounts = getConfiguredTestAccounts();
+    const accountIndex = accounts.length > 0 ? testInfo.parallelIndex % accounts.length : 0;
+    const authFile = getAuthFilePath(environmentName, accountIndex);
+    ensureAuthStorageFile(authFile);
+    await use(authFile);
+  },
+  testAccount: async ({}, use, testInfo) => {
+    await use(getTestAccount(testInfo.parallelIndex));
+  },
   allureContext: [
     async ({}, use, testInfo) => {
       await allure.parameter('Environment', process.env.CATCH_RECORDING_ENV ?? 'test');
@@ -182,6 +201,7 @@ export const test = base.extend<CommonFixtures>({
   },
   navigationFlow: async (
     {
+      testAccount,
       homePage,
       signInPage,
       accountPage,
@@ -205,26 +225,29 @@ export const test = base.extend<CommonFixtures>({
   ) => {
     await use(
       withSteps(
-        new NavigationFlow({
-          homePage,
-          signInPage,
-          accountPage,
-          recordsPage,
-          speciesSelectionPage,
-          addSpeciesPage,
-          statisticalAreaOtherPage,
-          addPortPage,
-          confirmSamePortPage,
-          selectVesselPage,
-          tripDatePage,
-          departurePortPage,
-          returnPortPage,
-          statisticalAreaPage,
-          gearSelectionPage,
-          addGearPage,
-          catchNotLandedPage,
-          checkAnswersPage
-        })
+        new NavigationFlow(
+          {
+            homePage,
+            signInPage,
+            accountPage,
+            recordsPage,
+            speciesSelectionPage,
+            addSpeciesPage,
+            statisticalAreaOtherPage,
+            addPortPage,
+            confirmSamePortPage,
+            selectVesselPage,
+            tripDatePage,
+            departurePortPage,
+            returnPortPage,
+            statisticalAreaPage,
+            gearSelectionPage,
+            addGearPage,
+            catchNotLandedPage,
+            checkAnswersPage
+          },
+          testAccount
+        )
       )
     );
   },
