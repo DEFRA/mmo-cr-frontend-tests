@@ -6,7 +6,7 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { gears, ports, errorMessages } from '../../../test-data/testData';
 
@@ -20,6 +20,7 @@ const absentFavourites: Favourites = {
 const isSeineNets = (name: string): boolean => name === gears.seineNets.name;
 
 test.describe('Add favourite gear', () => {
+  test.use(user1);
   test.use({ absentFavourites });
 
   // Requesting createdRecords signs in and restores the gear and drafts after each test

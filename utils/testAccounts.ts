@@ -2,13 +2,14 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 export type TestAccount = {
+  id: string;
   email: string;
   password: string;
 };
 
 const maxIndexedAccounts = 20;
 
-const isNonEmptyAccount = (account: Partial<TestAccount>): account is TestAccount =>
+const isNonEmptyAccount = (account: Partial<TestAccount>): account is Omit<TestAccount, 'id'> & { id?: string } =>
   Boolean(account.email?.trim() && account.password);
 
 const parseAccountsJson = (raw: string | undefined): TestAccount[] => {
@@ -25,38 +26,66 @@ const parseAccountsJson = (raw: string | undefined): TestAccount[] => {
   return parsed
     .filter((entry): entry is Partial<TestAccount> => typeof entry === 'object' && entry !== null)
     .filter(isNonEmptyAccount)
-    .map(({ email, password }) => ({ email: email.trim(), password }));
+    .map(({ id, email, password }, index) => ({
+      id: id?.trim() || `user${index + 1}`,
+      email: email.trim(),
+      password
+    }));
+};
+
+const readIndexedEnvAccount = (index: number): TestAccount | undefined => {
+  const userPrefix = `CATCH_RECORDING_USER${index}`;
+  const email =
+    process.env[`${userPrefix}_EMAIL`]?.trim() ||
+    process.env[`CATCH_RECORDING_EMAIL_${index}`]?.trim() ||
+    (index === 1 ? process.env.CATCH_RECORDING_EMAIL?.trim() : undefined);
+  const password =
+    process.env[`${userPrefix}_PASSWORD`] ||
+    process.env[`CATCH_RECORDING_PASSWORD_${index}`] ||
+    (index === 1 ? process.env.CATCH_RECORDING_PASSWORD : undefined);
+
+  if (!email || !password) return undefined;
+  return { id: `user${index}`, email, password };
 };
 
 /**
- * Return configured test accounts from `CATCH_RECORDING_ACCOUNTS` or
- * `CATCH_RECORDING_EMAIL`/`CATCH_RECORDING_PASSWORD` (and `_0`..`_20` indexed pairs).
+ * Return configured test accounts from `CATCH_RECORDING_ACCOUNTS`,
+ * `CATCH_RECORDING_USER<N>_EMAIL`/`_PASSWORD`, or `CATCH_RECORDING_EMAIL`/`_PASSWORD` (and `_1`..`_20`).
  */
 export const getConfiguredTestAccounts = (): TestAccount[] => {
-  const fromJson = parseAccountsJson(process.env.CATCH_RECORDING_ACCOUNTS);
-  const candidates: TestAccount[] = [...fromJson];
+  const candidates: TestAccount[] = [...parseAccountsJson(process.env.CATCH_RECORDING_ACCOUNTS)];
 
-  const primaryEmail = process.env.CATCH_RECORDING_EMAIL?.trim();
-  const primaryPassword = process.env.CATCH_RECORDING_PASSWORD;
-  if (primaryEmail && primaryPassword) {
-    candidates.push({ email: primaryEmail, password: primaryPassword });
-  }
-
-  for (let index = 0; index <= maxIndexedAccounts; index++) {
-    const email = process.env[`CATCH_RECORDING_EMAIL_${index}`]?.trim();
-    const password = process.env[`CATCH_RECORDING_PASSWORD_${index}`];
-    if (email && password) {
-      candidates.push({ email, password });
+  for (let index = 1; index <= maxIndexedAccounts; index++) {
+    const account = readIndexedEnvAccount(index);
+    if (account) {
+      candidates.push(account);
     }
   }
 
-  const uniqueByEmail = new Map<string, TestAccount>();
+  const uniqueById = new Map<string, TestAccount>();
   for (const account of candidates) {
-    if (!uniqueByEmail.has(account.email)) {
-      uniqueByEmail.set(account.email, account);
+    if (!uniqueById.has(account.id)) {
+      uniqueById.set(account.id, account);
     }
   }
-  return [...uniqueByEmail.values()];
+  return [...uniqueById.values()];
+};
+
+/**
+ * Return a specific named test account (e.g. `'user1'`, `'user2'`) from environment variables.
+ */
+export const getNamedTestAccount = (userId: string): TestAccount | undefined => {
+  const normalized = userId.trim().toLowerCase();
+  const configured = getConfiguredTestAccounts().find((account) => account.id.toLowerCase() === normalized);
+  if (configured) return configured;
+
+  const envKey = normalized.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  const email = process.env[`CATCH_RECORDING_${envKey}_EMAIL`]?.trim();
+  const password = process.env[`CATCH_RECORDING_${envKey}_PASSWORD`];
+  if (email && password) {
+    return { id: normalized, email, password };
+  }
+  return undefined;
 };
 
 /**
@@ -69,10 +98,12 @@ export const getTestAccount = (parallelIndex = 0): TestAccount | undefined => {
 };
 
 /**
- * Return the storageState file path for an environment and worker account index.
+ * Return the storageState file path for an environment and account identifier (e.g. `'user1'`).
  */
-export const getAuthFilePath = (environmentName: string, accountIndex = 0): string =>
-  resolve(__dirname, '..', 'playwright', '.auth', `user-${environmentName}-worker-${accountIndex}.json`);
+export const getAuthFilePath = (environmentName: string, accountId = 'user1'): string => {
+  const safeId = accountId.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+  return resolve(__dirname, '..', 'playwright', '.auth', `user-${environmentName}-${safeId}.json`);
+};
 
 /**
  * Ensure a storageState JSON file exists even if a targeted `--grep` skips the setup project.

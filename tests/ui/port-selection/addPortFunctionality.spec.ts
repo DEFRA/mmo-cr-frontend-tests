@@ -6,7 +6,7 @@
  * @author Hemasrivani07
  * @since 2026-11-24
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type Favourites, type TripDates, daysAgo } from '../helpers/catchRecordFlow';
 import { vessels, ports, checkAnswers, errorMessages } from '../../../test-data/testData';
 
@@ -40,6 +40,7 @@ const backNavigationScenarios: BackNavigationScenario[] = [
 ];
 
 test.describe('Select a previously used port or add another port', () => {
+  test.use(user1);
   test.describe('Add a port that is not among my previously used ports', () => {
     test.use({ testFavourites, absentFavourites });
 

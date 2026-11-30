@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type CatchRecordData, type Favourites } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas } from '../../../test-data/testData';
 
@@ -22,6 +22,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Submit Catch Record', () => {
+  test.use(user1);
   test.use({ testFavourites });
 
   // Blocked (OQ-1, OQ-2): post-submit confirmation not verified; no declaration checkbox on the live review page

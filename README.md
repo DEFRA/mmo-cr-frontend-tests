@@ -71,9 +71,11 @@ Copy `.env.example` to `.env` (loaded automatically by [playwright.config.ts](pl
 | `npm run test:regression` | Tests tagged `@regression`                                 |
 
 UI tests run with one worker when a single test account is configured because tests mutate that account's
-favourites. To unlock parallel workers (`workers: 4+`), configure additional accounts via
-`CATCH_RECORDING_EMAIL_1` / `CATCH_RECORDING_PASSWORD_1` (through `_20`) or `CATCH_RECORDING_ACCOUNTS`;
-workers scale automatically to the number of configured accounts, with each worker assigned its own account
+favourites. To unlock parallel workers (`workers: 4+`) or target a specific account in a spec with
+`test.use(user1)` (or `user2`, `user3`, `user4`, `user('custom')`), configure accounts in `.env` using
+`CATCH_RECORDING_USER1_EMAIL` / `CATCH_RECORDING_USER1_PASSWORD` (through `USER20`, or `CATCH_RECORDING_ACCOUNTS`).
+`CATCH_RECORDING_EMAIL` / `CATCH_RECORDING_PASSWORD` remains supported as `user1`. When no `user` is pinned,
+workers scale automatically to the number of configured accounts and each worker is assigned its own account
 and `storageState` via `testInfo.parallelIndex`.
 
 Draft cleanup uses `catchRecordFlow.deleteCreatedDrafts()` to delete only drafts opened by the current

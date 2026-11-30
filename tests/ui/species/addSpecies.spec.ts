@@ -6,7 +6,7 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { catchSpecies, errorMessages, gears, ports } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
@@ -27,6 +27,7 @@ const speciesCodeOf = (speciesName: string): string => {
 };
 
 test.describe('Add species to a catch record', () => {
+  test.use(user1);
   test.use({ testFavourites, absentFavourites });
 
   // Requesting createdRecords signs in and restores the favourites and drafts after each test

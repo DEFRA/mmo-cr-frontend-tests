@@ -56,7 +56,8 @@ export class NavigationFlow {
       checkAnswersPage: CheckAnswersPage;
       addGearPage: AddGearPage;
     },
-    private readonly defaultAccount?: TestAccount
+    private readonly defaultAccount?: TestAccount,
+    private readonly requestedUserId?: string
   ) {}
 
   async openHomePage(): Promise<void> {
@@ -78,10 +79,18 @@ export class NavigationFlow {
   async signIn(options: SignInOptions = {}): Promise<void> {
     const { homePage, signInPage, recordsPage } = this.pages;
 
-    const email = options.email ?? this.defaultAccount?.email ?? process.env.CATCH_RECORDING_EMAIL ?? '';
-    const password = options.password ?? this.defaultAccount?.password ?? process.env.CATCH_RECORDING_PASSWORD ?? '';
-    if (options.requiredCredentialsMessage && (!email || !password)) {
-      throw new Error(options.requiredCredentialsMessage);
+    const email =
+      options.email ??
+      this.defaultAccount?.email ??
+      (this.requestedUserId ? '' : (process.env.CATCH_RECORDING_EMAIL ?? ''));
+    const password =
+      options.password ??
+      this.defaultAccount?.password ??
+      (this.requestedUserId ? '' : (process.env.CATCH_RECORDING_PASSWORD ?? ''));
+    if ((!email || !password) && (options.requiredCredentialsMessage || this.requestedUserId)) {
+      throw new Error(
+        options.requiredCredentialsMessage ?? `Credentials for "${this.requestedUserId}" are not configured in .env`
+      );
     }
 
     const hasCustomCredentials = options.email !== undefined || options.password !== undefined;

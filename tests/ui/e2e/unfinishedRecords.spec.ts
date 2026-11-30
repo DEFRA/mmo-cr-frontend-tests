@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import {
   type CatchRecordData,
   type Favourites,
@@ -23,6 +23,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Unfinished Records', () => {
+  test.use(user1);
   test.use({ testFavourites });
 
   let firstDraft: MultiDayCatchRecordData;

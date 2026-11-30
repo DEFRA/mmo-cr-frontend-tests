@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { vessels, recordStatuses } from '../../../test-data/testData';
 
 // Table statuses seen in the test environment plus those listed in the status guidance (OQ-5)
@@ -14,6 +14,7 @@ const recordStatusPattern = /^\s*(Draft|Unsent|Submitted|Amended|Late)\s*$/;
 const draftRecordHref = /\/draft\?recordId=/;
 
 test.describe('View Catch Records', () => {
+  test.use(user1);
   let draftReference = '';
 
   test.beforeEach(async ({ navigationFlow, catchRecordFlow }) => {

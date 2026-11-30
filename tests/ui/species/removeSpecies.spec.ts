@@ -6,7 +6,7 @@
  * @author Randhir Patel
  * @since 2026-11-11
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { catchSpecies, gears, ports } from '../../../test-data/testData';
 
@@ -21,6 +21,7 @@ const testFavourites: Favourites = {
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
 
 test.describe('Remove species', () => {
+  test.use(user1);
   test.use({ testFavourites, absentFavourites });
 
   // Requesting createdRecords signs in and saves the species; its teardown removes only what it added

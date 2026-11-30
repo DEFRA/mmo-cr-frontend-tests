@@ -5,11 +5,12 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import type { FavouritesFlow } from '../helpers/favouritesFlow';
 import { vessels, ports, gears, catchSpecies, areas } from '../../../test-data/testData';
 
 test.describe('Account details and selections', () => {
+  test.use(user1);
   let accountReadyForCleanup = false;
 
   const removeAccountSelections = async (favouritesFlow: FavouritesFlow): Promise<void> => {

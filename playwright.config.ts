@@ -26,9 +26,13 @@ const hdViewport = { width: 1280, height: 720 };
 const configuredAccounts = getConfiguredTestAccounts();
 const parallelWorkers = configuredAccounts.length > 1 ? configuredAccounts.length : 1;
 
-/* Ensure storageState files exist for every worker even when a targeted --grep skips the setup project. */
-for (let index = 0; index < parallelWorkers; index++) {
-  ensureAuthStorageFile(getAuthFilePath(environmentName, index));
+/* Ensure storageState files exist for every configured account even when --grep skips setup. */
+if (configuredAccounts.length === 0) {
+  ensureAuthStorageFile(getAuthFilePath(environmentName, 'user1'));
+} else {
+  for (const account of configuredAccounts) {
+    ensureAuthStorageFile(getAuthFilePath(environmentName, account.id));
+  }
 }
 
 /**

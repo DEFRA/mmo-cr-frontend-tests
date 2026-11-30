@@ -16,22 +16,22 @@ setup.use({ storageState: { cookies: [], origins: [] } });
 
 if (configuredAccounts.length === 0) {
   setup('Authenticate test user and save storageState', { tag: ['@smoke', '@regression', '@e2e'] }, async () => {
-    const authFile = getAuthFilePath(environmentName, 0);
+    const authFile = getAuthFilePath(environmentName, 'user1');
     mkdirSync(dirname(authFile), { recursive: true });
     writeFileSync(authFile, JSON.stringify({ cookies: [], origins: [] }));
   });
 } else {
-  for (const [index, account] of configuredAccounts.entries()) {
+  for (const account of configuredAccounts) {
     const title =
       configuredAccounts.length === 1
         ? 'Authenticate test user and save storageState'
-        : `Authenticate test user ${index + 1} and save storageState`;
+        : `Authenticate ${account.id} and save storageState`;
 
     setup(
       title,
       { tag: ['@smoke', '@regression', '@e2e'] },
       async ({ page, navigationFlow, signInPage, recordsPage }) => {
-        const authFile = getAuthFilePath(environmentName, index);
+        const authFile = getAuthFilePath(environmentName, account.id);
         mkdirSync(dirname(authFile), { recursive: true });
 
         await navigationFlow.openSignIn();

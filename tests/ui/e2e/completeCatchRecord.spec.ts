@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test } from '../../../fixtures/commonfixture';
+import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type Favourites } from '../helpers/catchRecordFlow';
 import { vessels, ports, errorMessages } from '../../../test-data/testData';
 
@@ -13,6 +13,7 @@ const testFavourites: Favourites = { ports: [ports.first], gears: [], species: [
 const tripDateFieldAnchor = '#tripSameDate';
 
 test.describe('Complete Catch Record', () => {
+  test.use(user1);
   test.use({ testFavourites });
 
   test(

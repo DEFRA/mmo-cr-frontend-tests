@@ -34,7 +34,7 @@ import { withSteps } from '../utils/withSteps';
 import {
   ensureAuthStorageFile,
   getAuthFilePath,
-  getConfiguredTestAccounts,
+  getNamedTestAccount,
   getTestAccount,
   type TestAccount
 } from '../utils/testAccounts';
@@ -53,6 +53,8 @@ const pageObject =
   };
 
 type CatchRecordSessionFixtures = {
+  // Optional named test account from .env (e.g. test.use(user1)); defaults to worker parallelIndex account
+  testUser: string | undefined;
   // Favourites the account needs for the test; set per describe block with test.use({ testFavourites })
   testFavourites: Favourites;
   // Favourites that must not be saved during the test; removed at sign-in and restored afterwards
@@ -103,17 +105,24 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   catchRecordFlow: CatchRecordFlow;
 };
 
+export const user = (userId: string) => ({ testUser: userId }) as const;
+export const user1 = user('user1');
+export const user2 = user('user2');
+export const user3 = user('user3');
+export const user4 = user('user4');
+
 export const test = base.extend<CommonFixtures>({
-  storageState: async ({}, use, testInfo) => {
+  testUser: [undefined, { option: true }],
+  storageState: async ({ testUser }, use, testInfo) => {
     const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
-    const accounts = getConfiguredTestAccounts();
-    const accountIndex = accounts.length > 0 ? testInfo.parallelIndex % accounts.length : 0;
-    const authFile = getAuthFilePath(environmentName, accountIndex);
+    const accountId = testUser ?? getTestAccount(testInfo.parallelIndex)?.id ?? 'user1';
+    const authFile = getAuthFilePath(environmentName, accountId);
     ensureAuthStorageFile(authFile);
     await use(authFile);
   },
-  testAccount: async ({}, use, testInfo) => {
-    await use(getTestAccount(testInfo.parallelIndex));
+  testAccount: async ({ testUser }, use, testInfo) => {
+    const account = testUser ? getNamedTestAccount(testUser) : getTestAccount(testInfo.parallelIndex);
+    await use(account);
   },
   allureContext: [
     async ({}, use, testInfo) => {
@@ -201,6 +210,7 @@ export const test = base.extend<CommonFixtures>({
   },
   navigationFlow: async (
     {
+      testUser,
       testAccount,
       homePage,
       signInPage,
@@ -246,7 +256,8 @@ export const test = base.extend<CommonFixtures>({
             catchNotLandedPage,
             checkAnswersPage
           },
-          testAccount
+          testAccount,
+          testUser
         )
       )
     );
