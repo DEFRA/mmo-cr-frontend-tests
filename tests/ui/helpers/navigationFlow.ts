@@ -269,13 +269,6 @@ export class NavigationFlow {
     await statisticalAreaPage.clickOther();
   }
 
-  async openCheckAnswers(): Promise<void> {
-    const { checkAnswersPage } = this.pages;
-
-    await checkAnswersPage.goto('/check-answers');
-    await checkAnswersPage.expectOnPage();
-  }
-
   // Selects the departure and return ports, then lands on gear selection
   async selectDepartureAndReturnPorts(portName: string, returnPortName = ports.third): Promise<void> {
     const { addPortPage, confirmSamePortPage, departurePortPage, returnPortPage, gearSelectionPage } = this.pages;

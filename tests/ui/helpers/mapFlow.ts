@@ -45,7 +45,8 @@ export class MapFlow {
     return portName;
   }
 
-  async reloadMap(): Promise<void> {
+  // Used only to verify the route guard redirects to port entry when no departure port is declared
+  async openMapWithoutDeparturePort(): Promise<void> {
     await this.mapPage.goto('/statistical-area');
   }
 

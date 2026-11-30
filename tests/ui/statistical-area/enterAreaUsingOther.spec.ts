@@ -7,7 +7,7 @@
  */
 import { expect, test, user1 } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
-import { areas, checkAnswers, errorMessages, gears, ports } from '../../../test-data/testData';
+import { areas, catchSpecies, checkAnswers, errorMessages, gears, ports } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
 
 const searchTerm: string = searchTermFor(areas.validCode);
@@ -17,8 +17,8 @@ const coordinatesPattern: RegExp = /[-\u2212]?\d+\.\d+,\s*[-\u2212]?\d+\.\d+/;
 
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.fifth, ports.third] };
-// Gear the journey selects to reach the map; saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name] };
+// Gear and species favourites saved for the test and removed afterwards unless already saved
+const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
 
 test.describe('Enter statistical sub area using the Other option', () => {
   test.use(user1);
@@ -160,7 +160,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
   test(
     'Saves the area code when a suggested result is selected',
     { tag: ['@ui', '@smoke', '@statisticalAreaManualEntry'] },
-    async ({ navigationFlow, statisticalAreaOtherPage, speciesSelectionPage, checkAnswersPage }) => {
+    async ({ catchRecordFlow, statisticalAreaOtherPage, speciesSelectionPage, checkAnswersPage }) => {
       test.info().annotations.push({
         type: 'unverified',
         description: 'Check answers evidence covers the area code only; stored coordinates are not asserted'
@@ -186,7 +186,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
         await statisticalAreaOtherPage.clickSaveAndContinue();
         await speciesSelectionPage.expectOnPage();
 
-        await navigationFlow.openCheckAnswers();
+        await catchRecordFlow.completeSpeciesToReview([catchSpecies.cod]);
         await expect(
           checkAnswersPage.summaryValue(checkAnswers.summaryKeys.statisticalSubArea),
           `Summary value to contain text ${areas.validCode}`

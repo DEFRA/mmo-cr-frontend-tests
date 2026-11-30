@@ -83,7 +83,7 @@ test.describe('Unfinished Records', () => {
       });
 
       await test.step('My previously entered information should be retained', async () => {
-        await navigationFlow.openCheckAnswers();
+        await catchRecordFlow.continueSavedAnswersToReview();
         await expect(
           checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departureDate),
           'Summary value to have text'
@@ -112,7 +112,10 @@ test.describe('Unfinished Records', () => {
 
       // The service resumes at the trip-date question with the earlier answer selected (OQ-17)
       await test.step('I should continue from the appropriate point', async () => {
-        await checkAnswersPage.goBack();
+        await navigationFlow.openRecords();
+        await recordsPage.openRecord(reference);
+        await draftRecordPage.completeCatchRecordRadio().check();
+        await draftRecordPage.clickSaveAndContinue();
         await tripDatePage.expectOnPage();
         await expect(tripDatePage.pageHeading(), `Page heading to contain text ${reference}`).toContainText(reference);
         await expect(tripDatePage.noRadio(), 'No radio to be checked').toBeChecked();
@@ -200,7 +203,7 @@ test.describe('Unfinished Records', () => {
           tripDatePage.pageHeading(),
           `Page heading not to contain text ${secondReference}`
         ).not.toContainText(secondReference);
-        await navigationFlow.openCheckAnswers();
+        await catchRecordFlow.continueSavedAnswersToReview();
         await expect(
           checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnDate),
           'Summary value to have text'
