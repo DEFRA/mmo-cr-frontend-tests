@@ -318,13 +318,22 @@ export class CatchRecordFlow {
 
   // A resumed draft shows each answered question again; saving each one leads to "Check your details"
   async continueSavedAnswersToReview(): Promise<void> {
-    const { checkAnswersPage } = this.pages;
+    const { checkAnswersPage, statisticalAreaPage } = this.pages;
     const questionHeading = checkAnswersPage.page.getByRole('heading', { level: 1 });
+
+    if (!this.canvasProbeInstalled) {
+      await statisticalAreaPage.installCanvasProbe();
+      this.canvasProbeInstalled = true;
+    }
 
     for (let question = 0; question < maxQuestions; question++) {
       if (await checkAnswersPage.pageHeading().isVisible()) return;
       const currentQuestion = await questionHeading.innerText();
-      await checkAnswersPage.clickSaveAndContinue();
+      if (await statisticalAreaPage.pageHeading().isVisible()) {
+        await statisticalAreaPage.selectMiddleMapArea();
+      } else {
+        await checkAnswersPage.clickSaveAndContinue();
+      }
       await expect(questionHeading, 'Question heading not to have text').not.toHaveText(currentQuestion);
     }
     await checkAnswersPage.expectOnPage();

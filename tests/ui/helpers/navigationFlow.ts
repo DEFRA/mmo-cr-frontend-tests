@@ -95,19 +95,18 @@ export class NavigationFlow {
 
     const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
     if (!hasCustomCredentials) {
-      await recordsPage.goto('/records');
+      await this.openHomePage();
+      await homePage.startNowButton().click();
       await expect(
-        recordsPage.pageHeading().or(signInPage.pageHeading()).or(homePage.pageHeading()),
-        'Records, Sign in, or Home page heading to be visible'
+        recordsPage.pageHeading().or(signInPage.pageHeading()),
+        'Records or Sign in page heading to be visible'
       ).toBeVisible();
       if (await recordsPage.pageHeading().isVisible()) {
         return;
       }
-      if (await signInPage.pageHeading().isVisible()) {
-        await signInPage.login(email, password);
-        await recordsPage.expectOnPage();
-        return;
-      }
+      await signInPage.login(email, password);
+      await recordsPage.expectOnPage();
+      return;
     }
 
     await this.openSignIn();
