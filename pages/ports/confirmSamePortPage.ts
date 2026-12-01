@@ -16,8 +16,8 @@ export class ConfirmSamePortPage extends BasePage {
       )
     });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('common.yes'));
-  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('common.no'));
+  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('common.yes'), { exact: true });
+  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('common.no'), { exact: true });
 
   public readonly addAnotherPortButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('ports.addAnotherPort') });

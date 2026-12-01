@@ -12,8 +12,8 @@ export const recordReferencePattern = /GBR-[A-Z0-9]+-\d{6}-\d{6}/;
 export class TripDatePage extends BasePage {
   public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: this.t('tripDate.heading') });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('tripDate.yes'));
-  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('tripDate.no'));
+  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('tripDate.yes'), { exact: true });
+  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('tripDate.no'), { exact: true });
 
   async getRecordReference(): Promise<string> {
     const reference = (await this.pageHeading().innerText()).match(recordReferencePattern)?.[0];
