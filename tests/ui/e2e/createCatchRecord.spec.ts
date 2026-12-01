@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test } from '../../../fixtures/commonfixture';
 import {
   type Favourites,
   type GearCatch,
@@ -42,7 +42,6 @@ const tripScenarios: TripScenario[] = [
 ];
 
 test.describe('Create Catch Record', () => {
-  test.use(user1);
   test.use({ testFavourites });
 
   test.beforeEach(() => {

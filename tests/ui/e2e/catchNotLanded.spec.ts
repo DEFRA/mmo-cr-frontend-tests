@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test, user3 } from '../../../fixtures/commonfixture';
+import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, checkAnswers } from '../../../test-data/testData';
 
@@ -16,7 +16,6 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Catch Not Landed', () => {
-  test.use(user3);
   test.use({ testFavourites });
 
   test(

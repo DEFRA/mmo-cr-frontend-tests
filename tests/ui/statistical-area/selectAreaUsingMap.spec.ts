@@ -6,7 +6,7 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test, user4 } from '../../../fixtures/commonfixture';
+import { expect, test } from '../../../fixtures/commonfixture';
 import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
 import { type LandFeature, MapFlow, type SubrectangleReference } from '../helpers/mapFlow';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
@@ -66,7 +66,6 @@ const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, por
 const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
 
 test.describe('ICES statistical sub-rectangle map', () => {
-  test.use(user4);
   test.use({ testFavourites, absentFavourites });
 
   // Requesting createdRecords signs in and restores the favourites and drafts after each test

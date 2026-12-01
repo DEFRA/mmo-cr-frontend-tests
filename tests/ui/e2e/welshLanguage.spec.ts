@@ -5,10 +5,9 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { test, user4 } from '../../../fixtures/commonfixture';
+import { test } from '../../../fixtures/commonfixture';
 
 test.describe('Welsh Language', () => {
-  test.use(user4);
   // Blocked (OQ-11): /records?lang=cy returned HTTP 400 and no Welsh copy is available for the journey pages
   test.fixme(
     'Use service in Welsh',
