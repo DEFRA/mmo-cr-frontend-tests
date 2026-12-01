@@ -3,7 +3,7 @@
  * @author Hemasrivani07
  * @since 2026-11-17
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test, user4 } from '../../../fixtures/commonfixture';
 import { daysAgo } from '../helpers/catchRecordFlow';
 import { vessels } from '../../../test-data/testData';
 
@@ -51,7 +51,7 @@ const tripDatesAtOffsets = ({ start, end }: TripDateOffsets, referenceDate: Date
 });
 
 test.describe('Trip date validation', () => {
-  test.use(user1);
+  test.use(user4);
   let referenceDate: Date;
 
   test.beforeEach(async ({ navigationFlow, tripDatePage }) => {

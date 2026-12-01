@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test, user3 } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { gears, ports } from '../../../test-data/testData';
 
@@ -18,7 +18,7 @@ const absentFavourites: Favourites = {
 const gearDimensionText = (dimension: string): RegExp => new RegExp(`Gear dimension by number.*: ${dimension}`);
 
 test.describe('Remove favourite gear', () => {
-  test.use(user1);
+  test.use(user3);
   test.use({ absentFavourites });
 
   // Requesting createdRecords signs in and restores the gear and drafts after each test

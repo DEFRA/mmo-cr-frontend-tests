@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test, user4 } from '../../../fixtures/commonfixture';
 import { type Favourites, type MultiDayCatchRecordData, daysAgo, reviewDate } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../../test-data/testData';
 
@@ -16,7 +16,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Late Catch Record', () => {
-  test.use(user1);
+  test.use(user4);
   test.use({ testFavourites });
 
   let lateRecord: MultiDayCatchRecordData;

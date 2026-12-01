@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test, user2 } from '../../../fixtures/commonfixture';
 import { ports, gears, catchSpecies, errorMessages } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
 import { type AccountPage } from '../../../pages/account/accountPage';
@@ -119,7 +119,7 @@ const unapprovedFavourites = [
 ];
 
 test.describe('Create and amend favourites', () => {
-  test.use(user1);
+  test.use(user2);
   test.beforeEach(async ({ navigationFlow }) => {
     await test.step('I am signed in and on the account page', async () => {
       await navigationFlow.signInAndOpenAccount({

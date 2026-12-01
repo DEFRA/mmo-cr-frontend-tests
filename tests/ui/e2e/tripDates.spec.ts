@@ -5,14 +5,14 @@
  * @author Randhir Patel
  * @since 2026-11-17
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test, user4 } from '../../../fixtures/commonfixture';
 import { type Favourites, daysAgo } from '../helpers/catchRecordFlow';
 import { vessels, ports, errorMessages } from '../../../test-data/testData';
 
 const testFavourites: Favourites = { ports: [ports.first], gears: [], species: [] };
 
 test.describe('Trip Dates', () => {
-  test.use(user1);
+  test.use(user4);
   test.use({ testFavourites });
 
   test(

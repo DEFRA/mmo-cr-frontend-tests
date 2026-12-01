@@ -4,7 +4,7 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test, user1 } from '../../../fixtures/commonfixture';
+import { expect, test, user2 } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { catchSpecies, gears, ports } from '../../../test-data/testData';
 
@@ -58,7 +58,7 @@ const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, por
 const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
 
 test.describe('Species catch weight entry', () => {
-  test.use(user1);
+  test.use(user2);
   test.use({ testFavourites, absentFavourites });
 
   // Requesting createdRecords signs in, saves Cod and restores favourites and drafts after each test
