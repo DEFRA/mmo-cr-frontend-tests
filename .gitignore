@@ -16,4 +16,5 @@ playwright/.cache/
 playwright/.auth/
 allure-results/
 allure-report/
+test-cases/
 .env
