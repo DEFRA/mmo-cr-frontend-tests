@@ -1,19 +1,19 @@
 import { expect } from '@playwright/test';
-import { type AccountPage } from '../../../pages/accountPage';
-import { type CatchNotLandedPage } from '../../../pages/catchNotLandedPage';
-import { type CheckAnswersPage } from '../../../pages/checkAnswersPage';
-import { type DeparturePortPage } from '../../../pages/departurePortPage';
-import { type DraftRecordPage } from '../../../pages/draftRecordPage';
-import { type GearSelectionPage } from '../../../pages/gearSelectionPage';
-import { type RecordsPage } from '../../../pages/recordsPage';
-import { type ReturnPortPage } from '../../../pages/returnPortPage';
-import { type SpeciesNotLandedPage } from '../../../pages/speciesNotLandedPage';
-import { type SpeciesSelectionPage } from '../../../pages/speciesSelectionPage';
-import { type StatisticalAreaOtherPage } from '../../../pages/statisticalAreaOtherPage';
-import { type StatisticalAreaPage } from '../../../pages/statisticalAreaPage';
-import { type TripDatePage } from '../../../pages/tripDatePage';
-import { type TripDepartureDatePage } from '../../../pages/tripDepartureDatePage';
-import { type TripReturnDatePage } from '../../../pages/tripReturnDatePage';
+import { type AccountPage } from '../../../pages/account/accountPage';
+import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLandedPage';
+import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
+import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
+import { type DraftRecordPage } from '../../../pages/records/draftRecordPage';
+import { type GearSelectionPage } from '../../../pages/gears/gearSelectionPage';
+import { type RecordsPage } from '../../../pages/records/recordsPage';
+import { type ReturnPortPage } from '../../../pages/ports/returnPortPage';
+import { type SpeciesNotLandedPage } from '../../../pages/catch-record/speciesNotLandedPage';
+import { type SpeciesSelectionPage } from '../../../pages/species/speciesSelectionPage';
+import { type StatisticalAreaOtherPage } from '../../../pages/statistical-area/statisticalAreaOtherPage';
+import { type StatisticalAreaPage } from '../../../pages/statistical-area/statisticalAreaPage';
+import { type TripDatePage } from '../../../pages/trip/tripDatePage';
+import { type TripDepartureDatePage } from '../../../pages/trip/tripDepartureDatePage';
+import { type TripReturnDatePage } from '../../../pages/trip/tripReturnDatePage';
 import { type FavouritesFlow } from './favouritesFlow';
 import { type NavigationFlow } from './navigationFlow';
 import { recordStatuses } from '../../../test-data/testData';
@@ -42,7 +42,7 @@ export type MultiDayCatchRecordData = CatchRecordData & { tripDates: TripDates }
 
 export const noFavourites: Favourites = { ports: [], gears: [], species: [] };
 
-export { recordReferencePattern } from '../../../pages/tripDatePage';
+export { recordReferencePattern } from '../../../pages/trip/tripDatePage';
 
 const londonDatePartsFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',

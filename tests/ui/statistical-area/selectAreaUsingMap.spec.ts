@@ -7,7 +7,7 @@
  * @since 2026-11-16
  */
 import { expect, test, user1 } from '../../../fixtures/commonfixture';
-import { type MapLabel } from '../../../pages/statisticalAreaPage';
+import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
 import { type LandFeature, MapFlow, type SubrectangleReference } from '../helpers/mapFlow';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies, areas, checkAnswers, errorMessages } from '../../../test-data/testData';
@@ -439,7 +439,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
           code
         );
 
-        await statisticalAreaPage.clickSaveAndContinue();
+        await statisticalAreaPage.clickMapLabel(requireDefined(label, 'No sub-rectangle was chosen'));
         await speciesSelectionPage.expectOnPage();
         await catchRecordFlow.completeSpeciesToReview([catchSpecies.cod]);
         expect(
