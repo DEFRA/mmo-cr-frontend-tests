@@ -33,6 +33,7 @@ export const en = {
   },
   home: {
     heading: 'How to record your catch',
+    caption: 'Guidance',
     startNow: 'Start now',
     privacyPolicy: 'Privacy policy',
     privacyNotice: 'Privacy notice',
@@ -112,6 +113,8 @@ export const en = {
   },
   tripDate: {
     heading: 'Did your trip start and finish today?',
+    yes: 'Yes',
+    no: 'No',
     departureHeading: 'Which date did you set off on your trip?',
     returnHeading: 'Which date did you return from your trip?',
     errors: {
@@ -190,7 +193,9 @@ export const en = {
     }
   },
   catchNotLanded: {
-    heading: 'Is there any catch you won’t be landing straight away?'
+    heading: 'Is there any catch you won’t be landing straight away?',
+    yes: 'Yes',
+    no: 'No'
   },
   speciesNotLanded: {
     heading: 'Which species from this trip are you not landing straight away?',

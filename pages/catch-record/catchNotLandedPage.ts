@@ -12,8 +12,8 @@ export class CatchNotLandedPage extends BasePage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('catchNotLanded.heading') });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('common.yes'));
-  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('common.no'));
+  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('catchNotLanded.yes'));
+  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('catchNotLanded.no'));
 
   async selectCatchNotLanded(notLanded: boolean) {
     if (notLanded) {

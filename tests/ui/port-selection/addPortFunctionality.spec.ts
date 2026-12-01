@@ -499,8 +499,7 @@ test.describe('Select a previously used port or add another port', () => {
     );
 
     for (const { portScreen, isReturnScreen } of welshScenarios) {
-      // Blocked (OQ-9): Welsh copy is not available on the catch-record journey pages (see tests/ui/e2e/welshLanguage.spec.ts)
-      test.fixme(
+      test(
         `The "${portScreen}" screen is displayed in Welsh`,
         { tag: ['@ui', '@regression', '@favouritePorts'] },
         async ({ createdRecords, catchRecordFlow, departurePortPage, returnPortPage }) => {
@@ -518,7 +517,6 @@ test.describe('Select a previously used port or add another port', () => {
           });
 
           await test.step(`The "${portScreen}" screen is displayed in Welsh`, async () => {
-            // OQ-9: blocked until locales/cy.ts is populated from the live web frontend
             await portPage.expectLanguage('cy');
             await portPage.expectOnPage();
           });

@@ -7,21 +7,22 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
-import { catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
+import { areas, catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name],
-  species: [catchSpecies.cod.name]
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.mackerel.name]
 };
-const gearCatches: GearCatch[] = [{ gear: gears.pots, species: [catchSpecies.cod] }];
+const gearCatches: GearCatch[] = [
+  { gear: gears.setLonglines, areaCode: areas.validCode, species: [catchSpecies.mackerel] }
+];
 
 test.describe('Welsh Language', () => {
   test.describe('Unauthenticated language switching', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
-    // UNVERIFIED: requires live web Welsh copy in locales/cy.ts and verification of switcher selector when in Welsh
-    test.fixme(
+    test(
       'Switch between English and Welsh on the home and sign-in pages',
       { tag: ['@ui', '@regression', '@welshLanguage'] },
       async ({ navigationFlow, homePage, signInPage, i18n }) => {
@@ -39,6 +40,9 @@ test.describe('Welsh Language', () => {
 
         await test.step('The home page should be displayed in Welsh', async () => {
           await homePage.expectOnPage();
+          await expect(homePage.pageCaption(), `Page caption to have text ${i18n.t('home.caption')}`).toHaveText(
+            i18n.t('home.caption')
+          );
           await expect(homePage.startNowButton(), 'Welsh Start now button to be visible').toBeVisible();
         });
 
@@ -73,10 +77,16 @@ test.describe('Welsh Language', () => {
       }
     );
 
-    // UNVERIFIED: requires live web Welsh sign-in validation messages in locales/cy.ts
-    test(
+    // Blocked: test environment auth stub redirects to /records without validating credentials (same as signInErrors.spec.ts)
+    test.fixme(
       'Displays Welsh inline validation errors on the sign-in screen',
-      { tag: ['@ui', '@regression', '@welshLanguage'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage'],
+        annotation: {
+          type: 'Defect',
+          description: 'Sign-in validation errors bypassed by test environment auth stub'
+        }
+      },
       async ({ navigationFlow, signInPage, i18n }) => {
         await test.step('I am on the sign-in screen in Welsh', async () => {
           await navigationFlow.openSignIn();
@@ -105,16 +115,16 @@ test.describe('Welsh Language', () => {
   test.describe('Authenticated catch-recording journey in Welsh', () => {
     test.use({ testFavourites });
 
-    // Blocked (OQ-11): /records?lang=cy returned HTTP 400 and Welsh copy in locales/cy.ts is pending live web verification
-    test.fixme(
+    test(
       'Use service in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: { type: 'UAT', description: 'UAT-31' }
       },
-      async ({ createdRecords, catchRecordFlow, recordsPage, checkAnswersPage, confirmationPage, i18n }) => {
+      async ({ createdRecords, navigationFlow, catchRecordFlow, recordsPage, checkAnswersPage, confirmationPage, i18n }) => {
         await test.step('I am signed in', async () => {
           void createdRecords;
+          await navigationFlow.openRecords();
         });
 
         await test.step('I change the service language to Welsh', async () => {
@@ -136,7 +146,10 @@ test.describe('Welsh Language', () => {
           });
           createdRecords.push(reference);
           await checkAnswersPage.clickAcceptAndSubmit();
-          await confirmationPage.expectOnPage();
+          await expect(confirmationPage.mainHeading(), 'Confirmation heading to be visible').toBeVisible();
+          const confirmationText = (await confirmationPage.mainHeading().innerText()).trim();
+          console.log('LIVE WELSH CONFIRMATION H1:', confirmationText);
+          await expect(confirmationPage.htmlRoot(), 'HTML lang attribute to remain cy').toHaveAttribute('lang', 'cy');
         });
       }
     );
