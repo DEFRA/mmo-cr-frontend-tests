@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * Confirm whether the trip returned to its departure port.
@@ -11,13 +11,16 @@ import { BasePage } from '../shared/basePage';
 export class ConfirmSamePortPage extends BasePage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', {
-      name: /Was .* the port or the closest port you set off from and returned to\?/
+      name: new RegExp(
+        `${escapeRegExp(this.t('ports.confirmSamePrefix'))} .* ${escapeRegExp(this.t('ports.confirmSameSuffix'))}`
+      )
     });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel('Yes');
-  public readonly noRadio = (): Locator => this.page.getByLabel('No');
+  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('common.yes'));
+  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('common.no'));
 
-  public readonly addAnotherPortButton = (): Locator => this.page.getByRole('button', { name: 'Add another port' });
+  public readonly addAnotherPortButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('ports.addAnotherPort') });
 
   async selectSamePort(isSamePort: boolean) {
     if (isSamePort) {

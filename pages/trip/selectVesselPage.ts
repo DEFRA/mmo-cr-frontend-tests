@@ -8,7 +8,7 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-09-30
  */
 export class SelectVesselPage extends BasePage {
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: 'Which vessel did you use?' });
+  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: this.t('selectVessel.heading') });
 
   public readonly vesselRadio = (vesselName: string): Locator =>
     this.page.getByRole('radio', { name: vesselName, exact: true });

@@ -31,6 +31,7 @@ import { AccountPage } from '../pages/account/accountPage';
 import { RemoveGearPage } from '../pages/gears/removeGearPage';
 import { RemovePortPage } from '../pages/ports/removePortPage';
 import { withSteps } from '../utils/withSteps';
+import { type AppLanguage, createTestI18n, type TestI18n } from '../utils/i18n';
 import {
   ensureAuthStorageFile,
   getAuthFilePath,
@@ -47,12 +48,14 @@ import { SpeciesNotLandedPage } from '../pages/catch-record/speciesNotLandedPage
 import { CatchRecordFlow, type Favourites, noFavourites } from '../tests/ui/helpers/catchRecordFlow';
 
 const pageObject =
-  <T>(PageObjectClass: new (page: Page) => T) =>
-  async ({ page }: { page: Page }, use: (pageObject: T) => Promise<void>) => {
-    await use(new PageObjectClass(page));
+  <T>(PageObjectClass: new (page: Page, i18n: TestI18n) => T) =>
+  async ({ page, i18n }: { page: Page; i18n: TestI18n }, use: (pageObject: T) => Promise<void>) => {
+    await use(new PageObjectClass(page, i18n));
   };
 
 type CatchRecordSessionFixtures = {
+  // Initial UI language for the test's isolated i18next instance; defaults to English
+  language: AppLanguage;
   // Optional named test account from .env (e.g. test.use(user1)); defaults to worker parallelIndex account
   testUser: string | undefined;
   // Favourites the account needs for the test; set per describe block with test.use({ testFavourites })
@@ -66,6 +69,7 @@ type CatchRecordSessionFixtures = {
 };
 
 type CommonFixtures = CatchRecordSessionFixtures & {
+  i18n: TestI18n;
   testAccount: TestAccount | undefined;
   signInPage: SigninPage;
   homePage: HomePage;
@@ -112,6 +116,10 @@ export const user3 = user('user3');
 export const user4 = user('user4');
 
 export const test = base.extend<CommonFixtures>({
+  language: ['en', { option: true }],
+  i18n: async ({ language }, use) => {
+    await use(await createTestI18n(language));
+  },
   testUser: [undefined, { option: true }],
   storageState: async ({ testUser }, use, testInfo) => {
     const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
@@ -302,7 +310,8 @@ export const test = base.extend<CommonFixtures>({
       checkAnswersPage,
       draftRecordPage,
       navigationFlow,
-      favouritesFlow
+      favouritesFlow,
+      i18n
     },
     use
   ) => {
@@ -327,7 +336,8 @@ export const test = base.extend<CommonFixtures>({
             draftRecordPage
           },
           navigationFlow,
-          favouritesFlow
+          favouritesFlow,
+          i18n
         )
       )
     );

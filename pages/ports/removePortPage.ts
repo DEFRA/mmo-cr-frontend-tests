@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * Remove saved favourite ports.
@@ -10,12 +10,16 @@ import { BasePage } from '../shared/basePage';
  */
 export class RemovePortPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { level: 1, name: /Remove ports from your favourites/i });
+    this.page.getByRole('heading', {
+      level: 1,
+      name: new RegExp(escapeRegExp(this.t('ports.removeHeadingPrefix')), 'i')
+    });
 
   public readonly portCheckbox = (portName: string): Locator =>
     this.page.getByRole('checkbox', { name: portName, exact: true });
 
-  public readonly continueButton = (): Locator => this.page.getByRole('button', { name: 'Continue', exact: true });
+  public readonly continueButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
 
   public readonly errorSummary = (): Locator => this.common.errorSummary();
 

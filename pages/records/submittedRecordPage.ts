@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * View a submitted catch record.
@@ -10,7 +10,8 @@ import { BasePage } from '../shared/basePage';
  */
 export class SubmittedRecordPage extends BasePage {
   // Uses a regex because the vessel name is dynamically inserted into the heading
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: /Catch record for .*/ });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: new RegExp(`${escapeRegExp(this.t('submittedRecord.headingPrefix'))} .*`) });
 
   // The reference is a GOV.UK caption above the heading; the page has no test id or accessible name for it
   public readonly recordReference = (): Locator => this.page.locator('main .govuk-caption-l');
@@ -24,9 +25,11 @@ export class SubmittedRecordPage extends BasePage {
 
   public readonly summaryValue = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__value');
 
-  public readonly editCatchRecordButton = (): Locator => this.page.getByRole('button', { name: 'Edit catch record' });
+  public readonly editCatchRecordButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('submittedRecord.editCatchRecord') });
 
-  public readonly downloadPdfButton = (): Locator => this.page.getByRole('button', { name: 'Download PDF' });
+  public readonly downloadPdfButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('submittedRecord.downloadPdf') });
 
   async getRecordReferenceText(): Promise<string> {
     const text = await this.recordReference().textContent();

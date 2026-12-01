@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * View and manage catch records.
@@ -10,7 +10,7 @@ import { BasePage } from '../shared/basePage';
  */
 export class RecordsPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Your catch records', exact: true });
+    this.page.getByRole('heading', { name: this.t('records.heading'), exact: true });
   public readonly pageTitle = (): Locator => this.page.getByTestId('app-heading-title');
   public readonly pageCaption = (): Locator => this.page.getByTestId('app-heading-caption');
 
@@ -18,19 +18,24 @@ export class RecordsPage extends BasePage {
   public readonly phaseBanner = (): Locator => this.page.locator('.govuk-phase-banner');
 
   public readonly topMenu = {
-    home: (): Locator => this.page.getByRole('link', { name: 'Home' }),
-    yourAccount: (): Locator => this.page.getByRole('link', { name: 'Your account' }),
-    signOutButton: (): Locator => this.page.getByRole('button', { name: 'Sign out' })
+    home: (): Locator => this.page.getByRole('link', { name: this.t('records.home') }),
+    yourAccount: (): Locator => this.page.getByRole('link', { name: this.t('records.yourAccount') }),
+    signOutButton: (): Locator => this.page.getByRole('button', { name: this.t('records.signOut') })
   };
 
   public readonly recordsTable = (): Locator => this.page.getByTestId('app-records-table');
   public readonly recordsRows = (): Locator => this.page.getByTestId('app-records-row');
   public readonly recordsResultsText = (): Locator => this.page.getByTestId('app-records-results');
-  public readonly catchRecordsTable = (): Locator => this.page.getByRole('table', { name: 'Catch records' });
+  public readonly catchRecordsTable = (): Locator =>
+    this.page.getByRole('table', { name: this.t('records.catchRecordsTable') });
   public readonly draftRecordRows = (): Locator =>
     this.catchRecordsTable()
       .getByRole('row')
-      .filter({ has: this.page.locator('.app-records-status', { hasText: /^\s*Draft\s*$/ }) });
+      .filter({
+        has: this.page.locator('.app-records-status', {
+          hasText: new RegExp(`^\\s*${escapeRegExp(this.t('recordStatuses.draft'))}\\s*$`)
+        })
+      });
 
   // Data rows contain cells; the header row only contains column headers
   public readonly recordRows = (): Locator =>
@@ -76,7 +81,7 @@ export class RecordsPage extends BasePage {
   public readonly pagination = (): Locator => this.page.locator('.govuk-pagination');
 
   public readonly createNewRecordButton = (): Locator =>
-    this.page.getByRole('button', { name: 'Create a new catch record' });
+    this.page.getByRole('button', { name: this.t('records.createNewRecord') });
 
   public readonly howToRecordDetails = (): Locator => this.page.locator('.govuk-details');
   public readonly howToRecordSummary = (): Locator => this.page.locator('.govuk-details__summary-text');

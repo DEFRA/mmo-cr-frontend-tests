@@ -514,12 +514,13 @@ test.describe('Select a previously used port or add another port', () => {
           });
 
           await test.step('I select "Cymraeg"', async () => {
-            await portPage.common.languageCymraeg().click();
+            await portPage.switchToWelsh();
           });
 
           await test.step(`The "${portScreen}" screen is displayed in Welsh`, async () => {
-            // OQ-9: no Welsh heading is confirmed yet, so none is invented here. Before changing test.fixme to test,
-            // assert the confirmed Welsh heading as a typed constant
+            // OQ-9: blocked until locales/cy.ts is populated from the live web frontend
+            await portPage.expectLanguage('cy');
+            await portPage.expectOnPage();
           });
 
           await test.step(`"${ports.first}" and "${ports.second}" are still displayed as port options`, async () => {

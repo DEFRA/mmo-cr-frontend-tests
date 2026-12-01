@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 import { searchTermFor } from '../../utils/search';
 
 /**
@@ -11,7 +11,8 @@ import { searchTermFor } from '../../utils/search';
  */
 export class AddSpeciesPage extends BasePage {
   // Uses a regex because the record reference and vessel name are part of the heading's accessible name
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: /Add species to your vessel/ });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: new RegExp(escapeRegExp(this.t('species.addHeadingPrefix'))) });
 
   public readonly speciesInput = (): Locator => this.page.locator('input#species[role="combobox"]');
 
@@ -19,7 +20,7 @@ export class AddSpeciesPage extends BasePage {
 
   public readonly errorMessage = (): Locator => this.page.locator('#species-error');
 
-  public readonly noResultsMessage = (): Locator => this.page.getByText('No results found');
+  public readonly noResultsMessage = (): Locator => this.page.getByText(this.t('species.noResultsFound'));
 
   public readonly searchResults = (): Locator => this.page.getByRole('listbox').getByRole('option');
 

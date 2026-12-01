@@ -10,11 +10,13 @@ import { BasePage } from '../shared/basePage';
  */
 export class HomePage extends BasePage {
   public readonly mainContent = (): Locator => this.page.getByRole('main');
-  public readonly startNowButton = (): Locator => this.page.getByRole('button', { name: 'Start now' });
-  public readonly privacyPolicyLink = (): Locator => this.page.getByRole('link', { name: 'Privacy policy' });
-  public readonly privacyNoticeLink = (): Locator => this.page.getByRole('link', { name: 'Privacy notice' });
+  public readonly startNowButton = (): Locator => this.page.getByRole('button', { name: this.t('home.startNow') });
+  public readonly privacyPolicyLink = (): Locator =>
+    this.page.getByRole('link', { name: this.t('home.privacyPolicy') });
+  public readonly privacyNoticeLink = (): Locator =>
+    this.page.getByRole('link', { name: this.t('home.privacyNotice') });
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'How to record your catch', exact: true });
+    this.page.getByRole('heading', { name: this.t('home.heading'), exact: true });
   public readonly pageTitle = (): Locator => this.page.getByTestId('app-heading-title');
   public readonly pageCaption = (): Locator => this.page.getByTestId('app-heading-caption');
   public readonly warningText = (): Locator => this.page.locator('.govuk-warning-text');
@@ -27,14 +29,21 @@ export class HomePage extends BasePage {
 
   public readonly guidanceContents = {
     whatWeNeedFromYouLink: (): Locator =>
-      this.page.getByTestId('app-guidance-contents-link').filter({ hasText: 'What we need from you' }),
+      this.page
+        .getByTestId('app-guidance-contents-link')
+        .filter({ hasText: this.t('home.contents.whatWeNeedFromYou') }),
     whenToCreateYourRecordLink: (): Locator =>
-      this.page.getByTestId('app-guidance-contents-link').filter({ hasText: 'When to create your record' }),
+      this.page
+        .getByTestId('app-guidance-contents-link')
+        .filter({ hasText: this.t('home.contents.whenToCreateYourRecord') }),
     specialCasesLink: (): Locator =>
-      this.page.getByTestId('app-guidance-contents-link').filter({ hasText: 'Special cases' }),
+      this.page.getByTestId('app-guidance-contents-link').filter({ hasText: this.t('home.contents.specialCases') }),
     howToCreateARecordLink: (): Locator =>
-      this.page.getByTestId('app-guidance-contents-link').filter({ hasText: 'How to create a record' }),
-    getHelpLink: (): Locator => this.page.getByTestId('app-guidance-contents-link').filter({ hasText: 'Get help' })
+      this.page
+        .getByTestId('app-guidance-contents-link')
+        .filter({ hasText: this.t('home.contents.howToCreateARecord') }),
+    getHelpLink: (): Locator =>
+      this.page.getByTestId('app-guidance-contents-link').filter({ hasText: this.t('home.contents.getHelp') })
   };
 
   public readonly guidanceHeadings = {

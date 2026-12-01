@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * Remove saved favourite species.
@@ -9,7 +9,8 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-10-05
  */
 export class RemoveSpeciesPage extends BasePage {
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: /Remove species from vessel/ });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: new RegExp(escapeRegExp(this.t('species.removeHeadingPrefix'))) });
 
   public readonly speciesCheckbox = (speciesName: string): Locator => this.page.getByLabel(speciesName);
 

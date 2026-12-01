@@ -9,7 +9,8 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-09-30
  */
 export class GearSelectionPage extends BasePage {
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: 'What gear did you use?' });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('gears.selectionHeading') });
 
   public readonly gearCheckbox = (gearName: string): Locator =>
     this.page.getByRole('checkbox', { name: gearName, exact: true });
@@ -35,9 +36,9 @@ export class GearSelectionPage extends BasePage {
     }
   };
 
-  public readonly addGearLink = (): Locator => this.page.getByRole('link', { name: 'Add gear' });
+  public readonly addGearLink = (): Locator => this.page.getByRole('link', { name: this.t('gears.addGear') });
 
-  public readonly removeGearLink = (): Locator => this.page.getByRole('link', { name: 'Remove gear' });
+  public readonly removeGearLink = (): Locator => this.page.getByRole('link', { name: this.t('gears.removeGear') });
 
   async selectGear(gearName: string) {
     await this.gearCheckbox(gearName).click();

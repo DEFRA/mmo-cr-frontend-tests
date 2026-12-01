@@ -1,0 +1,231 @@
+/**
+ * English (en) UI copy resource bundle for i18next.
+ *
+ * @author Randhir Patel
+ * @since 2026-12-01
+ */
+export const en = {
+  header: {
+    home: 'Home',
+    yourAccount: 'Your account',
+    serviceInformation: 'Service information',
+    signOut: 'Sign out'
+  },
+  common: {
+    saveAndContinue: 'Save and continue',
+    continue: 'Continue',
+    back: 'Back',
+    newCatchRecordCaption: 'New catch record',
+    acceptAdditionalCookies: 'Accept additional cookies',
+    yes: 'Yes',
+    no: 'No',
+    day: 'Day',
+    month: 'Month',
+    year: 'Year',
+    addPort: 'Add port'
+  },
+  footer: {
+    licence: 'Open Government Licence v3.0',
+    copyright: 'Crown copyright',
+    feedback: 'Feedback',
+    privacyPolicy: 'Privacy policy',
+    accessibilityStatement: 'Accessibility Statement'
+  },
+  home: {
+    heading: 'How to record your catch',
+    startNow: 'Start now',
+    privacyPolicy: 'Privacy policy',
+    privacyNotice: 'Privacy notice',
+    contents: {
+      whatWeNeedFromYou: 'What we need from you',
+      whenToCreateYourRecord: 'When to create your record',
+      specialCases: 'Special cases',
+      howToCreateARecord: 'How to create a record',
+      getHelp: 'Get help'
+    }
+  },
+  signIn: {
+    heading: 'Sign in',
+    emailLabel: 'Email address',
+    passwordLabel: 'Password',
+    signInButton: 'Sign in',
+    forgottenPasswordHeading: 'Forgotten your password?',
+    signedOutHeading: 'You have been signed out',
+    troubleHeading: 'Having trouble signing in?',
+    backLink: 'Back',
+    forgotPasswordLink: 'Forgotten your password?',
+    createAccountLink: 'Create an account',
+    englishLabel: 'English',
+    cymraegLink: 'Cymraeg',
+    feedbackLink: 'feedback',
+    errors: {
+      emailRequired: 'Please enter your email address.',
+      emailInvalid: 'Please enter a valid email address.',
+      passwordRequired: 'Please enter your password.',
+      invalidCredentials: 'Invalid email address or password. Please try again.'
+    }
+  },
+  account: {
+    heading: 'Your account',
+    personalDetailsHeading: 'Personal details',
+    vesselDetailsHeading: 'Vessel details',
+    gearOnboard: 'Gear onboard',
+    addGear: 'Add gear',
+    removeGear: 'Remove gear',
+    speciesCaught: 'Species caught',
+    addSpecies: 'Add species',
+    removeSpecies: 'Remove species',
+    portsUsed: 'Ports used',
+    addPort: 'Add port',
+    removePort: 'Remove port',
+    viewAllCatchRecords: 'View all catch records'
+  },
+  records: {
+    heading: 'Your catch records',
+    title: 'Your catch records | Record your catch',
+    catchRecordsTable: 'Catch records',
+    createNewRecord: 'Create a new catch record',
+    home: 'Home',
+    yourAccount: 'Your account',
+    signOut: 'Sign out'
+  },
+  recordStatuses: {
+    draft: 'Draft',
+    submitted: 'Submitted',
+    amended: 'Amended'
+  },
+  draftRecord: {
+    heading: 'What do you want to do with your draft record?',
+    completeCatchRecord: 'Complete catch record',
+    deleteCatchRecord: 'Delete catch record'
+  },
+  submittedRecord: {
+    headingPrefix: 'Catch record for',
+    editCatchRecord: 'Edit catch record',
+    downloadPdf: 'Download PDF'
+  },
+  editReason: {
+    heading: 'Why are you editing this catch record?'
+  },
+  selectVessel: {
+    heading: 'Which vessel did you use?'
+  },
+  tripDate: {
+    heading: 'Did your trip start and finish today?',
+    departureHeading: 'Which date did you set off on your trip?',
+    returnHeading: 'Which date did you return from your trip?',
+    errors: {
+      sameDayRequired: 'Select whether your trip started and finished today',
+      futureDeparture: 'Date you left for your trip must be today or in the past',
+      returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left'
+    }
+  },
+  ports: {
+    departureSelectHeading: 'Select the port you set off from',
+    returnSelectHeading: 'Select the port you returned to',
+    departureAddHeading: 'Enter the port or closest port you set off from',
+    returnAddHeading: 'Enter the port or closest port you returned to',
+    favouritesAddHeading: 'Add a port to your favourites',
+    confirmSamePrefix: 'Was',
+    confirmSameSuffix: 'the port or the closest port you set off from and returned to?',
+    addAnotherPort: 'Add another port',
+    removeHeadingPrefix: 'Remove ports from your favourites',
+    errors: {
+      unapproved: 'Select a port from the list',
+      departureRequired: 'Select the port you left from',
+      returnRequired: 'Select the port you returned to'
+    }
+  },
+  gears: {
+    selectionHeading: 'What gear did you use?',
+    addHeading: 'Add gear to your favourites',
+    addGear: 'Add gear',
+    removeGear: 'Remove gear',
+    removeHeadingPrefix: 'Remove gear from vessel',
+    hooksHauledLabel: 'Total hooks hauled',
+    hooksInWaterLabel: 'Total hooks left in water',
+    dimensionLabelPrefix: 'Gear dimension by number',
+    measurementsPrefix: 'Enter the measurements for',
+    measurementsForGear: 'Enter the measurements for {{gearName}}',
+    errors: {
+      unapproved: 'Select the gear you want to add',
+      noneSelected: 'Select the gear you want to add',
+      missingGearDimension: 'Enter the gear dimension by length or width of the gear',
+      missingMeshSize: 'Enter the mesh size',
+      invalidMeasurement: 'Enter a whole number',
+      duplicateSuffix: ' has already been added to your gear'
+    }
+  },
+  statisticalArea: {
+    headingBase: 'Where was the majority of your catch caught',
+    headingUsing: 'using',
+    headingForGear: 'Where was the majority of your catch caught using {{gearName}}?',
+    retry: 'Retry',
+    other: 'Other',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    mapLoadFailed: 'The map could not be loaded'
+  },
+  statisticalAreaOther: {
+    headingPrefix: 'Select the statistical sub area where the majority of your catch was caught using',
+    otherOption: 'Other',
+    errors: {
+      invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
+    }
+  },
+  species: {
+    selectionHeadingAlt1: 'What species did you catch',
+    selectionHeadingAlt2: 'Which species did you catch',
+    selectionWith: 'with',
+    selectionHeadingForGear: 'Which species did you catch with {{gearName}}?',
+    addSpecies: 'Add species',
+    removeSpecies: 'Remove species',
+    addHeadingPrefix: 'Add species to your vessel',
+    removeHeadingPrefix: 'Remove species from vessel',
+    noResultsFound: 'No results found',
+    errors: {
+      noneSelected: 'Select at least one species',
+      unapproved: 'Enter the species caught on this trip',
+      duplicateSuffix: ' has already been added.'
+    }
+  },
+  catchNotLanded: {
+    heading: 'Is there any catch you won’t be landing straight away?'
+  },
+  speciesNotLanded: {
+    heading: 'Which species from this trip are you not landing straight away?',
+    weightKeptOnboardLabel: 'Weight above minimum size kept onboard or in keep pots (kg)'
+  },
+  checkAnswers: {
+    heading: 'Check your details',
+    amendmentHeading: 'Edit catch record for {{vesselName}}',
+    changeWeightPrefix: 'Change weight',
+    changeWeightForConnector: 'for',
+    notLandedSummaryKey: 'Catch kept onboard or in keep pots',
+    acceptAndSubmit: 'Accept and submit trip details',
+    summaryKeys: {
+      vessel: 'Vessel',
+      departureDate: 'Date left',
+      returnDate: 'Date returned',
+      departurePort: 'Port left from',
+      returnPort: 'Port returned to',
+      statisticalSubArea: 'Area majority catch caught',
+      areaMajorityCaught: 'Area majority catch caught',
+      gearType: 'Gear used',
+      speciesCaught: 'Species caught',
+      weightRetained: 'Weight above minimum size retained (kg)',
+      notLanded: 'Catch kept onboard or in keep pots',
+      notLandedSpecies: 'Species',
+      weightKeptOnboard: 'Weight above minimum size kept onboard or in keep pots (kg)'
+    },
+    changeLinks: {
+      departureDate: 'Change Date left',
+      returnDate: 'Change Date returned',
+      departurePort: 'Change Port left from',
+      returnPort: 'Change Port returned to'
+    }
+  },
+  confirmation: {
+    heading: 'Your catch record has been submitted'
+  }
+} as const;

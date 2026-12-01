@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 export type MapLabel = { code: string; x: number; y: number };
 
@@ -12,15 +12,21 @@ export type MapLabel = { code: string; x: number; y: number };
  */
 export class StatisticalAreaPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: /Where was the majority of your catch caught( using .+)?\?/ });
+    this.page.getByRole('heading', {
+      name: new RegExp(
+        `${escapeRegExp(this.t('statisticalArea.headingBase'))}( ${escapeRegExp(this.t('statisticalArea.headingUsing'))} .+)?\\?`
+      )
+    });
 
   // With gears selected the heading names the gear in lower case; name matching is case-insensitive
   public readonly pageHeadingForGear = (gearName?: string): Locator =>
     this.page.getByRole('heading', {
       level: 1,
       name: gearName
-        ? `Where was the majority of your catch caught using ${gearName}?`
-        : /Where was the majority of your catch caught using /
+        ? this.t('statisticalArea.headingForGear', { gearName })
+        : new RegExp(
+            `${escapeRegExp(this.t('statisticalArea.headingBase'))} ${escapeRegExp(this.t('statisticalArea.headingUsing'))} `
+          )
     });
 
   public readonly mapCanvas = (): Locator => this.page.locator('.app-offline-map__canvas');
@@ -29,13 +35,15 @@ export class StatisticalAreaPage extends BasePage {
 
   public readonly mapError = (): Locator => this.page.locator('[data-statistical-area-map-error]');
 
-  public readonly retryButton = (): Locator => this.page.getByRole('button', { name: 'Retry' });
+  public readonly retryButton = (): Locator => this.page.getByRole('button', { name: this.t('statisticalArea.retry') });
 
-  public readonly otherButton = (): Locator => this.page.getByRole('button', { name: 'Other' });
+  public readonly otherButton = (): Locator => this.page.getByRole('button', { name: this.t('statisticalArea.other') });
 
-  public readonly zoomInButton = (): Locator => this.page.getByRole('button', { name: 'Zoom in' });
+  public readonly zoomInButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('statisticalArea.zoomIn') });
 
-  public readonly zoomOutButton = (): Locator => this.page.getByRole('button', { name: 'Zoom out' });
+  public readonly zoomOutButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('statisticalArea.zoomOut') });
 
   public readonly selectedAreaInput = (): Locator => this.page.locator('input[name="statisticalArea"]');
 

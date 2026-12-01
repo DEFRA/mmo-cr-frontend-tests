@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * Select species and enter catch weights.
@@ -10,10 +10,14 @@ import { BasePage } from '../shared/basePage';
  */
 export class SpeciesSelectionPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: /(What|Which) species did you catch( with .+)?\?/ });
+    this.page.getByRole('heading', {
+      name: new RegExp(
+        `(${escapeRegExp(this.t('species.selectionHeadingAlt1'))}|${escapeRegExp(this.t('species.selectionHeadingAlt2'))})( ${escapeRegExp(this.t('species.selectionWith'))} .+)?\\?`
+      )
+    });
 
   public readonly pageHeadingForGear = (gearName: string): Locator =>
-    this.page.getByRole('heading', { name: `Which species did you catch with ${gearName}?` });
+    this.page.getByRole('heading', { name: this.t('species.selectionHeadingForGear', { gearName }) });
 
   public readonly speciesCheckbox = (speciesName: string): Locator => this.page.getByLabel(speciesName);
 
@@ -55,9 +59,10 @@ export class SpeciesSelectionPage extends BasePage {
   public readonly weightDiscardedError = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('.govuk-error-message[id^="weightDiscarded-"]');
 
-  public readonly addSpeciesLink = (): Locator => this.page.getByRole('link', { name: 'Add species' });
+  public readonly addSpeciesLink = (): Locator => this.page.getByRole('link', { name: this.t('species.addSpecies') });
 
-  public readonly removeSpeciesLink = (): Locator => this.page.getByRole('link', { name: 'Remove species' });
+  public readonly removeSpeciesLink = (): Locator =>
+    this.page.getByRole('link', { name: this.t('species.removeSpecies') });
 
   async selectSpecies(speciesName: string) {
     await this.speciesCheckbox(speciesName).check();

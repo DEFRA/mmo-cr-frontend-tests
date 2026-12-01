@@ -9,5 +9,5 @@ import { BasePage } from '../shared/basePage';
  */
 export class ConfirmationPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { level: 1, name: 'Your catch record has been submitted' });
+    this.page.getByRole('heading', { level: 1, name: this.t('confirmation.heading') });
 }

@@ -10,11 +10,11 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
  */
 export class CheckAnswersPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Check your details', exact: true });
+    this.page.getByRole('heading', { name: this.t('checkAnswers.heading'), exact: true });
 
   // Shown instead of "Check your details" when reviewing changes to a submitted record
   public readonly amendmentHeading = (vesselName: string): Locator =>
-    this.page.getByRole('heading', { level: 1, name: `Edit catch record for ${vesselName}` });
+    this.page.getByRole('heading', { level: 1, name: this.t('checkAnswers.amendmentHeading', { vesselName }) });
 
   public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.page.locator('main'), key);
 
@@ -39,7 +39,9 @@ export class CheckAnswersPage extends BasePage {
   public readonly speciesSection = (speciesName: string, gearName: string): Locator =>
     this.page.getByRole('region', { name: speciesName, exact: true }).filter({
       has: this.page.getByRole('link', {
-        name: new RegExp(`^Change weight .* for ${escapeRegExp(speciesName)}, ${escapeRegExp(gearName)}$`)
+        name: new RegExp(
+          `^${escapeRegExp(this.t('checkAnswers.changeWeightPrefix'))} .* ${escapeRegExp(this.t('checkAnswers.changeWeightForConnector'))} ${escapeRegExp(speciesName)}, ${escapeRegExp(gearName)}$`
+        )
       })
     });
 
@@ -48,7 +50,7 @@ export class CheckAnswersPage extends BasePage {
 
   public readonly notLandedSummary = (): Locator =>
     this.page.locator('.govuk-summary-list').filter({
-      has: this.page.locator('.govuk-summary-list__key', { hasText: 'Catch kept onboard or in keep pots' })
+      has: this.page.locator('.govuk-summary-list__key', { hasText: this.t('checkAnswers.notLandedSummaryKey') })
     });
 
   public readonly notLandedValue = (key: string): Locator => this.summaryValueIn(this.notLandedSummary(), key);
@@ -56,7 +58,7 @@ export class CheckAnswersPage extends BasePage {
   public readonly declarationWarning = (): Locator => this.page.locator('.govuk-warning-text');
 
   public readonly submitButton = (): Locator =>
-    this.page.getByRole('button', { name: 'Accept and submit trip details' });
+    this.page.getByRole('button', { name: this.t('checkAnswers.acceptAndSubmit') });
 
   async getSummaryValueText(key: string): Promise<string> {
     const text = await this.summaryValue(key).textContent();

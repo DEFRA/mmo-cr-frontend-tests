@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 
 /**
  * Remove saved favourite gear.
@@ -10,7 +10,10 @@ import { BasePage } from '../shared/basePage';
  */
 export class RemoveGearPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { level: 1, name: /Remove gear from vessel/i });
+    this.page.getByRole('heading', {
+      level: 1,
+      name: new RegExp(escapeRegExp(this.t('gears.removeHeadingPrefix')), 'i')
+    });
 
   public readonly hintText = (): Locator => this.page.locator('#gearIds-hint');
 
@@ -25,7 +28,8 @@ export class RemoveGearPage extends BasePage {
       .filter({ has: this.gearCheckbox(gearName) })
       .locator('.govuk-checkboxes__hint');
 
-  public readonly continueButton = (): Locator => this.page.getByRole('button', { name: 'Continue', exact: true });
+  public readonly continueButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
 
   public readonly errorSummary = (): Locator => this.common.errorSummary();
   public readonly errorMessage = (): Locator => this.common.errorMessage();

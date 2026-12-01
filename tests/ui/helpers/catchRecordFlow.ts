@@ -16,7 +16,7 @@ import { type TripDepartureDatePage } from '../../../pages/trip/tripDepartureDat
 import { type TripReturnDatePage } from '../../../pages/trip/tripReturnDatePage';
 import { type FavouritesFlow } from './favouritesFlow';
 import { type NavigationFlow } from './navigationFlow';
-import { recordStatuses } from '../../../test-data/testData';
+import { type AppLanguage, defaultTestI18n, type TestI18n } from '../../../utils/i18n';
 
 export type SpeciesCatch = { name: string; code: string; weight: string };
 // Gear measurements are saved with the favourite gear, so catch recording only selects the gear
@@ -63,12 +63,12 @@ export const daysAgo = (days: number, referenceDate: Date = new Date()): Date =>
 };
 
 // Check your details shows dates as "14 November 2026"
-export const reviewDate = (date: Date): string =>
-  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+export const reviewDate = (date: Date, language: AppLanguage = 'en'): string =>
+  date.toLocaleDateString(language === 'cy' ? 'cy-GB' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // The records table shows trip end dates as "16 Nov 2026"
-export const recordsListDate = (date: Date): string =>
-  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+export const recordsListDate = (date: Date, language: AppLanguage = 'en'): string =>
+  date.toLocaleDateString(language === 'cy' ? 'cy-GB' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * Complete catch-record journeys for the end-to-end UAT specs.
@@ -99,7 +99,8 @@ export class CatchRecordFlow {
       draftRecordPage: DraftRecordPage;
     },
     private readonly navigationFlow: NavigationFlow,
-    private readonly favouritesFlow: FavouritesFlow
+    private readonly favouritesFlow: FavouritesFlow,
+    private readonly i18n: TestI18n = defaultTestI18n
   ) {}
 
   private hasFavourites(favourites: Favourites): boolean {
@@ -368,7 +369,8 @@ export class CatchRecordFlow {
     for (const reference of references) {
       await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
       if ((await recordsPage.recordRow(reference).count()) === 0) continue;
-      if ((await recordsPage.recordStatus(reference).innerText()).trim() !== recordStatuses.draft) continue;
+      if ((await recordsPage.recordStatus(reference).innerText()).trim() !== this.i18n.t('recordStatuses.draft'))
+        continue;
 
       await recordsPage.openRecord(reference);
       await expect(draftRecordPage.pageHeading(), 'Page heading to be visible').toBeVisible();
