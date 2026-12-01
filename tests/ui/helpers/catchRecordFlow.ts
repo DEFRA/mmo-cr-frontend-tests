@@ -1,19 +1,19 @@
 import { expect } from '@playwright/test';
-import { type AccountPage } from '../../../pages/accountPage';
-import { type CatchNotLandedPage } from '../../../pages/catchNotLandedPage';
-import { type CheckAnswersPage } from '../../../pages/checkAnswersPage';
-import { type DeparturePortPage } from '../../../pages/departurePortPage';
-import { type DraftRecordPage } from '../../../pages/draftRecordPage';
-import { type GearSelectionPage } from '../../../pages/gearSelectionPage';
-import { type RecordsPage } from '../../../pages/recordsPage';
-import { type ReturnPortPage } from '../../../pages/returnPortPage';
-import { type SpeciesNotLandedPage } from '../../../pages/speciesNotLandedPage';
-import { type SpeciesSelectionPage } from '../../../pages/speciesSelectionPage';
-import { type StatisticalAreaOtherPage } from '../../../pages/statisticalAreaOtherPage';
-import { type StatisticalAreaPage } from '../../../pages/statisticalAreaPage';
-import { type TripDatePage } from '../../../pages/tripDatePage';
-import { type TripDepartureDatePage } from '../../../pages/tripDepartureDatePage';
-import { type TripReturnDatePage } from '../../../pages/tripReturnDatePage';
+import { type AccountPage } from '../../../pages/account/accountPage';
+import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLandedPage';
+import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
+import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
+import { type DraftRecordPage } from '../../../pages/records/draftRecordPage';
+import { type GearSelectionPage } from '../../../pages/gears/gearSelectionPage';
+import { type RecordsPage } from '../../../pages/records/recordsPage';
+import { type ReturnPortPage } from '../../../pages/ports/returnPortPage';
+import { type SpeciesNotLandedPage } from '../../../pages/catch-record/speciesNotLandedPage';
+import { type SpeciesSelectionPage } from '../../../pages/species/speciesSelectionPage';
+import { type StatisticalAreaOtherPage } from '../../../pages/statistical-area/statisticalAreaOtherPage';
+import { type StatisticalAreaPage } from '../../../pages/statistical-area/statisticalAreaPage';
+import { type TripDatePage } from '../../../pages/trip/tripDatePage';
+import { type TripDepartureDatePage } from '../../../pages/trip/tripDepartureDatePage';
+import { type TripReturnDatePage } from '../../../pages/trip/tripReturnDatePage';
 import { type FavouritesFlow } from './favouritesFlow';
 import { type NavigationFlow } from './navigationFlow';
 import { recordStatuses } from '../../../test-data/testData';
@@ -42,12 +42,24 @@ export type MultiDayCatchRecordData = CatchRecordData & { tripDates: TripDates }
 
 export const noFavourites: Favourites = { ports: [], gears: [], species: [] };
 
-export { recordReferencePattern } from '../../../pages/tripDatePage';
+export { recordReferencePattern } from '../../../pages/trip/tripDatePage';
 
-export const daysAgo = (days: number): Date => {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date;
+const londonDatePartsFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric'
+});
+
+/**
+ * Return a local-noon Date for the UK (Europe/London) calendar day `days` before `referenceDate`.
+ */
+export const daysAgo = (days: number, referenceDate: Date = new Date()): Date => {
+  const parts = londonDatePartsFormatter.formatToParts(referenceDate);
+  const day = Number(parts.find((part) => part.type === 'day')?.value);
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const year = Number(parts.find((part) => part.type === 'year')?.value);
+  return new Date(year, month - 1, day - days, 12, 0, 0);
 };
 
 // Check your details shows dates as "14 November 2026"
@@ -306,13 +318,22 @@ export class CatchRecordFlow {
 
   // A resumed draft shows each answered question again; saving each one leads to "Check your details"
   async continueSavedAnswersToReview(): Promise<void> {
-    const { checkAnswersPage } = this.pages;
-    const questionHeading = checkAnswersPage.page.getByRole('heading', { level: 1 });
+    const { checkAnswersPage, statisticalAreaPage } = this.pages;
+    const questionHeading = checkAnswersPage.mainHeading();
+
+    if (!this.canvasProbeInstalled) {
+      await statisticalAreaPage.installCanvasProbe();
+      this.canvasProbeInstalled = true;
+    }
 
     for (let question = 0; question < maxQuestions; question++) {
       if (await checkAnswersPage.pageHeading().isVisible()) return;
       const currentQuestion = await questionHeading.innerText();
-      await checkAnswersPage.clickSaveAndContinue();
+      if (await statisticalAreaPage.pageHeading().isVisible()) {
+        await statisticalAreaPage.selectMiddleMapArea();
+      } else {
+        await checkAnswersPage.clickSaveAndContinue();
+      }
       await expect(questionHeading, 'Question heading not to have text').not.toHaveText(currentQuestion);
     }
     await checkAnswersPage.expectOnPage();

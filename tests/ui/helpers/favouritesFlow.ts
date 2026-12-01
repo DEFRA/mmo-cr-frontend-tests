@@ -5,12 +5,12 @@
  * @since 2026-10-28
  */
 import { expect } from '@playwright/test';
-import { type AccountPage } from '../../../pages/accountPage';
-import { type AddPortPage } from '../../../pages/addPortPage';
-import { type AddSpeciesPage } from '../../../pages/addSpeciesPage';
-import { type RemoveGearPage } from '../../../pages/removeGearPage';
-import { type RemovePortPage } from '../../../pages/removePortPage';
-import { type RemoveSpeciesPage } from '../../../pages/removeSpeciesPage';
+import { type AccountPage } from '../../../pages/account/accountPage';
+import { type AddPortPage } from '../../../pages/ports/addPortPage';
+import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
+import { type RemoveGearPage } from '../../../pages/gears/removeGearPage';
+import { type RemovePortPage } from '../../../pages/ports/removePortPage';
+import { type RemoveSpeciesPage } from '../../../pages/species/removeSpeciesPage';
 import { type GearFlow } from './gearFlow';
 
 export class FavouritesFlow {

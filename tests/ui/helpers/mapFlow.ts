@@ -5,7 +5,7 @@
  * @since 2026-10-28
  */
 import { expect } from '@playwright/test';
-import { type StatisticalAreaPage } from '../../../pages/statisticalAreaPage';
+import { type StatisticalAreaPage } from '../../../pages/statistical-area/statisticalAreaPage';
 import { type NavigationFlow } from './navigationFlow';
 import { ports, vessels } from '../../../test-data/testData';
 
@@ -45,7 +45,8 @@ export class MapFlow {
     return portName;
   }
 
-  async reloadMap(): Promise<void> {
+  // Used only to verify the route guard redirects to port entry when no departure port is declared
+  async openMapWithoutDeparturePort(): Promise<void> {
     await this.mapPage.goto('/statistical-area');
   }
 

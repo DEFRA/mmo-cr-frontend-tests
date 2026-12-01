@@ -5,8 +5,8 @@
  * @since 2026-10-28
  */
 import { expect } from '@playwright/test';
-import { type AddSpeciesPage } from '../../../pages/addSpeciesPage';
-import { type SpeciesSelectionPage } from '../../../pages/speciesSelectionPage';
+import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
+import { type SpeciesSelectionPage } from '../../../pages/species/speciesSelectionPage';
 
 export class SpeciesFlow {
   constructor(private readonly pages: { addSpeciesPage: AddSpeciesPage; speciesSelectionPage: SpeciesSelectionPage }) {}

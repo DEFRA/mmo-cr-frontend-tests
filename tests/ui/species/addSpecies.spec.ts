@@ -20,22 +20,12 @@ const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name] }
 
 const duplicateSpeciesError = (species: string): string => `${species}${errorMessages.species.duplicateSuffix}`;
 
-const speciesCodeOf = (speciesName: string): string => {
-  const speciesCode = speciesName.match(/\((\w+)\)$/)?.[1];
-  if (!speciesCode) throw new Error(`Expected a species code in "${speciesName}"`);
-  return speciesCode;
-};
-
 test.describe('Add species to a catch record', () => {
   test.use({ testFavourites, absentFavourites });
 
   // Requesting createdRecords signs in and restores the favourites and drafts after each test
   test.beforeEach(async ({ navigationFlow, createdRecords }) => {
     void createdRecords;
-    await test.step('The user is signed in', async () => {
-      void createdRecords;
-    });
-
     await test.step('The user is on the species selection page', async () => {
       await navigationFlow.openSpeciesSelectionForNewRecord();
     });
@@ -187,10 +177,8 @@ test.describe('Add species to a catch record', () => {
         firstSpecies = await speciesFlow.saveSpeciesFromSearch(catchSpecies.searchTerms.first);
 
         // A weight is required to persist the selection; weight entry itself is out of scope for this story
-        await speciesSelectionPage.speciesCheckbox(firstSpecies).check();
-        await speciesSelectionPage
-          .weightAboveMinimumInput(speciesCodeOf(firstSpecies))
-          .fill(catchSpecies.weights.aboveMinimum);
+        await speciesSelectionPage.selectSpecies(firstSpecies);
+        await speciesSelectionPage.enterSpeciesWeightsByName(firstSpecies, catchSpecies.weights.aboveMinimum);
         await speciesSelectionPage.clickSaveAndContinue();
         await catchNotLandedPage.expectOnPage();
       });

@@ -8,6 +8,9 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 
 test.describe('Account Access', () => {
+  // Sign-out must run with an isolated session so it does not invalidate shared storageState
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test(
     'Sign out',
     {

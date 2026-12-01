@@ -15,20 +15,100 @@ on:
       - checks_requested
 
 jobs:
-  check-branch-name:
+  branch-name:
     name: Check Branch Name
     runs-on: ubuntu-latest
     steps:
-      - name: Validate branch name
+      - name: Check branch matches feature/CRAR-<number>_<description>
         if: github.event_name == 'pull_request'
         env:
-          BRANCH_NAME: ${{ github.head_ref }}
+          BRANCH: ${{ github.head_ref }}
         run: |
-          if [[ ! "$BRANCH_NAME" =~ ^feature/CRAR-[0-9]+_[A-Za-z0-9._-]+$ ]]; then
-            echo "::error::Branch name '$BRANCH_NAME' is invalid. Expected format: feature/CRAR-<number>_<description> (e.g. feature/CRAR-123_add-login-tests)"
+          if [[ ! "$BRANCH" =~ ^feature/CRAR-[0-9]+_[a-z0-9]+([_-][a-z0-9]+)*$ ]]; then
+            echo "::error::Branch '$BRANCH' must match feature/CRAR-<number>_<description> (e.g. feature/CRAR-123_add_species_weight)"
             exit 1
           fi
-          echo "Branch name '$BRANCH_NAME' is valid."
+
+  jira-link:
+    name: Ensure Jira Link in PR Description
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Add Jira ticket link from branch name
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const branch = context.payload.pull_request.head.ref;
+            const match = branch.match(/CRAR-\d+/i);
+            if (!match) return;
+
+            const ticket = match[0].toUpperCase();
+            const jiraUrl = `https://eaflood.atlassian.net/browse/${ticket}`;
+            const body = context.payload.pull_request.body || '';
+
+            if (body.includes(jiraUrl)) return;
+
+            const placeholder = 'https://eaflood.atlassian.net/browse/CRAR-<number>';
+            let updatedBody;
+            if (body.includes(placeholder)) {
+              updatedBody = body.replaceAll(placeholder, jiraUrl);
+            } else if (/^##\s+Ticket\b/im.test(body)) {
+              updatedBody = body.replace(/^(##\s+Ticket\b[^\r\n]*)/im, `$1\n\n${jiraUrl}`);
+            } else if (body.trim()) {
+              updatedBody = `## Ticket\n\n${jiraUrl}\n\n${body.trim()}`;
+            } else {
+              updatedBody = `## Ticket\n\n${jiraUrl}`;
+            }
+
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              body: updatedBody,
+            });
+
+  pr-summary:
+    name: Validate PR Summary
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Check PR description has a non-empty Summary section
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const body = context.payload.pull_request.body || '';
+            const match = body.match(/^##\s+Summary\s*\r?\n([\s\S]*?)(?=\r?\n##\s|$)/im);
+            const summaryText = match
+              ? match[1].replace(/<!--[\s\S]*?-->/g, '').trim()
+              : '';
+
+            if (!summaryText) {
+              const message = 'Please fill in the `## Summary` section in the PR description (you can generate it using GitHub Copilot in the PR editor and paste it under `## Summary`).';
+              if (context.payload.pull_request.head.repo.full_name === `${owner}/${repo}`) {
+                const { data: comments } = await github.rest.issues.listComments({
+                  owner,
+                  repo,
+                  issue_number,
+                  per_page: 20,
+                });
+                const alreadyCommented = comments.some(c => c.body && c.body.includes(message));
+                if (!alreadyCommented) {
+                  await github.rest.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number,
+                    body: `⚠️ ${message}`,
+                  });
+                }
+              }
+              core.setFailed(message);
+            }
 
   cdp-workflows:
     name: Run Pull Request Checks
@@ -45,6 +125,7 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
+      - run: npm run typecheck
 
 # Uncomment this to run the tests in your test suite
 #  ui-tests:

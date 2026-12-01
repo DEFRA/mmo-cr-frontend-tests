@@ -8,13 +8,13 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 import { ports, gears, catchSpecies, errorMessages } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
-import { type AccountPage } from '../../../pages/accountPage';
-import { type AddGearPage } from '../../../pages/addGearPage';
-import { type AddPortPage } from '../../../pages/addPortPage';
-import { type AddSpeciesPage } from '../../../pages/addSpeciesPage';
-import { type RemoveGearPage } from '../../../pages/removeGearPage';
-import { type RemovePortPage } from '../../../pages/removePortPage';
-import { type RemoveSpeciesPage } from '../../../pages/removeSpeciesPage';
+import { type AccountPage } from '../../../pages/account/accountPage';
+import { type AddGearPage } from '../../../pages/gears/addGearPage';
+import { type AddPortPage } from '../../../pages/ports/addPortPage';
+import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
+import { type RemoveGearPage } from '../../../pages/gears/removeGearPage';
+import { type RemovePortPage } from '../../../pages/ports/removePortPage';
+import { type RemoveSpeciesPage } from '../../../pages/species/removeSpeciesPage';
 import { type FavouritesFlow } from '../helpers/favouritesFlow';
 
 const duplicateSpeciesError = `${catchSpecies.cod.name}${errorMessages.species.duplicateSuffix}`;

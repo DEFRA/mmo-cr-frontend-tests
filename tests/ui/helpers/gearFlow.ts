@@ -5,9 +5,9 @@
  * @since 2026-10-28
  */
 import { expect } from '@playwright/test';
-import { type AccountPage } from '../../../pages/accountPage';
-import { type AddGearPage } from '../../../pages/addGearPage';
-import { type RemoveGearPage } from '../../../pages/removeGearPage';
+import { type AccountPage } from '../../../pages/account/accountPage';
+import { type AddGearPage } from '../../../pages/gears/addGearPage';
+import { type RemoveGearPage } from '../../../pages/gears/removeGearPage';
 import { gears } from '../../../test-data/testData';
 
 export class GearFlow {

@@ -7,10 +7,10 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
-import { type MapLabel } from '../../../pages/statisticalAreaPage';
+import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
 import { type LandFeature, MapFlow, type SubrectangleReference } from '../helpers/mapFlow';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
-import { ports, gears, areas, checkAnswers, errorMessages } from '../../../test-data/testData';
+import { ports, gears, catchSpecies, areas, checkAnswers, errorMessages } from '../../../test-data/testData';
 
 type ViewportSize = { width: number; height: number };
 type PanScenario = { scenario: string; direction: string; dragStep: string; offsetX: number; offsetY: number };
@@ -62,8 +62,8 @@ function requireDefined<T>(value: T | undefined, message: string): T {
 
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
-// Gear the journey selects to reach the map; saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name] };
+// Gear and species favourites saved for the test and removed afterwards unless already saved
+const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
 
 test.describe('ICES statistical sub-rectangle map', () => {
   test.use({ testFavourites, absentFavourites });
@@ -85,7 +85,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('The user opens the ICES Statistical sub-rectangle web map', async () => {
-        await mapFlow.reloadMap();
+        await navigationFlow.selectGearForMap();
       });
 
       await test.step('The map is positioned around the declared departure port', async () => {
@@ -232,7 +232,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Displays and saves a selectable sub-rectangle when it partially overlaps the sea',
     { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({ mapFlow, statisticalAreaPage, speciesSelectionPage }) => {
+    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
       let subrectangles: SubrectangleReference[] = [];
       let land: LandFeature[] = [];
       let visibleLabels: MapLabel[] = [];
@@ -244,7 +244,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('It falls within the visible map area', async () => {
-        visibleLabels = await statisticalAreaPage.readMapLabels();
+        visibleLabels = await statisticalAreaPage.filterClickableLabels(await statisticalAreaPage.readMapLabels());
         const visibleCodes = new Set(visibleLabels.map(({ code }) => code));
         partial = subrectangles.find(
           (subrectangle) =>
@@ -271,7 +271,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
         );
         await statisticalAreaPage.clickMapLabel(label);
         await speciesSelectionPage.expectOnPage();
-        await mapFlow.reloadMap();
+        await navigationFlow.returnToMap();
         await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
           'data-selected-area',
           subCode
@@ -283,7 +283,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Displays and saves a selectable sub-rectangle when it is wholly over the sea',
     { tag: ['@ui', '@smoke', '@statisticalAreaMap'] },
-    async ({ mapFlow, statisticalAreaPage, speciesSelectionPage }) => {
+    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
       let subrectangles: SubrectangleReference[] = [];
       let land: LandFeature[] = [];
       let visibleLabels: MapLabel[] = [];
@@ -295,7 +295,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('It falls within the visible map area', async () => {
-        visibleLabels = await statisticalAreaPage.readMapLabels();
+        visibleLabels = await statisticalAreaPage.filterClickableLabels(await statisticalAreaPage.readMapLabels());
         const visibleCodes = new Set(visibleLabels.map(({ code }) => code));
         whollySea = subrectangles.find(
           (subrectangle) =>
@@ -322,7 +322,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
         );
         await statisticalAreaPage.clickMapLabel(label);
         await speciesSelectionPage.expectOnPage();
-        await mapFlow.reloadMap();
+        await navigationFlow.returnToMap();
         await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
           'data-selected-area',
           subCode
@@ -371,7 +371,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Highlights and retains a sub-rectangle when it is selected',
     { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({ mapFlow, statisticalAreaPage, speciesSelectionPage }) => {
+    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
       let label: MapLabel | undefined;
 
       await test.step('A selectable ICES Statistical sub-rectangle is displayed', async () => {
@@ -389,7 +389,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('The selected sub-rectangle is clearly highlighted', async () => {
-        await mapFlow.reloadMap();
+        await navigationFlow.returnToMap();
         await expect.poll(() => statisticalAreaPage.readSelectedGridCount()).toBeGreaterThan(0);
       });
 
@@ -406,7 +406,14 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Stores the selected sub-rectangle against the catch record when continuing',
     { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({ navigationFlow, mapFlow, statisticalAreaPage, checkAnswersPage, speciesSelectionPage }) => {
+    async ({
+      navigationFlow,
+      catchRecordFlow,
+      mapFlow,
+      statisticalAreaPage,
+      checkAnswersPage,
+      speciesSelectionPage
+    }) => {
       let label: MapLabel | undefined;
 
       await test.step('The user has selected a valid ICES Statistical sub-rectangle', async () => {
@@ -425,13 +432,15 @@ test.describe('ICES statistical sub-rectangle map', () => {
 
       await test.step('The selected sub-rectangle is stored against the correct fishing activity or catch record', async () => {
         const { code } = requireDefined(label, 'No sub-rectangle was chosen');
-        await mapFlow.reloadMap();
+        await navigationFlow.returnToMap();
         await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
           'data-selected-area',
           code
         );
 
-        await navigationFlow.openCheckAnswers();
+        await statisticalAreaPage.clickMapLabel(requireDefined(label, 'No sub-rectangle was chosen'));
+        await speciesSelectionPage.expectOnPage();
+        await catchRecordFlow.completeSpeciesToReview([catchSpecies.cod]);
         expect(
           await checkAnswersPage.getSummaryValueText(checkAnswers.summaryKeys.statisticalSubArea),
           `Get summary value text to contain ${code}`
@@ -449,7 +458,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('The user attempts to open the ICES Statistical sub-rectangle map', async () => {
-        await mapFlow.reloadMap();
+        await mapFlow.openMapWithoutDeparturePort();
       });
 
       await test.step('The system does not calculate or display the nearest 9 sub-rectangles', async () => {
@@ -475,7 +484,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       await test.step('The required map or reference data cannot be loaded', async () => {
         await mapFlow.failFirstSubrectanglesRequest();
         await mapFlow.installCanvasProbe();
-        await mapFlow.reloadMap();
+        await navigationFlow.selectGearForMap();
       });
 
       await test.step('The system displays a clear error message', async () => {
@@ -507,7 +516,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap']
     },
-    async ({ mapFlow, statisticalAreaPage, speciesSelectionPage }) => {
+    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
       let first: MapLabel | undefined;
       let second: MapLabel | undefined;
 
@@ -525,7 +534,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('The user returns to the map', async () => {
-        await mapFlow.reloadMap();
+        await navigationFlow.returnToMap();
       });
 
       await test.step('The prior selection is shown on the map', async () => {
@@ -552,7 +561,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
 
       await test.step('Only the new sub-rectangle is stored as the selection', async () => {
         const { code } = requireDefined(second, 'No second sub-rectangle was chosen');
-        await mapFlow.reloadMap();
+        await navigationFlow.returnToMap();
         await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
           'data-selected-area',
           code

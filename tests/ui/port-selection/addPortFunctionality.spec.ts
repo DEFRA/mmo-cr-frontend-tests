@@ -8,9 +8,13 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type TripDates, daysAgo } from '../helpers/catchRecordFlow';
-import { vessels, ports, checkAnswers, errorMessages } from '../../../test-data/testData';
+import { areas, catchSpecies, checkAnswers, errorMessages, gears, ports, vessels } from '../../../test-data/testData';
 
-const testFavourites: Favourites = { ports: [ports.first, ports.second], gears: [], species: [] };
+const testFavourites: Favourites = {
+  ports: [ports.first, ports.second],
+  gears: [gears.pots.name],
+  species: [catchSpecies.cod.name]
+};
 const absentFavourites: Favourites = { ports: [ports.third], gears: [], species: [] };
 
 type BackNavigationScenario = {
@@ -65,8 +69,7 @@ test.describe('Select a previously used port or add another port', () => {
         returnPortPage,
         confirmSamePortPage,
         addPortPage,
-        checkAnswersPage,
-        navigationFlow
+        checkAnswersPage
       }) => {
         let reference = '';
 
@@ -143,7 +146,16 @@ test.describe('Select a previously used port or add another port', () => {
         });
 
         await test.step(`"${ports.third}" is recorded as the departure port`, async () => {
-          await navigationFlow.openCheckAnswers();
+          if (await returnPortPage.pageHeading().isVisible()) {
+            await returnPortPage.selectPort(ports.first);
+            await returnPortPage.clickSaveAndContinue();
+          } else if (await confirmSamePortPage.pageHeading().isVisible()) {
+            await confirmSamePortPage.selectSamePort(true);
+            await confirmSamePortPage.clickSaveAndContinue();
+          }
+          await catchRecordFlow.completeCatchToReview([
+            { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }
+          ]);
           await expect(
             checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
             `Summary value to have text ${ports.third}`
@@ -162,8 +174,7 @@ test.describe('Select a previously used port or add another port', () => {
         returnPortPage,
         addPortPage,
         gearSelectionPage,
-        checkAnswersPage,
-        navigationFlow
+        checkAnswersPage
       }) => {
         let reference = '';
 
@@ -242,7 +253,9 @@ test.describe('Select a previously used port or add another port', () => {
         });
 
         await test.step(`"${ports.first}" is recorded as the departure port`, async () => {
-          await navigationFlow.openCheckAnswers();
+          await catchRecordFlow.completeCatchToReview([
+            { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }
+          ]);
           await expect(
             checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
             `Summary value to have text ${ports.first}`
@@ -273,14 +286,7 @@ test.describe('Select a previously used port or add another port', () => {
     test(
       'Record the same previously used port as the departure and return port',
       { tag: ['@ui', '@regression', '@favouritePorts'] },
-      async ({
-        createdRecords,
-        catchRecordFlow,
-        returnPortPage,
-        gearSelectionPage,
-        checkAnswersPage,
-        navigationFlow
-      }) => {
+      async ({ createdRecords, catchRecordFlow, returnPortPage, gearSelectionPage, checkAnswersPage }) => {
         await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
           createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
           await catchRecordFlow.enterSameDayTrip();
@@ -303,7 +309,9 @@ test.describe('Select a previously used port or add another port', () => {
         });
 
         await test.step(`"${ports.first}" is recorded as the departure port`, async () => {
-          await navigationFlow.openCheckAnswers();
+          await catchRecordFlow.completeCatchToReview([
+            { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }
+          ]);
           await expect(
             checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
             `Summary value to have text ${ports.first}`

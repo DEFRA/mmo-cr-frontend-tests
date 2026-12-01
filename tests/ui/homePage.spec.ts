@@ -8,6 +8,8 @@
 import { expect, test } from '../../fixtures/commonfixture';
 
 test.describe('Home page', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test(
     'Displays the required controls and guidance on the home page',
     { tag: ['@ui', '@smoke', '@homePage'] },
@@ -15,70 +17,64 @@ test.describe('Home page', () => {
       await test.step('Displays the required controls and content', async () => {
         await navigationFlow.openHomePage();
 
-        await expect(homePage.pageTitle(), 'Page title to be visible').toBeVisible();
-        await expect(homePage.pageTitle(), 'Page title to have text How to record your catch').toHaveText(
-          'How to record your catch'
-        );
+        await expect(homePage.mainContent(), 'Home page main content to match aria snapshot').toMatchAriaSnapshot(`
+          - main:
+            - text: Guidance
+            - heading "How to record your catch" [level=1]
+            - paragraph: A catch record includes details of the fish caught, including the species, weight, date and location of the catch. You must create a catch record for every fishing trip.
+            - paragraph:
+              - text: "From:"
+              - link "Department for Environment, Food & Rural Affairs"
+              - text: and
+              - link "Marine Management Organisation"
+            - text: Applies to England
+            - paragraph: Contents
+            - navigation "Contents":
+              - list:
+                - listitem:
+                  - link "What we need from you":
+                    - /url: "#what-we-need-from-you"
+                - listitem:
+                  - link "When to create your record":
+                    - /url: "#when-to-create-your-record"
+                - listitem:
+                  - link "Special cases":
+                    - /url: "#special-cases-ices-areas"
+                - listitem:
+                  - link "How to create a record":
+                    - /url: "#how-to-create-a-record"
+                - listitem:
+                  - link "Get help":
+                    - /url: "#get-help-with-your-record"
+            - button "Print this page"
+            - heading "What we need from you" [level=2]
+            - heading "When to create your record" [level=2]
+            - strong: Warning You need to create a catch record within 24 hours of landing your catch.
+            - 'heading "Special cases: ICES areas" [level=2]'
+            - heading "How to create a record" [level=2]
+            - button "Start now"
+            - heading "Get help with your record" [level=2]
+        `);
+
         await expect(homePage.pageCaption(), 'Page caption to have text Guidance').toHaveText('Guidance');
-
         await expect(homePage.phaseBanner(), 'Phase banner to be visible').toBeVisible();
-        await expect(homePage.warningText(), 'Warning text to be visible').toBeVisible();
-        await expect(
-          homePage.warningText(),
-          'Warning text to contain text You need to create a catch record within 24 hours of landing your catch.'
-        ).toContainText('You need to create a catch record within 24 hours of landing your catch.');
-
         await expect(homePage.languageSwitcher.container(), 'Container to be visible').toBeVisible();
         await expect(homePage.languageSwitcher.english(), 'English to be visible').toBeVisible();
         await expect(homePage.languageSwitcher.welsh(), 'Welsh to be visible').toBeVisible();
 
-        await expect(
-          homePage.guidanceContents.whatWeNeedFromYouLink(),
-          'What we need from you link to be visible'
-        ).toBeVisible();
-        await expect(
-          homePage.guidanceContents.whenToCreateYourRecordLink(),
-          'When to create your record link to be visible'
-        ).toBeVisible();
-        await expect(homePage.guidanceContents.specialCasesLink(), 'Special cases link to be visible').toBeVisible();
-        await expect(
-          homePage.guidanceContents.howToCreateARecordLink(),
-          'How to create arecord link to be visible'
-        ).toBeVisible();
-        await expect(homePage.guidanceContents.getHelpLink(), 'Get help link to be visible').toBeVisible();
-
-        await expect(
-          homePage.guidanceHeadings.whatWeNeedFromYouHeading(),
-          'What we need from you heading to be visible'
-        ).toBeVisible();
-        await expect(
-          homePage.guidanceHeadings.whenToCreateYourRecordHeading(),
-          'When to create your record heading to be visible'
-        ).toBeVisible();
-        await expect(
-          homePage.guidanceHeadings.specialCasesHeading(),
-          'Special cases heading to be visible'
-        ).toBeVisible();
-        await expect(
-          homePage.guidanceHeadings.howToCreateARecordHeading(),
-          'How to create arecord heading to be visible'
-        ).toBeVisible();
-        await expect(
-          homePage.guidanceHeadings.getHelpWithYourRecordHeading(),
-          'Get help with your record heading to be visible'
-        ).toBeVisible();
-
-        await expect(homePage.startNowButton(), 'Start now button to be visible').toBeVisible();
         await expect(homePage.startNowButton(), 'Start now button to have attribute').toHaveAttribute(
           'href',
           '/sign-in'
         );
-
         await expect(homePage.privacyPolicyLink(), 'Privacy policy link to be visible').toBeVisible();
         await expect(homePage.privacyPolicyLink(), 'Privacy policy link to have attribute').toHaveAttribute(
           'href',
           '/privacy-notice'
         );
+      });
+
+      await test.step('Meets WCAG 2.2 AA accessibility standards', async () => {
+        await homePage.expectNoAccessibilityViolations();
       });
     }
   );

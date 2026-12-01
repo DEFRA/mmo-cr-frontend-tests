@@ -5,24 +5,25 @@
  * @since 2026-10-27
  */
 import { expect } from '@playwright/test';
-import { type AccountPage } from '../../../pages/accountPage';
-import { type AddGearPage } from '../../../pages/addGearPage';
-import { type AddPortPage } from '../../../pages/addPortPage';
-import { type AddSpeciesPage } from '../../../pages/addSpeciesPage';
-import { type CatchNotLandedPage } from '../../../pages/catchNotLandedPage';
-import { type CheckAnswersPage } from '../../../pages/checkAnswersPage';
-import { type ConfirmSamePortPage } from '../../../pages/confirmSamePortPage';
-import { type DeparturePortPage } from '../../../pages/departurePortPage';
-import { type HomePage } from '../../../pages/homePage';
-import { type GearSelectionPage } from '../../../pages/gearSelectionPage';
-import { type RecordsPage } from '../../../pages/recordsPage';
-import { type ReturnPortPage } from '../../../pages/returnPortPage';
-import { type SelectVesselPage } from '../../../pages/selectVesselPage';
-import { type SigninPage } from '../../../pages/sign-in.page';
-import { type SpeciesSelectionPage } from '../../../pages/speciesSelectionPage';
-import { type StatisticalAreaOtherPage } from '../../../pages/statisticalAreaOtherPage';
-import { type StatisticalAreaPage } from '../../../pages/statisticalAreaPage';
-import { type TripDatePage } from '../../../pages/tripDatePage';
+import { type TestAccount } from '../../../utils/testAccounts';
+import { type AccountPage } from '../../../pages/account/accountPage';
+import { type AddGearPage } from '../../../pages/gears/addGearPage';
+import { type AddPortPage } from '../../../pages/ports/addPortPage';
+import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
+import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLandedPage';
+import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
+import { type ConfirmSamePortPage } from '../../../pages/ports/confirmSamePortPage';
+import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
+import { type HomePage } from '../../../pages/account/homePage';
+import { type GearSelectionPage } from '../../../pages/gears/gearSelectionPage';
+import { type RecordsPage } from '../../../pages/records/recordsPage';
+import { type ReturnPortPage } from '../../../pages/ports/returnPortPage';
+import { type SelectVesselPage } from '../../../pages/trip/selectVesselPage';
+import { type SigninPage } from '../../../pages/account/sign-in.page';
+import { type SpeciesSelectionPage } from '../../../pages/species/speciesSelectionPage';
+import { type StatisticalAreaOtherPage } from '../../../pages/statistical-area/statisticalAreaOtherPage';
+import { type StatisticalAreaPage } from '../../../pages/statistical-area/statisticalAreaPage';
+import { type TripDatePage } from '../../../pages/trip/tripDatePage';
 import { vessels, ports, gears } from '../../../test-data/testData';
 
 export type SignInOptions = {
@@ -54,7 +55,9 @@ export class NavigationFlow {
       catchNotLandedPage: CatchNotLandedPage;
       checkAnswersPage: CheckAnswersPage;
       addGearPage: AddGearPage;
-    }
+    },
+    private readonly defaultAccount?: TestAccount,
+    private readonly requestedUserId?: string
   ) {}
 
   async openHomePage(): Promise<void> {
@@ -74,12 +77,36 @@ export class NavigationFlow {
   }
 
   async signIn(options: SignInOptions = {}): Promise<void> {
-    const { signInPage, recordsPage } = this.pages;
+    const { homePage, signInPage, recordsPage } = this.pages;
 
-    const email = options.email ?? process.env.CATCH_RECORDING_EMAIL ?? '';
-    const password = options.password ?? process.env.CATCH_RECORDING_PASSWORD ?? '';
-    if (options.requiredCredentialsMessage && (!email || !password)) {
-      throw new Error(options.requiredCredentialsMessage);
+    const email =
+      options.email ??
+      this.defaultAccount?.email ??
+      (this.requestedUserId ? '' : (process.env.CATCH_RECORDING_EMAIL ?? ''));
+    const password =
+      options.password ??
+      this.defaultAccount?.password ??
+      (this.requestedUserId ? '' : (process.env.CATCH_RECORDING_PASSWORD ?? ''));
+    if ((!email || !password) && (options.requiredCredentialsMessage || this.requestedUserId)) {
+      throw new Error(
+        options.requiredCredentialsMessage ?? `Credentials for "${this.requestedUserId}" are not configured in .env`
+      );
+    }
+
+    const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
+    if (!hasCustomCredentials) {
+      await this.openHomePage();
+      await homePage.startNowButton().click();
+      await expect(
+        recordsPage.pageHeading().or(signInPage.pageHeading()),
+        'Records or Sign in page heading to be visible'
+      ).toBeVisible();
+      if (await recordsPage.pageHeading().isVisible()) {
+        return;
+      }
+      await signInPage.login(email, password);
+      await recordsPage.expectOnPage();
+      return;
     }
 
     await this.openSignIn();
@@ -239,13 +266,6 @@ export class NavigationFlow {
       }
     });
     await statisticalAreaPage.clickOther();
-  }
-
-  async openCheckAnswers(): Promise<void> {
-    const { checkAnswersPage } = this.pages;
-
-    await checkAnswersPage.goto('/check-answers');
-    await checkAnswersPage.expectOnPage();
   }
 
   // Selects the departure and return ports, then lands on gear selection

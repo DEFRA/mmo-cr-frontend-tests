@@ -1,42 +1,49 @@
 import { expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
 import { allure } from 'allure-playwright';
-import { SigninPage } from '../pages/sign-in.page';
-import { HomePage } from '../pages/homePage';
-import { RecordsPage } from '../pages/recordsPage';
-import { DraftRecordPage } from '../pages/draftRecordPage';
-import { SelectVesselPage } from '../pages/selectVesselPage';
+import { SigninPage } from '../pages/account/sign-in.page';
+import { HomePage } from '../pages/account/homePage';
+import { RecordsPage } from '../pages/records/recordsPage';
+import { DraftRecordPage } from '../pages/records/draftRecordPage';
+import { SelectVesselPage } from '../pages/trip/selectVesselPage';
 import { HealthApi } from '../services/health.api';
 import { ReferenceDataApi } from '../services/referenceData.api';
 import { createApiContext } from '../services/apiContext';
-import { TripDatePage } from '../pages/tripDatePage';
-import { TripDepartureDatePage } from '../pages/tripDepartureDatePage';
-import { TripReturnDatePage } from '../pages/tripReturnDatePage';
-import { AddPortPage } from '../pages/addPortPage';
-import { ConfirmSamePortPage } from '../pages/confirmSamePortPage';
-import { DeparturePortPage } from '../pages/departurePortPage';
-import { ReturnPortPage } from '../pages/returnPortPage';
-import { GearSelectionPage } from '../pages/gearSelectionPage';
-import { AddGearPage } from '../pages/addGearPage';
-import { StatisticalAreaPage } from '../pages/statisticalAreaPage';
-import { StatisticalAreaOtherPage } from '../pages/statisticalAreaOtherPage';
-import { SpeciesSelectionPage } from '../pages/speciesSelectionPage';
-import { AddSpeciesPage } from '../pages/addSpeciesPage';
-import { CatchNotLandedPage } from '../pages/catchNotLandedPage';
-import { RemoveSpeciesPage } from '../pages/removeSpeciesPage';
-import { CheckAnswersPage } from '../pages/checkAnswersPage';
-import { SubmittedRecordPage } from '../pages/submittedRecordPage';
-import { EditReasonPage } from '../pages/editReasonPage';
-import { ConfirmationPage } from '../pages/confirmationPage';
-import { AccountPage } from '../pages/accountPage';
-import { RemoveGearPage } from '../pages/removeGearPage';
-import { RemovePortPage } from '../pages/removePortPage';
+import { TripDatePage } from '../pages/trip/tripDatePage';
+import { TripDepartureDatePage } from '../pages/trip/tripDepartureDatePage';
+import { TripReturnDatePage } from '../pages/trip/tripReturnDatePage';
+import { AddPortPage } from '../pages/ports/addPortPage';
+import { ConfirmSamePortPage } from '../pages/ports/confirmSamePortPage';
+import { DeparturePortPage } from '../pages/ports/departurePortPage';
+import { ReturnPortPage } from '../pages/ports/returnPortPage';
+import { GearSelectionPage } from '../pages/gears/gearSelectionPage';
+import { AddGearPage } from '../pages/gears/addGearPage';
+import { StatisticalAreaPage } from '../pages/statistical-area/statisticalAreaPage';
+import { StatisticalAreaOtherPage } from '../pages/statistical-area/statisticalAreaOtherPage';
+import { SpeciesSelectionPage } from '../pages/species/speciesSelectionPage';
+import { AddSpeciesPage } from '../pages/species/addSpeciesPage';
+import { CatchNotLandedPage } from '../pages/catch-record/catchNotLandedPage';
+import { RemoveSpeciesPage } from '../pages/species/removeSpeciesPage';
+import { CheckAnswersPage } from '../pages/records/checkAnswersPage';
+import { SubmittedRecordPage } from '../pages/records/submittedRecordPage';
+import { EditReasonPage } from '../pages/records/editReasonPage';
+import { ConfirmationPage } from '../pages/records/confirmationPage';
+import { AccountPage } from '../pages/account/accountPage';
+import { RemoveGearPage } from '../pages/gears/removeGearPage';
+import { RemovePortPage } from '../pages/ports/removePortPage';
 import { withSteps } from '../utils/withSteps';
+import {
+  ensureAuthStorageFile,
+  getAuthFilePath,
+  getNamedTestAccount,
+  getTestAccount,
+  type TestAccount
+} from '../utils/testAccounts';
 import { MapFlow } from '../tests/ui/helpers/mapFlow';
 import { NavigationFlow } from '../tests/ui/helpers/navigationFlow';
 import { GearFlow } from '../tests/ui/helpers/gearFlow';
 import { SpeciesFlow } from '../tests/ui/helpers/speciesFlow';
 import { FavouritesFlow } from '../tests/ui/helpers/favouritesFlow';
-import { SpeciesNotLandedPage } from '../pages/speciesNotLandedPage';
+import { SpeciesNotLandedPage } from '../pages/catch-record/speciesNotLandedPage';
 import { CatchRecordFlow, type Favourites, noFavourites } from '../tests/ui/helpers/catchRecordFlow';
 
 const pageObject =
@@ -46,6 +53,8 @@ const pageObject =
   };
 
 type CatchRecordSessionFixtures = {
+  // Optional named test account from .env (e.g. test.use(user1)); defaults to worker parallelIndex account
+  testUser: string | undefined;
   // Favourites the account needs for the test; set per describe block with test.use({ testFavourites })
   testFavourites: Favourites;
   // Favourites that must not be saved during the test; removed at sign-in and restored afterwards
@@ -57,6 +66,7 @@ type CatchRecordSessionFixtures = {
 };
 
 type CommonFixtures = CatchRecordSessionFixtures & {
+  testAccount: TestAccount | undefined;
   signInPage: SigninPage;
   homePage: HomePage;
   recordsPage: RecordsPage;
@@ -95,7 +105,25 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   catchRecordFlow: CatchRecordFlow;
 };
 
+export const user = (userId: string) => ({ testUser: userId }) as const;
+export const user1 = user('user1');
+export const user2 = user('user2');
+export const user3 = user('user3');
+export const user4 = user('user4');
+
 export const test = base.extend<CommonFixtures>({
+  testUser: [undefined, { option: true }],
+  storageState: async ({ testUser }, use, testInfo) => {
+    const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
+    const accountId = testUser ?? getTestAccount(testInfo.parallelIndex)?.id ?? 'user1';
+    const authFile = getAuthFilePath(environmentName, accountId);
+    ensureAuthStorageFile(authFile);
+    await use(authFile);
+  },
+  testAccount: async ({ testUser }, use, testInfo) => {
+    const account = testUser ? getNamedTestAccount(testUser) : getTestAccount(testInfo.parallelIndex);
+    await use(account);
+  },
   allureContext: [
     async ({}, use, testInfo) => {
       await allure.parameter('Environment', process.env.CATCH_RECORDING_ENV ?? 'test');
@@ -182,6 +210,8 @@ export const test = base.extend<CommonFixtures>({
   },
   navigationFlow: async (
     {
+      testUser,
+      testAccount,
       homePage,
       signInPage,
       accountPage,
@@ -205,26 +235,30 @@ export const test = base.extend<CommonFixtures>({
   ) => {
     await use(
       withSteps(
-        new NavigationFlow({
-          homePage,
-          signInPage,
-          accountPage,
-          recordsPage,
-          speciesSelectionPage,
-          addSpeciesPage,
-          statisticalAreaOtherPage,
-          addPortPage,
-          confirmSamePortPage,
-          selectVesselPage,
-          tripDatePage,
-          departurePortPage,
-          returnPortPage,
-          statisticalAreaPage,
-          gearSelectionPage,
-          addGearPage,
-          catchNotLandedPage,
-          checkAnswersPage
-        })
+        new NavigationFlow(
+          {
+            homePage,
+            signInPage,
+            accountPage,
+            recordsPage,
+            speciesSelectionPage,
+            addSpeciesPage,
+            statisticalAreaOtherPage,
+            addPortPage,
+            confirmSamePortPage,
+            selectVesselPage,
+            tripDatePage,
+            departurePortPage,
+            returnPortPage,
+            statisticalAreaPage,
+            gearSelectionPage,
+            addGearPage,
+            catchNotLandedPage,
+            checkAnswersPage
+          },
+          testAccount,
+          testUser
+        )
       )
     );
   },
