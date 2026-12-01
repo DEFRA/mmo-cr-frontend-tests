@@ -77,6 +77,12 @@ export class SpeciesSelectionPage extends BasePage {
     }
   }
 
+  async enterSpeciesWeightsByName(speciesName: string, aboveMin: string, belowMin?: string, discarded?: string) {
+    const speciesCode = speciesName.match(/\((\w+)\)$/)?.[1];
+    if (!speciesCode) throw new Error(`Expected a species code in "${speciesName}"`);
+    await this.enterSpeciesWeights(speciesCode, aboveMin, belowMin, discarded);
+  }
+
   // Unsaved selections are lost when leaving the page, so persist them before removing species
   async clickAddSpecies() {
     await this.addSpeciesLink().click();

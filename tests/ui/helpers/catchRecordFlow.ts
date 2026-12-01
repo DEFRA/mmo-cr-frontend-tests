@@ -319,7 +319,7 @@ export class CatchRecordFlow {
   // A resumed draft shows each answered question again; saving each one leads to "Check your details"
   async continueSavedAnswersToReview(): Promise<void> {
     const { checkAnswersPage, statisticalAreaPage } = this.pages;
-    const questionHeading = checkAnswersPage.page.getByRole('heading', { level: 1 });
+    const questionHeading = checkAnswersPage.mainHeading();
 
     if (!this.canvasProbeInstalled) {
       await statisticalAreaPage.installCanvasProbe();

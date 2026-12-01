@@ -81,6 +81,7 @@ export abstract class BasePage {
   }
 
   public readonly htmlRoot = (): Locator => this.page.locator('html');
+  public readonly mainHeading = (): Locator => this.page.getByRole('heading', { level: 1 });
 
   async pressKey(key: string) {
     await this.page.keyboard.press(key);
