@@ -16,7 +16,7 @@ on:
 
 jobs:
   branch-name:
-    name: Validate Branch Name
+    name: Check Branch Name
     runs-on: ubuntu-latest
     steps:
       - name: Check branch matches feature/CRAR-<number>_<description>
