@@ -11,12 +11,10 @@ import { areas, catchSpecies, gears, ports, vessels } from '../../../test-data/t
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.setLonglines.name],
-  species: [catchSpecies.mackerel.name]
+  gears: [gears.pots.name],
+  species: [catchSpecies.cod.name]
 };
-const gearCatches: GearCatch[] = [
-  { gear: gears.setLonglines, areaCode: areas.validCode, species: [catchSpecies.mackerel] }
-];
+const gearCatches: GearCatch[] = [{ gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }];
 
 test.describe('Welsh Language', () => {
   test.describe('Unauthenticated language switching', () => {
