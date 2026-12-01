@@ -1,4 +1,4 @@
-import { type Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { BasePage } from '../shared/basePage';
 import { searchTermFor } from '../../utils/search';
 
@@ -45,7 +45,16 @@ export class StatisticalAreaOtherPage extends BasePage {
   public readonly fieldErrorMessage = (): Locator => this.page.locator('#alternativeStatisticalArea-error');
 
   async selectAreaRadio(areaName: string) {
-    await this.areaRadio(areaName).check();
+    const radio = this.areaRadio(areaName);
+    await radio.check();
+    if (areaName === 'Other') {
+      await expect(async () => {
+        if (!(await this.alternativeAreaInput().isVisible())) {
+          await radio.click();
+        }
+        await expect(this.alternativeAreaInput()).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+    }
   }
 
   async searchAndSelectAlternativeArea(areaName: string) {

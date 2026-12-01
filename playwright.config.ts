@@ -24,7 +24,8 @@ const apiBaseURL = process.env.CATCH_RECORDING_API_BASE_URL || baseURL;
 
 const hdViewport = { width: 1920, height: 1080 };
 const configuredAccounts = getConfiguredTestAccounts();
-const parallelWorkers = configuredAccounts.length > 1 ? configuredAccounts.length : 1;
+// Favourites are scoped by vessel in the backend and test accounts share the same vessels, so UI tests run sequentially.
+const parallelWorkers = Number(process.env.PLAYWRIGHT_WORKERS) || 1;
 
 /* Ensure storageState files exist for every configured account even when --grep skips setup. */
 if (configuredAccounts.length === 0) {

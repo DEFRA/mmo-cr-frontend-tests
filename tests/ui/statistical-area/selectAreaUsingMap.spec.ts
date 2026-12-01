@@ -244,7 +244,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('It falls within the visible map area', async () => {
-        visibleLabels = await statisticalAreaPage.readMapLabels();
+        visibleLabels = await statisticalAreaPage.filterClickableLabels(await statisticalAreaPage.readMapLabels());
         const visibleCodes = new Set(visibleLabels.map(({ code }) => code));
         partial = subrectangles.find(
           (subrectangle) =>
@@ -295,7 +295,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('It falls within the visible map area', async () => {
-        visibleLabels = await statisticalAreaPage.readMapLabels();
+        visibleLabels = await statisticalAreaPage.filterClickableLabels(await statisticalAreaPage.readMapLabels());
         const visibleCodes = new Set(visibleLabels.map(({ code }) => code));
         whollySea = subrectangles.find(
           (subrectangle) =>

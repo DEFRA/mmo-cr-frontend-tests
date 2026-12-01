@@ -91,6 +91,21 @@ export class StatisticalAreaPage extends BasePage {
     });
   }
 
+  async filterClickableLabels(labels: MapLabel[]): Promise<MapLabel[]> {
+    const pixelRatio = await this.page.evaluate(() => window.devicePixelRatio || 1);
+    return this.mapCanvas().evaluate(
+      (canvas, { candidateLabels, ratio }) => {
+        const rect = canvas.getBoundingClientRect();
+        return candidateLabels.filter((label) => {
+          const clientX = rect.left + (label.x - 4) / ratio;
+          const clientY = rect.top + (label.y + 4) / ratio;
+          return document.elementFromPoint(clientX, clientY) === canvas;
+        });
+      },
+      { candidateLabels: labels, ratio: pixelRatio }
+    );
+  }
+
   async readMapSubrectangleCount(): Promise<number> {
     return this.mapCanvas().evaluate((canvas) =>
       Number((canvas as HTMLCanvasElement).dataset.playwrightGridCount ?? '0')
