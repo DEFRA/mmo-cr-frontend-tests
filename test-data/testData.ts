@@ -202,6 +202,7 @@ export const signInData = {
     password: 'IncorrectPassword1!'
   },
   invalidEmailFormat: 'invalid-email-format',
+  protectedRoutes: ['/records', '/account', '/select-vessel'],
   signInHeading: 'Sign in',
   recordsPageTitle: 'Your catch records | Record your catch',
   createAccountGuidance: {

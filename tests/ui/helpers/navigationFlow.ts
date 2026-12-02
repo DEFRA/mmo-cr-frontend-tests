@@ -76,6 +76,11 @@ export class NavigationFlow {
     await signInPage.expectOnPage();
   }
 
+  /** Navigate directly to a protected route (e.g. to verify unauthenticated redirect or session termination). */
+  async openProtectedPage(path: string): Promise<void> {
+    await this.pages.recordsPage.goto(path);
+  }
+
   async signIn(options: SignInOptions = {}): Promise<void> {
     const { signInPage, recordsPage } = this.pages;
 
@@ -95,8 +100,8 @@ export class NavigationFlow {
 
     const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
     if (!hasCustomCredentials) {
-      // Go straight to /records when reusing storageState; the test auth stub can render /records without a session,
-      // so confirm Sign out is visible before treating the session as authenticated.
+      // Go straight to /records when reusing storageState, and confirm Sign out is visible before treating
+      // the session as authenticated.
       await recordsPage.goto('/records');
       await expect(
         recordsPage.header.signOutButton().or(signInPage.pageHeading()).or(recordsPage.pageHeading()).first(),
