@@ -191,9 +191,21 @@ export const errorMessages = {
     passwordRequired: 'Enter your password',
     invalidCredentials: 'The email address or password you entered is incorrect'
   },
+  forgottenPassword: {
+    emailRequired: 'Enter your email address',
+    emailInvalid: 'Enter an email address in the correct format, like name@example.com'
+  },
+  forgottenPasswordCode: {
+    codeRequired: 'Enter your reset code',
+    codeIncorrect: 'The reset code you entered is incorrect'
+  },
   map: {
     loadFailed: 'The map could not be loaded'
   }
+};
+
+export const forgottenPasswordData = {
+  incorrectResetCode: '123456'
 };
 
 export const signInData = {

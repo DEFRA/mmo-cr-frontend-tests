@@ -74,8 +74,7 @@ test.describe('Welsh Language', () => {
       }
     );
 
-    // Blocked: live /sign-in still displays English validation errors when switched to Welsh
-    test.fixme(
+    test(
       'Displays Welsh inline validation errors on the sign-in screen',
       {
         tag: ['@ui', '@regression', '@welshLanguage'],

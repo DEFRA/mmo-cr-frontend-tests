@@ -72,7 +72,11 @@ export const en = {
     instructions: 'Enter the email address you use to sign in.',
     emailLabel: 'Email address',
     emailHint: "If an account exists for this email address, we'll send a reset code.",
-    sendResetCodeButton: 'Send reset code'
+    sendResetCodeButton: 'Send reset code',
+    errors: {
+      emailRequired: 'Enter your email address',
+      emailInvalid: 'Enter an email address in the correct format, like name@example.com'
+    }
   },
   forgottenPasswordCode: {
     heading: 'Enter your reset code',
@@ -80,7 +84,13 @@ export const en = {
     instructions: 'Enter the code we sent to your email address.',
     expiryNotice: 'This code will expire after 5 minutes.',
     codeLabel: 'Reset code',
-    resendCodeButton: 'Send a new code'
+    resendCodeButton: 'Send a new code',
+    resendSuccessHeading: 'Success',
+    resendSuccessMessage: 'We have sent you a new code.',
+    errors: {
+      codeRequired: 'Enter your reset code',
+      codeIncorrect: 'The reset code you entered is incorrect'
+    }
   },
   account: {
     heading: 'Your account',

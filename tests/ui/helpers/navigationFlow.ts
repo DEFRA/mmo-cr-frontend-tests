@@ -14,6 +14,7 @@ import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLan
 import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
 import { type ConfirmSamePortPage } from '../../../pages/ports/confirmSamePortPage';
 import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
+import { type ForgottenPasswordPage } from '../../../pages/account/forgottenPasswordPage';
 import { type HomePage } from '../../../pages/account/homePage';
 import { type GearSelectionPage } from '../../../pages/gears/gearSelectionPage';
 import { type RecordsPage } from '../../../pages/records/recordsPage';
@@ -39,6 +40,7 @@ export class NavigationFlow {
     private readonly pages: {
       homePage: HomePage;
       signInPage: SigninPage;
+      forgottenPasswordPage: ForgottenPasswordPage;
       accountPage: AccountPage;
       recordsPage: RecordsPage;
       speciesSelectionPage: SpeciesSelectionPage;
@@ -74,6 +76,15 @@ export class NavigationFlow {
     await this.openHomePage();
     await homePage.startNowButton().click();
     await signInPage.expectOnPage();
+  }
+
+  /** Open Reset your password from the Sign in screen. */
+  async openForgottenPassword(): Promise<void> {
+    const { signInPage, forgottenPasswordPage } = this.pages;
+
+    await this.openSignIn();
+    await signInPage.forgotPasswordLink().click();
+    await forgottenPasswordPage.expectOnPage();
   }
 
   /** Navigate directly to a protected route (e.g. to verify unauthenticated redirect or session termination). */

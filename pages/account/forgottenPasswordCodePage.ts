@@ -19,6 +19,10 @@ export class ForgottenPasswordCodePage extends BasePage {
     this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
   public readonly resendCodeButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('forgottenPasswordCode.resendCodeButton') });
+  public readonly resendSuccessBanner = (): Locator =>
+    this.page
+      .locator('.govuk-notification-banner--success')
+      .filter({ hasText: this.t('forgottenPasswordCode.resendSuccessMessage') });
 
   async submitResetCode(code: string): Promise<void> {
     await this.codeInput().fill(code);

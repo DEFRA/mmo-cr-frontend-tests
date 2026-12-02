@@ -253,6 +253,7 @@ export const test = base.extend<CommonFixtures>({
       testAccount,
       homePage,
       signInPage,
+      forgottenPasswordPage,
       accountPage,
       recordsPage,
       speciesSelectionPage,
@@ -278,6 +279,7 @@ export const test = base.extend<CommonFixtures>({
           {
             homePage,
             signInPage,
+            forgottenPasswordPage,
             accountPage,
             recordsPage,
             speciesSelectionPage,
