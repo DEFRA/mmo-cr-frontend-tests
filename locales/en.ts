@@ -74,6 +74,14 @@ export const en = {
     emailHint: "If an account exists for this email address, we'll send a reset code.",
     sendResetCodeButton: 'Send reset code'
   },
+  forgottenPasswordCode: {
+    heading: 'Enter your reset code',
+    title: 'Enter your reset code | Record your catch',
+    instructions: 'Enter the code we sent to your email address.',
+    expiryNotice: 'This code will expire after 5 minutes.',
+    codeLabel: 'Reset code',
+    resendCodeButton: 'Send a new code'
+  },
   account: {
     heading: 'Your account',
     personalDetailsHeading: 'Personal details',

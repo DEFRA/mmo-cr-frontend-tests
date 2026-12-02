@@ -2,6 +2,7 @@ import { expect, type APIRequestContext, type Page, test as base } from '@playwr
 import { allure } from 'allure-playwright';
 import { SigninPage } from '../pages/account/sign-in.page';
 import { ForgottenPasswordPage } from '../pages/account/forgottenPasswordPage';
+import { ForgottenPasswordCodePage } from '../pages/account/forgottenPasswordCodePage';
 import { HomePage } from '../pages/account/homePage';
 import { RecordsPage } from '../pages/records/recordsPage';
 import { DraftRecordPage } from '../pages/records/draftRecordPage';
@@ -86,6 +87,7 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   testAccount: TestAccount | undefined;
   signInPage: SigninPage;
   forgottenPasswordPage: ForgottenPasswordPage;
+  forgottenPasswordCodePage: ForgottenPasswordCodePage;
   homePage: HomePage;
   recordsPage: RecordsPage;
   draftRecordPage: DraftRecordPage;
@@ -374,6 +376,7 @@ export const test = base.extend<CommonFixtures>({
   speciesNotLandedPage: pageObject(SpeciesNotLandedPage),
   signInPage: pageObject(SigninPage),
   forgottenPasswordPage: pageObject(ForgottenPasswordPage),
+  forgottenPasswordCodePage: pageObject(ForgottenPasswordCodePage),
   homePage: pageObject(HomePage),
   recordsPage: pageObject(RecordsPage),
   draftRecordPage: pageObject(DraftRecordPage),
