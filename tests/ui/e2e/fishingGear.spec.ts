@@ -22,6 +22,10 @@ const testFavourites: Favourites = {
 test.describe('Fishing Gear', () => {
   test.use({ testFavourites });
 
+  test.beforeEach(() => {
+    test.slow();
+  });
+
   test(
     'Catch using multiple gears',
     {

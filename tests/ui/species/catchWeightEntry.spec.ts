@@ -91,13 +91,13 @@ test.describe('Species catch weight entry', () => {
 
       await test.step('The optional weight fields are initially hidden', async () => {
         await expect(
-          speciesSelectionPage.weightBelowMinimumInput(catchSpecies.cod.code),
-          'Weight below minimum input to be hidden'
-        ).toBeHidden();
+          speciesSelectionPage.weightBelowMinimumGroup(catchSpecies.cod.code),
+          'Weight below minimum group to be visually hidden'
+        ).toHaveClass(/govuk-visually-hidden/);
         await expect(
-          speciesSelectionPage.weightDiscardedInput(catchSpecies.cod.code),
-          'Weight discarded input to be hidden'
-        ).toBeHidden();
+          speciesSelectionPage.weightDiscardedGroup(catchSpecies.cod.code),
+          'Weight discarded group to be visually hidden'
+        ).toHaveClass(/govuk-visually-hidden/);
       });
 
       await test.step('The user reveals the optional weight fields', async () => {
@@ -107,6 +107,10 @@ test.describe('Species catch weight entry', () => {
 
       await test.step('The optional weight fields are displayed and editable', async () => {
         await expect(
+          speciesSelectionPage.weightBelowMinimumGroup(catchSpecies.cod.code),
+          'Weight below minimum group not to be visually hidden'
+        ).not.toHaveClass(/govuk-visually-hidden/);
+        await expect(
           speciesSelectionPage.weightBelowMinimumInput(catchSpecies.cod.code),
           'Weight below minimum input to be visible'
         ).toBeVisible();
@@ -114,6 +118,10 @@ test.describe('Species catch weight entry', () => {
           speciesSelectionPage.weightBelowMinimumInput(catchSpecies.cod.code),
           'Weight below minimum input to be editable'
         ).toBeEditable();
+        await expect(
+          speciesSelectionPage.weightDiscardedGroup(catchSpecies.cod.code),
+          'Weight discarded group not to be visually hidden'
+        ).not.toHaveClass(/govuk-visually-hidden/);
         await expect(
           speciesSelectionPage.weightDiscardedInput(catchSpecies.cod.code),
           'Weight discarded input to be visible'

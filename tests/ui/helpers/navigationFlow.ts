@@ -95,15 +95,17 @@ export class NavigationFlow {
 
     const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
     if (!hasCustomCredentials) {
-      // Go straight to /records when reusing storageState; unauthenticated sessions redirect to /sign-in
+      // Go straight to /records when reusing storageState; the test auth stub can render /records without a session,
+      // so confirm Sign out is visible before treating the session as authenticated.
       await recordsPage.goto('/records');
       await expect(
-        recordsPage.pageHeading().or(signInPage.pageHeading()),
-        'Records or Sign in page heading to be visible'
+        recordsPage.header.signOutButton().or(signInPage.pageHeading()).or(recordsPage.pageHeading()).first(),
+        'Records or Sign in page to be visible'
       ).toBeVisible();
-      if (await recordsPage.pageHeading().isVisible()) {
+      if (await recordsPage.header.signOutButton().isVisible()) {
         return;
       }
+      await this.openSignIn();
       await signInPage.login(email, password);
       await recordsPage.expectOnPage();
       return;

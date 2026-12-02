@@ -35,8 +35,14 @@ export class SpeciesSelectionPage extends BasePage {
   public readonly weightBelowMinimumInput = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('input[id^="weightBelowMinimum-"]');
 
+  public readonly weightBelowMinimumGroup = (speciesCode: string): Locator =>
+    this.speciesSection(speciesCode).locator('div[id^="weightBelowMinimum-"][id$="-group"]');
+
   public readonly weightDiscardedInput = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('input[id^="weightDiscarded-"]');
+
+  public readonly weightDiscardedGroup = (speciesCode: string): Locator =>
+    this.speciesSection(speciesCode).locator('div[id^="weightDiscarded-"][id$="-group"]');
 
   public readonly addWeightBelowMinimumLink = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('[data-target^="weightBelowMinimum-"]');

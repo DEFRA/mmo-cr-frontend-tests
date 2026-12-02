@@ -179,6 +179,7 @@ export const errorMessages = {
   species: {
     noneSelected: 'Select at least one species',
     unapproved: 'Enter the species caught on this trip',
+    unapprovedFavourite: 'Enter the species you want to add',
     duplicateSuffix: ' has already been added.'
   },
   areas: {

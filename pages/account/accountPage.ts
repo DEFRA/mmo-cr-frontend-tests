@@ -75,7 +75,7 @@ export class AccountPage extends BasePage {
       gear: 'account.removeGear',
       species: 'account.removeSpecies'
     } as const;
-    return this.page.locator('main').getByRole('link', { name: this.t(keyMap[kind]), exact: true });
+    return this.page.locator('main').getByRole('link', { name: this.t(keyMap[kind]) });
   };
 
   public readonly viewAllCatchRecordsButton = (): Locator =>

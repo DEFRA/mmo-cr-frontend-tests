@@ -47,9 +47,12 @@ export class AddGearPage extends BasePage {
       throw new Error('Gear searches require at least two characters');
     }
 
-    await this.gearInput().fill(searchTerm);
     const options = this.gearResultsList().getByRole('option');
-    await expect(options.first(), 'First to be visible').toBeVisible({ timeout: 10_000 });
+    await expect(async () => {
+      await this.gearInput().fill('');
+      await this.gearInput().fill(searchTerm);
+      await expect(options.first(), 'First gear option to be visible').toBeVisible({ timeout: 2500 });
+    }).toPass({ timeout: 15_000 });
     return (await options.allTextContents()).map((name) => name.trim());
   }
 

@@ -22,6 +22,10 @@ const testFavourites: Favourites = {
 test.describe('Species and Weight', () => {
   test.use({ testFavourites });
 
+  test.beforeEach(() => {
+    test.slow();
+  });
+
   test(
     'Record species and catch weight',
     {

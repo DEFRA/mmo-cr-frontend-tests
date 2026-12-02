@@ -195,7 +195,7 @@ const unapprovedFavourites = [
     tag: '@favouriteSpecies',
     trySaveStep: 'I try to save a species outside the approved catalogue',
     rejectedStep: 'I cannot save the unapproved species',
-    error: errorMessages.species.unapproved,
+    error: errorMessages.species.unapprovedFavourite,
     heading: ({ addSpeciesPage }: AddFavouritePages) => addSpeciesPage.pageHeading(),
     openAdd: ({ accountPage }: AddFavouritePages) => accountPage.addSpeciesLink().click(),
     enterUnapproved: async ({ addSpeciesPage }: AddFavouritePages) => {
