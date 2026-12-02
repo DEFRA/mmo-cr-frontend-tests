@@ -418,15 +418,6 @@ export class CatchRecordFlow {
     }
   }
 
-  /**
-   * Delete all draft catch records and clear saved favourites across every vessel via the UI.
-   */
-  async cleanAccountData(): Promise<void> {
-    await this.deleteAllDrafts();
-    await this.navigationFlow.openAccount();
-    await this.favouritesFlow.removeAllFavourites();
-  }
-
   async deleteCreatedDrafts(extraReferences: string[] = []): Promise<void> {
     const references = [...new Set([...this.navigationFlow.createdRecordReferences, ...extraReferences])];
     await this.deleteDraftsIfPresent(references);
