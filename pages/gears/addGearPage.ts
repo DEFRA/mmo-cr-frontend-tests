@@ -12,6 +12,9 @@ import { searchTermFor } from '../../utils/search';
 export class AddGearPage extends BasePage {
   public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: this.t('gears.addHeading') });
 
+  public readonly selectionHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('gears.selectionHeading') });
+
   public readonly pageCaption = (): Locator => this.page.getByTestId('app-add-gear-caption');
 
   public readonly gearInput = (): Locator =>

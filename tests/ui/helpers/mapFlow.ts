@@ -59,9 +59,22 @@ export class MapFlow {
   }
 
   private async fetchMapData<T>(file: string): Promise<T> {
-    const response = await this.mapPage.page.request.get(`/public/offline-map/${file}`);
-    expect(response.ok(), 'Ok to be truthy').toBeTruthy();
-    return (await response.json()) as T;
+    const maxAttempts = 4;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await this.mapPage.page.request.get(`/public/offline-map/${file}`);
+        expect(response.ok(), 'Ok to be truthy').toBeTruthy();
+        return (await response.json()) as T;
+      } catch (error) {
+        // The test environment's DNS intermittently fails to resolve; retry with a growing back-off
+        const isDnsFailure =
+          error instanceof Error && (error.message.includes('ENOTFOUND') || error.message.includes('EAI_AGAIN'));
+        if (!isDnsFailure || attempt === maxAttempts) {
+          throw error;
+        }
+        await new Promise((resolve) => setTimeout(resolve, attempt * 3_000));
+      }
+    }
   }
 
   async failFirstSubrectanglesRequest(): Promise<void> {

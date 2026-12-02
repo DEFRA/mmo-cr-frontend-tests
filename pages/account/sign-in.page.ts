@@ -18,7 +18,7 @@ export class SigninPage extends BasePage {
     this.page.getByRole('heading', { name: this.t('signIn.heading'), exact: true });
   public readonly signInHeading = (): Locator => this.page.getByTestId('app-heading-title');
   public readonly forgottenPasswordHeading = (): Locator =>
-    this.page.getByRole('heading', { name: this.t('signIn.forgottenPasswordHeading'), exact: true });
+    this.page.getByRole('heading', { name: this.t('forgottenPassword.heading'), exact: true });
   public readonly signedOutHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('signIn.signedOutHeading') });
   public readonly troubleHeading = (): Locator =>

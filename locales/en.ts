@@ -50,7 +50,7 @@ export const en = {
     emailLabel: 'Email address',
     passwordLabel: 'Password',
     signInButton: 'Sign in',
-    forgottenPasswordHeading: 'Forgotten your password?',
+    forgottenPasswordHeading: 'Reset your password',
     signedOutHeading: 'You have been signed out',
     troubleHeading: 'Having trouble signing in?',
     backLink: 'Back',
@@ -65,6 +65,14 @@ export const en = {
       passwordRequired: 'Please enter your password.',
       invalidCredentials: 'Invalid email address or password. Please try again.'
     }
+  },
+  forgottenPassword: {
+    heading: 'Reset your password',
+    title: 'Reset your password | Record your catch',
+    instructions: 'Enter the email address you use to sign in.',
+    emailLabel: 'Email address',
+    emailHint: "If an account exists for this email address, we'll send a reset code.",
+    sendResetCodeButton: 'Send reset code'
   },
   account: {
     heading: 'Your account',

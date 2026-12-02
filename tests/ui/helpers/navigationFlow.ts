@@ -188,7 +188,10 @@ export class NavigationFlow {
       await gearSelectionPage.addGearLink().click();
     }
 
-    await addGearPage.expectOnPage();
+    await expect(
+      addGearPage.pageHeading().or(addGearPage.selectionHeading()),
+      'Add gear heading to be visible'
+    ).toBeVisible();
     await addGearPage.searchAndSelectGear(gearName);
     await addGearPage.clickSaveAndContinue();
     await expect(

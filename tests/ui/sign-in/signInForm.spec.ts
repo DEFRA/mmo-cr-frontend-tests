@@ -139,13 +139,18 @@ test.describe('Sign in form', () => {
   test(
     'Forgotten password link opens the Forgot Password screen',
     { tag: ['@ui', '@regression', '@signIn'] },
-    async ({ signInPage }) => {
+    async ({ signInPage, forgottenPasswordPage }) => {
       await test.step('The user taps "Forgotten your password?"', async () => {
         await signInPage.forgotPasswordLink().click();
       });
 
       await test.step('The Forgot Password screen is opened', async () => {
-        await expect(signInPage.forgottenPasswordHeading(), 'Forgotten password heading to be visible').toBeVisible();
+        await forgottenPasswordPage.expectOnPage();
+        await expect(forgottenPasswordPage.emailInput(), 'Email input to be visible').toBeVisible();
+        await expect(
+          forgottenPasswordPage.sendResetCodeButton(),
+          'Send reset code button to be visible'
+        ).toBeVisible();
       });
     }
   );
