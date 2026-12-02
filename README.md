@@ -16,7 +16,7 @@ not included in the automated browser matrix until an IE11-compatible test appro
   - [Reports](#reports)
   - [Formatting and type checking](#formatting-and-type-checking)
   - [Add favourite gear UI tests](#add-favourite-gear-ui-tests)
-  - [UI flow helpers](#ui-flow-helpers)
+  - [UI flow helpers & page objects](#ui-flow-helpers--page-objects)
   - [API tests](#api-tests)
 - [Production](#production)
   - [Running the tests](#running-the-tests)
@@ -48,7 +48,7 @@ Install application dependencies:
 npm install
 ```
 
-Install the browsers used by the UI projects when running locally for the first time:
+Install the browsers used by the UI projects when running locally for the first time (add `--with-deps` on Linux):
 
 ```bash
 npx playwright install firefox webkit chrome msedge
@@ -59,8 +59,8 @@ npx playwright install firefox webkit chrome msedge
 Copy `.env.example` to `.env` (loaded automatically by [playwright.config.ts](playwright.config.ts)) and set
 `CATCH_RECORDING_ENV` to `dev`, `test` or `prod` to choose the frontend under test (defaults to `test`). Set
 `CATCH_RECORDING_USER1_EMAIL` and `CATCH_RECORDING_USER1_PASSWORD` (or `CATCH_RECORDING_EMAIL` /
-`CATCH_RECORDING_PASSWORD`) for the primary UI test account, plus `CATCH_RECORDING_USER2_EMAIL`..`USER4` for
-parallel workers.
+`CATCH_RECORDING_PASSWORD`) for the primary UI test account, plus `CATCH_RECORDING_USER2_EMAIL`..`USER4` (or
+`CATCH_RECORDING_ACCOUNTS`) when running with multiple workers.
 
 | Command                   | Runs                                                       |
 | ------------------------- | ---------------------------------------------------------- |
@@ -72,21 +72,21 @@ parallel workers.
 | `npm run test:smoke`      | Tests tagged `@smoke`                                      |
 | `npm run test:regression` | Tests tagged `@regression`                                 |
 
-UI tests run with one worker when a single test account is configured because tests mutate that account's
-favourites. Authenticated specs currently pin `test.use(user1)` from [fixtures/commonfixture.ts](fixtures/commonfixture.ts)
-and reuse the session saved by [tests/auth.setup.ts](tests/auth.setup.ts), while unauthenticated and sign-out
-specs isolate with `test.use({ storageState: { cookies: [], origins: [] } })`. To unlock parallel workers
-(`workers: 4+`) or target another account with `test.use(user2)`–`user4` (or `user('custom')`), configure
-`CATCH_RECORDING_USER1_EMAIL` / `CATCH_RECORDING_USER1_PASSWORD` (through `USER20`, or `CATCH_RECORDING_ACCOUNTS`)
-in `.env`; workers scale automatically to the number of configured accounts, and unpinned tests are assigned an
-account and `storageState` via `testInfo.parallelIndex`.
+UI tests default to one sequential worker (`PLAYWRIGHT_WORKERS=1`, `fullyParallel: false`) because favourites are
+scoped by vessel in the backend and test accounts share the same vessels. Authenticated specs pin `test.use(user1)`
+from [fixtures/commonfixture.ts](fixtures/commonfixture.ts) (or rely on worker index assignment) and reuse the session
+saved by [tests/auth.setup.ts](tests/auth.setup.ts), while unauthenticated and sign-out specs isolate with
+`test.use({ storageState: { cookies: [], origins: [] } })`. When using distinct accounts without shared vessels, set
+`PLAYWRIGHT_WORKERS=<N>` alongside `CATCH_RECORDING_USER1_EMAIL`..`USER20` (or `CATCH_RECORDING_ACCOUNTS`) in `.env`
+to enable parallel workers (`fullyParallel: true`), or target a specific account with `test.use(user2)`–`user4` (or
+`user('custom')`).
 
 Draft cleanup uses `catchRecordFlow.deleteCreatedDrafts()` to delete only drafts opened by the current
-test through `navigationFlow.openNewRecord()` (also used by `startCatchRecord()` and
-`catchRecordFlow.startRecord()`). Pre-existing and submitted records are preserved. The
-`createdRecords` session fixture applies this same cleanup, including drafts created before a journey
-fails. Cleanup errors remain test failures; the account-wide `draftCleanup: 'all'` option is no longer
-supported.
+test through `navigationFlow.openNewRecord()` (also returned and tracked automatically by `startCatchRecord()` and
+`catchRecordFlow.startRecord()`, so specs using `createdRecords` do not need to push references manually). Pre-existing
+and submitted records are preserved. The `createdRecords` session fixture applies this same cleanup, including drafts
+created before a journey fails, and batches favourite removals in teardown via `favouritesFlow`. Cleanup errors remain
+test failures; the account-wide `draftCleanup: 'all'` option is no longer supported.
 
 To run the favourites scenarios across all configured browsers:
 
@@ -115,13 +115,14 @@ npx playwright show-report # open the Playwright HTML report
 ### Formatting and type checking
 
 ```bash
-npm run format        # apply Prettier formatting
-npm run format:check  # check formatting
-npm run lint          # TypeScript type check (tsc --noEmit)
-npm run typecheck     # alias for tsc --noEmit
+npm run format                                             # apply Prettier formatting
+npm run format:check                                       # check formatting
+npm run lint                                               # TypeScript type check (tsc --noEmit)
+npm run typecheck                                          # alias for tsc --noEmit
+npx tsc --noEmit --noUnusedLocals --noUnusedParameters     # strict unused-symbol check
 ```
 
-The Husky pre-commit hook runs `format:check` and `lint`.
+The Husky pre-commit hook runs `format:check` and `lint` (run `npm run setup:husky` if `.npmrc` `ignore-scripts=true` skipped `postinstall`).
 
 ### Add favourite gear UI tests
 
@@ -133,11 +134,16 @@ npx playwright test tests/ui/gears/addGear.spec.ts --project=Chrome
 
 These tests cover catalogue search and selection, required and invalid hook measurements (including zero), saving one or more gears, keyboard-only entry, and availability when starting a new catch record in the same login session. They create favourites in the test environment; use a dedicated test account. The zero-measurement test currently fails because the test environment accepts zero. Native datalist suggestion popups cannot be inspected reliably by Playwright; the search test checks the available matching option and the invalid-gear submission error instead. Offline synchronisation, audit records, mobile-app behavior, and performance targets require separate integration/device checks and are not asserted by this web UI spec.
 
-### UI flow helpers
+### UI flow helpers & page objects
 
 Shared UI flows are test-scoped fixtures from [fixtures/commonfixture.ts](fixtures/commonfixture.ts).
 Use `navigationFlow`, `favouritesFlow`, `gearFlow`, `speciesFlow`, `mapFlow`, and `catchRecordFlow` instead of passing page objects
-to static helper methods. Each flow reuses the current test's page objects; calls take only the data they need.
+to static helper methods. Each flow reuses the current test's page objects; calls take only the data they need:
+
+- `navigationFlow.signIn()` navigates directly to `/records` when reusing saved `storageState` (falling back to `/sign-in` if unauthenticated). Use `openHomePage()` or `openSignIn()` explicitly when testing the landing or sign-in journey.
+- `favouritesFlow` provides batched multi-item removals (`removePortsFromAccount`, `removeGearsFromAccount`, `removeSpeciesListFromAccount`) alongside single-item helpers.
+- Date helpers (`daysAgo`, `reviewDate`, `recordsListDate` in [catchRecordFlow.ts](tests/ui/helpers/catchRecordFlow.ts)) format and compute UK (`Europe/London`) calendar dates consistently.
+- Page objects under `pages/` inherit shared helpers (`errorSummary()`, `errorMessage()`, `errorSummaryLinks()`, `textOf()`, `summaryRowIn()`, `summaryValueIn()`) and base classes (`BasePage`, `DateInputPage`, `PortSelectionPage`, `YesNoPage`, `RemoveSelectionPage`) from [basePage.ts](pages/shared/basePage.ts).
 
 ```ts
 import { test, user1 } from '../../../fixtures/commonfixture';
@@ -224,7 +230,7 @@ Steps:
 
 By default, the provided workflow will run when triggered manually from GitHub or when triggered by another workflow.
 
-If you want to use the repository exclusively for running docker composed based test suites consider displaying the publish.yml workflow.
+If you want to use the repository exclusively for running docker composed based test suites consider disabling the `publish.yml` workflow.
 
 ## Licence
 
