@@ -77,7 +77,7 @@ export class NavigationFlow {
   }
 
   async signIn(options: SignInOptions = {}): Promise<void> {
-    const { homePage, signInPage, recordsPage } = this.pages;
+    const { signInPage, recordsPage } = this.pages;
 
     const email =
       options.email ??
@@ -95,8 +95,8 @@ export class NavigationFlow {
 
     const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
     if (!hasCustomCredentials) {
-      await this.openHomePage();
-      await homePage.startNowButton().click();
+      // Go straight to /records when reusing storageState; unauthenticated sessions redirect to /sign-in
+      await recordsPage.goto('/records');
       await expect(
         recordsPage.pageHeading().or(signInPage.pageHeading()),
         'Records or Sign in page heading to be visible'
@@ -216,7 +216,7 @@ export class NavigationFlow {
   }
 
   // Creates a draft for the vessel and stops on the trip-date question
-  async openNewRecord(vesselName = vessels.testVessel): Promise<void> {
+  async openNewRecord(vesselName = vessels.testVessel): Promise<string> {
     const { recordsPage, selectVesselPage, tripDatePage } = this.pages;
 
     await this.openRecords();
@@ -224,19 +224,22 @@ export class NavigationFlow {
     await selectVesselPage.selectVessel(vesselName);
     await selectVesselPage.clickSaveAndContinue();
     await tripDatePage.expectOnPage();
-    this.createdRecordReferences.add(await tripDatePage.getRecordReference());
+    const reference = await tripDatePage.getRecordReference();
+    this.createdRecordReferences.add(reference);
+    return reference;
   }
 
-  async startCatchRecord(vesselName = vessels.testVessel): Promise<void> {
+  async startCatchRecord(vesselName = vessels.testVessel): Promise<string> {
     const { tripDatePage, departurePortPage, addPortPage } = this.pages;
 
-    await this.openNewRecord(vesselName);
+    const reference = await this.openNewRecord(vesselName);
     await tripDatePage.yesRadio().check();
     await tripDatePage.clickSaveAndContinue();
     await expect(
       departurePortPage.pageHeading().or(addPortPage.pageHeading()),
       'Departure port heading to be visible'
     ).toBeVisible();
+    return reference;
   }
 
   async openStatisticalAreaMap(
@@ -251,6 +254,7 @@ export class NavigationFlow {
 
     await this.signIn(signInOptions);
     await this.openGearSelectionForNewRecord(portName, vesselName, returnPortName);
+    await this.pages.statisticalAreaPage.installCanvasProbe();
     await this.selectGearForMap();
   }
 

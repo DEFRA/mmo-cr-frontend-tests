@@ -6,6 +6,37 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 import { errorMessages, signInData } from '../../../test-data/testData';
 
+const signInErrorCases = [
+  {
+    title: 'Displays an error when the email address is empty',
+    stepLabel: 'The user taps Sign in with the email field empty',
+    email: '',
+    password: signInData.unregisteredCredentials.password,
+    expectedErrors: [errorMessages.signIn.emailRequired]
+  },
+  {
+    title: 'Displays an error when the password is empty',
+    stepLabel: 'The user taps Sign in with the password field empty',
+    email: signInData.unregisteredCredentials.email,
+    password: '',
+    expectedErrors: [errorMessages.signIn.passwordRequired]
+  },
+  {
+    title: 'Displays both errors when email and password are empty',
+    stepLabel: 'The user taps Sign in with both fields empty',
+    email: '',
+    password: '',
+    expectedErrors: [errorMessages.signIn.emailRequired, errorMessages.signIn.passwordRequired]
+  },
+  {
+    title: 'Displays an error when the email address format is invalid',
+    stepLabel: 'The user taps Sign in with an incorrectly formatted email',
+    email: signInData.invalidEmailFormat,
+    password: signInData.unregisteredCredentials.password,
+    expectedErrors: [errorMessages.signIn.emailInvalid]
+  }
+];
+
 test.describe(
   'Sign in error scenarios',
   {
@@ -21,76 +52,18 @@ test.describe(
       });
     });
 
-    test(
-      'Displays an error when the email address is empty',
-      { tag: ['@ui', '@regression', '@signIn'] },
-      async ({ signInPage }) => {
-        await test.step('The user taps Sign in with the email field empty', async () => {
-          await signInPage.login('', signInData.unregisteredCredentials.password);
+    for (const { title, stepLabel, email, password, expectedErrors } of signInErrorCases) {
+      test(title, { tag: ['@ui', '@regression', '@signIn'] }, async ({ signInPage }) => {
+        await test.step(stepLabel, async () => {
+          await signInPage.login(email, password);
         });
 
-        await test.step(`"${errorMessages.signIn.emailRequired}" is displayed`, async () => {
-          await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${errorMessages.signIn.emailRequired}`
-          ).toContainText(errorMessages.signIn.emailRequired);
+        await test.step(`Expected validation message(s) displayed`, async () => {
+          for (const message of expectedErrors) {
+            await expect(signInPage.errorMessage(), `Error message to contain text ${message}`).toContainText(message);
+          }
         });
-      }
-    );
-
-    test(
-      'Displays an error when the password is empty',
-      { tag: ['@ui', '@regression', '@signIn'] },
-      async ({ signInPage }) => {
-        await test.step('The user taps Sign in with the password field empty', async () => {
-          await signInPage.login(signInData.unregisteredCredentials.email, '');
-        });
-
-        await test.step(`"${errorMessages.signIn.passwordRequired}" is displayed`, async () => {
-          await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${errorMessages.signIn.passwordRequired}`
-          ).toContainText(errorMessages.signIn.passwordRequired);
-        });
-      }
-    );
-
-    test(
-      'Displays both errors when email and password are empty',
-      { tag: ['@ui', '@regression', '@signIn'] },
-      async ({ signInPage }) => {
-        await test.step('The user taps Sign in with both fields empty', async () => {
-          await signInPage.login('', '');
-        });
-
-        await test.step('Both validation messages are displayed', async () => {
-          await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${errorMessages.signIn.emailRequired}`
-          ).toContainText(errorMessages.signIn.emailRequired);
-          await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${errorMessages.signIn.passwordRequired}`
-          ).toContainText(errorMessages.signIn.passwordRequired);
-        });
-      }
-    );
-
-    test(
-      'Displays an error when the email address format is invalid',
-      { tag: ['@ui', '@regression', '@signIn'] },
-      async ({ signInPage }) => {
-        await test.step('The user taps Sign in with an incorrectly formatted email', async () => {
-          await signInPage.login(signInData.invalidEmailFormat, signInData.unregisteredCredentials.password);
-        });
-
-        await test.step(`"${errorMessages.signIn.emailInvalid}" is displayed`, async () => {
-          await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${errorMessages.signIn.emailInvalid}`
-          ).toContainText(errorMessages.signIn.emailInvalid);
-        });
-      }
-    );
+      });
+    }
   }
 );

@@ -18,7 +18,7 @@ export class CheckAnswersPage extends BasePage {
 
   public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.page.locator('main'), key);
 
-  public readonly summaryValue = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__value');
+  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.page.locator('main'), key);
 
   public readonly changeLink = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__actions a');
 
@@ -61,8 +61,7 @@ export class CheckAnswersPage extends BasePage {
     this.page.getByRole('button', { name: this.t('checkAnswers.acceptAndSubmit') });
 
   async getSummaryValueText(key: string): Promise<string> {
-    const text = await this.summaryValue(key).textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.summaryValue(key));
   }
 
   async clickChangeLinkFor(key: string) {

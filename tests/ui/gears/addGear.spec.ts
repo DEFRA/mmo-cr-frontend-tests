@@ -184,14 +184,14 @@ test.describe('Add favourite gear', () => {
   test(
     'Excludes gear from search results when it is already a favourite',
     { tag: ['@ui', '@regression', '@addGear'] },
-    async ({ navigationFlow, gearFlow, addGearPage }) => {
+    async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
       await test.step('I have saved pots as a favourite', async () => {
         await navigationFlow.openAddGear();
         await gearFlow.savePots(gears.pots.gearDimension);
       });
 
       await test.step('I search for pots again', async () => {
-        await navigationFlow.openAddGear();
+        await accountPage.clickAddGear();
         await addGearPage.gearInput().pressSequentially(gears.pots.typedSearchTerm);
       });
 
@@ -211,7 +211,7 @@ test.describe('Add favourite gear', () => {
       });
 
       await test.step('I submit pots again', async () => {
-        await navigationFlow.openAddGear();
+        await accountPage.clickAddGear();
         await addGearPage.gearInput().fill(gears.pots.name);
         await addGearPage.clickSaveAndContinue();
       });
@@ -251,7 +251,7 @@ test.describe('Add favourite gear', () => {
       });
 
       await test.step('I save a different gear type', async () => {
-        await navigationFlow.openAddGear();
+        await accountPage.clickAddGear();
         await gearFlow.savePots(gears.pots.gearDimension);
       });
 

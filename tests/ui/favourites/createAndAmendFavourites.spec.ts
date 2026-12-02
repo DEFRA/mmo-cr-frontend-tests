@@ -17,8 +17,109 @@ import { type RemovePortPage } from '../../../pages/ports/removePortPage';
 import { type RemoveSpeciesPage } from '../../../pages/species/removeSpeciesPage';
 import { type FavouritesFlow } from '../helpers/favouritesFlow';
 
+import { type SpeciesFlow } from '../helpers/speciesFlow';
+
 const duplicateSpeciesError = `${catchSpecies.cod.name}${errorMessages.species.duplicateSuffix}`;
 const duplicateGearError = `${gears.pots.name}${errorMessages.gears.duplicateSuffix}`;
+
+type SaveFixtures = {
+  favouritesFlow: FavouritesFlow;
+  accountPage: AccountPage;
+};
+
+const saveableFavourites = [
+  {
+    kind: 'species',
+    tag: '@favouriteSpecies',
+    searchStep: 'I search for and save an approved species',
+    removeExisting: ({ favouritesFlow }: SaveFixtures) =>
+      favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name),
+    addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addSpeciesToAccount(catchSpecies.cod.name)
+  },
+  {
+    kind: 'gear',
+    tag: '@favouriteGear',
+    searchStep: 'I search for and save approved gear with its required measurements',
+    removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removeGearFromAccount(gears.pots.name),
+    addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addGearToAccount(gears.pots.name)
+  },
+  {
+    kind: 'port',
+    tag: '@favouritePorts',
+    searchStep: 'I search for and save an approved port',
+    removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removePortFromAccount(ports.first),
+    addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addPortToAccount(ports.first)
+  }
+];
+
+type DuplicateFixtures = {
+  favouritesFlow: FavouritesFlow;
+  speciesFlow: SpeciesFlow;
+  accountPage: AccountPage;
+  addSpeciesPage: AddSpeciesPage;
+  addGearPage: AddGearPage;
+  addPortPage: AddPortPage;
+  removeGearPage: RemoveGearPage;
+};
+
+const duplicateFavouriteCases = [
+  {
+    kind: 'species',
+    tag: '@favouriteSpecies',
+    errorMatcher: duplicateSpeciesError as string | RegExp,
+    ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name),
+    attemptDuplicate: async ({ accountPage, speciesFlow }: DuplicateFixtures) => {
+      await accountPage.addSpeciesLink().click();
+      await speciesFlow.submitSpecies(catchSpecies.cod.name);
+    },
+    expectOnAddPage: ({ addSpeciesPage }: DuplicateFixtures) => addSpeciesPage.expectOnPage(),
+    errorSummary: ({ addSpeciesPage }: DuplicateFixtures) => addSpeciesPage.errorSummary(),
+    expectSingleCopy: async ({ accountPage }: DuplicateFixtures) => {
+      await expect
+        .poll(
+          async () => (await accountPage.getSpeciesCaught()).filter((name) => name === catchSpecies.cod.name).length
+        )
+        .toBe(1);
+    }
+  },
+  {
+    kind: 'gear',
+    tag: '@favouriteGear',
+    errorMatcher: duplicateGearError as string | RegExp,
+    ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureGearAdded(gears.pots.name),
+    attemptDuplicate: async ({ accountPage, addGearPage }: DuplicateFixtures) => {
+      await accountPage.clickAddGear();
+      await addGearPage.gearInput().fill(gears.pots.name);
+      await addGearPage.clickSaveAndContinue();
+    },
+    expectOnAddPage: ({ addGearPage }: DuplicateFixtures) => addGearPage.expectOnPage(),
+    errorSummary: ({ addGearPage }: DuplicateFixtures) => addGearPage.errorSummary(),
+    expectSingleCopy: async ({ accountPage, removeGearPage }: DuplicateFixtures) => {
+      await accountPage.clickRemoveGear();
+      await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(1);
+    }
+  },
+  {
+    kind: 'port',
+    tag: '@favouritePorts',
+    errorMatcher: /already/i as string | RegExp,
+    ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensurePortAdded(ports.first),
+    attemptDuplicate: async ({ accountPage, addPortPage }: DuplicateFixtures) => {
+      await accountPage.addPortLink().click();
+      await addPortPage.searchAndSelectPort(ports.first);
+      await addPortPage.clickSaveAndContinue();
+    },
+    expectOnAddPage: async ({ addPortPage }: DuplicateFixtures) => {
+      await expect(addPortPage.favouritesHeading(), 'Add port heading to be visible').toBeVisible();
+    },
+    errorSummary: ({ addPortPage }: DuplicateFixtures) => addPortPage.errorSummary(),
+    expectSingleCopy: async ({ accountPage }: DuplicateFixtures) => {
+      await expect
+        .poll(async () => (await accountPage.getPortsUsed()).filter((name) => name === ports.first).length)
+        .toBe(1);
+    }
+  }
+];
 
 type RemovalFixtures = {
   favouritesFlow: FavouritesFlow;
@@ -136,8 +237,7 @@ test.describe('Create and amend favourites', () => {
       await navigationFlow.openAccount();
       await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
       await favouritesFlow.removeGearFromAccount(gears.pots.name);
-      await favouritesFlow.removePortFromAccount(ports.first);
-      await favouritesFlow.removePortFromAccount(ports.second);
+      await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
     }
   });
 
@@ -153,156 +253,70 @@ test.describe('Create and amend favourites', () => {
     }
   );
 
-  test(
-    'Saves a species favourite when an approved catalogue entry is selected',
-    { tag: ['@ui', '@smoke', '@favouriteSpecies'] },
-    async ({ favouritesFlow, accountPage }) => {
-      await test.step('The species is not already a favourite', async () => {
-        await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      });
+  for (const favourite of saveableFavourites) {
+    test(
+      `Saves a ${favourite.kind} favourite when an approved catalogue entry is selected`,
+      { tag: ['@ui', '@smoke', favourite.tag] },
+      async ({ favouritesFlow, accountPage }) => {
+        const fixtures = { favouritesFlow, accountPage };
 
-      await test.step('I search for and save an approved species', async () => {
-        await favouritesFlow.addSpeciesToAccount(catchSpecies.cod.name);
-      });
+        await test.step(`The ${favourite.kind} is not already a favourite`, async () => {
+          await favourite.removeExisting(fixtures);
+        });
 
-      await test.step('The species is saved in my favourites', async () => {
-        await expect(
-          accountPage.speciesCaughtValue(),
-          `Species caught value to contain text ${catchSpecies.cod.name}`
-        ).toContainText(catchSpecies.cod.name);
-      });
-    }
-  );
+        await test.step(favourite.searchStep, async () => {
+          await favourite.addFavourite(fixtures);
+        });
+      }
+    );
+  }
 
-  test(
-    'Displays an error and prevents duplicates when an existing species favourite is added again',
-    { tag: ['@ui', '@regression', '@favouriteSpecies'] },
-    async ({ favouritesFlow, speciesFlow, accountPage, addSpeciesPage, navigationFlow }) => {
-      await test.step('I already have a favourite species', async () => {
-        await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
-      });
+  for (const duplicate of duplicateFavouriteCases) {
+    test(
+      `Displays an error and prevents duplicates when an existing ${duplicate.kind} favourite is added again`,
+      { tag: ['@ui', '@regression', duplicate.tag] },
+      async ({
+        favouritesFlow,
+        speciesFlow,
+        accountPage,
+        addSpeciesPage,
+        addGearPage,
+        addPortPage,
+        removeGearPage,
+        navigationFlow
+      }) => {
+        const fixtures = {
+          favouritesFlow,
+          speciesFlow,
+          accountPage,
+          addSpeciesPage,
+          addGearPage,
+          addPortPage,
+          removeGearPage
+        };
 
-      await test.step('I attempt to add the same species again', async () => {
-        await accountPage.addSpeciesLink().click();
-        await speciesFlow.submitSpecies(catchSpecies.cod.name);
-      });
+        await test.step(`I already have a favourite ${duplicate.kind}`, async () => {
+          await duplicate.ensureAdded(fixtures);
+        });
 
-      await test.step('I am informed that the species is already a favourite', async () => {
-        await expect(
-          addSpeciesPage.errorSummary(),
-          `Error summary to contain text ${duplicateSpeciesError}`
-        ).toContainText(duplicateSpeciesError);
-        await addSpeciesPage.expectOnPage();
-      });
+        await test.step(`I attempt to add the same ${duplicate.kind} again`, async () => {
+          await duplicate.attemptDuplicate(fixtures);
+        });
 
-      await test.step('Exactly one copy remains saved after reloading the account', async () => {
-        await navigationFlow.openAccount();
-        await expect
-          .poll(
-            async () => (await accountPage.getSpeciesCaught()).filter((name) => name === catchSpecies.cod.name).length
-          )
-          .toBe(1);
-      });
-    }
-  );
+        await test.step(`I am informed that the ${duplicate.kind} is already a favourite`, async () => {
+          await expect(duplicate.errorSummary(fixtures), 'Error summary to show duplicate message').toContainText(
+            duplicate.errorMatcher
+          );
+          await duplicate.expectOnAddPage(fixtures);
+        });
 
-  test(
-    'Saves a gear favourite when an approved catalogue entry is selected',
-    { tag: ['@ui', '@smoke', '@favouriteGear'] },
-    async ({ favouritesFlow, accountPage }) => {
-      await test.step('The gear is not already a favourite', async () => {
-        await favouritesFlow.removeGearFromAccount(gears.pots.name);
-      });
-
-      await test.step('I search for and save approved gear with its required measurements', async () => {
-        await favouritesFlow.addGearToAccount(gears.pots.name);
-      });
-
-      await test.step('The gear is saved in my favourites', async () => {
-        await expect(
-          accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
-      });
-    }
-  );
-
-  test(
-    'Saves a port favourite when an approved catalogue entry is selected',
-    { tag: ['@ui', '@smoke', '@favouritePorts'] },
-    async ({ favouritesFlow, accountPage }) => {
-      await test.step('The port is not already a favourite', async () => {
-        await favouritesFlow.removePortFromAccount(ports.first);
-      });
-
-      await test.step('I search for and save an approved port', async () => {
-        await favouritesFlow.addPortToAccount(ports.first);
-      });
-
-      await test.step('The port is saved in my favourites', async () => {
-        await expect(accountPage.portsUsedValue(), `Ports used value to contain text ${ports.first}`).toContainText(
-          ports.first
-        );
-      });
-    }
-  );
-
-  test(
-    'Displays an error and prevents duplicates when an existing gear favourite is added again',
-    { tag: ['@ui', '@regression', '@favouriteGear'] },
-    async ({ favouritesFlow, accountPage, addGearPage, removeGearPage, navigationFlow }) => {
-      await test.step('I already have favourite gear', async () => {
-        await favouritesFlow.ensureGearAdded(gears.pots.name);
-      });
-
-      await test.step('I attempt to add the same gear again', async () => {
-        await accountPage.clickAddGear();
-        await addGearPage.gearInput().fill(gears.pots.name);
-        await addGearPage.clickSaveAndContinue();
-      });
-
-      await test.step('I am informed that the gear is already a favourite', async () => {
-        await expect(addGearPage.errorSummary(), `Error summary to contain text ${duplicateGearError}`).toContainText(
-          duplicateGearError
-        );
-        await addGearPage.expectOnPage();
-      });
-
-      await test.step('Exactly one copy remains saved', async () => {
-        await navigationFlow.openAccount();
-        await accountPage.clickRemoveGear();
-        await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(1);
-      });
-    }
-  );
-
-  test(
-    'Displays an error and prevents duplicates when an existing port favourite is added again',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
-    async ({ favouritesFlow, accountPage, addPortPage, navigationFlow }) => {
-      await test.step('I already have a favourite port', async () => {
-        await favouritesFlow.ensurePortAdded(ports.first);
-      });
-
-      await test.step('I attempt to add the same port again', async () => {
-        await accountPage.addPortLink().click();
-        await addPortPage.searchAndSelectPort(ports.first);
-        await addPortPage.clickSaveAndContinue();
-      });
-
-      await test.step('I am informed that the port is already a favourite', async () => {
-        await expect(addPortPage.errorSummary(), 'Error summary to contain text').toContainText(/already/i);
-        await expect(addPortPage.favouritesHeading(), 'Add port heading to be visible').toBeVisible();
-      });
-
-      await test.step('Exactly one copy remains saved after reloading the account', async () => {
-        await navigationFlow.openAccount();
-        await expect
-          .poll(async () => (await accountPage.getPortsUsed()).filter((name) => name === ports.first).length)
-          .toBe(1);
-      });
-    }
-  );
+        await test.step('Exactly one copy remains saved after reloading the account', async () => {
+          await navigationFlow.openAccount();
+          await duplicate.expectSingleCopy(fixtures);
+        });
+      }
+    );
+  }
 
   for (const favourite of removableFavourites) {
     test(

@@ -11,6 +11,7 @@ import { catchSpecies, gears, ports } from '../../../test-data/testData';
 type WeightValidationCase = {
   name: string;
   value: string;
+  valid: boolean;
 };
 
 type WeightComparisonCase = {
@@ -26,20 +27,17 @@ type OptionalWeightCase = {
   field: 'belowMinimum' | 'discarded';
 };
 
-const validWeightCases: WeightValidationCase[] = [
-  { name: 'a whole number', value: '1' },
-  { name: 'one decimal place', value: '10.5' },
-  { name: 'the value just above zero', value: '0.1' },
-  { name: 'the maximum value', value: '10000' },
-  { name: 'one decimal place below the maximum', value: '9999.9' }
-];
-
-const invalidWeightCases: WeightValidationCase[] = [
-  { name: 'two decimal places', value: '10.55' },
-  { name: 'zero', value: '0' },
-  { name: 'a value over 10000', value: '10001' },
-  { name: 'a negative value', value: '-5' },
-  { name: 'nonnumeric input', value: 'abc' }
+const weightCases: WeightValidationCase[] = [
+  { name: 'a whole number', value: '1', valid: true },
+  { name: 'one decimal place', value: '10.5', valid: true },
+  { name: 'the value just above zero', value: '0.1', valid: true },
+  { name: 'the maximum value', value: '10000', valid: true },
+  { name: 'one decimal place below the maximum', value: '9999.9', valid: true },
+  { name: 'two decimal places', value: '10.55', valid: false },
+  { name: 'zero', value: '0', valid: false },
+  { name: 'a value over 10000', value: '10001', valid: false },
+  { name: 'a negative value', value: '-5', valid: false },
+  { name: 'nonnumeric input', value: 'abc', valid: false }
 ];
 
 const weightComparisonCases: WeightComparisonCase[] = [
@@ -268,9 +266,9 @@ test.describe('Species catch weight entry', () => {
     );
   }
 
-  for (const weightCase of validWeightCases) {
+  for (const weightCase of weightCases) {
     test(
-      `Accepts above-minimum weight with ${weightCase.name}`,
+      `${weightCase.valid ? 'Accepts' : 'Rejects'} above-minimum weight with ${weightCase.name}`,
       { tag: ['@ui', '@regression', '@catchWeightRecording'] },
       async ({ speciesSelectionPage }) => {
         await test.step('The user enters the weight and saves', async () => {
@@ -279,31 +277,20 @@ test.describe('Species catch weight entry', () => {
           await speciesSelectionPage.clickSaveAndContinue();
         });
 
-        await test.step('The page has no validation errors', async () => {
-          await expect(speciesSelectionPage.errorSummary(), 'Error summary to be hidden').toBeHidden();
-        });
-      }
-    );
-  }
-
-  for (const weightCase of invalidWeightCases) {
-    test(
-      `Rejects above-minimum weight with ${weightCase.name}`,
-      { tag: ['@ui', '@regression', '@catchWeightRecording'] },
-      async ({ speciesSelectionPage }) => {
-        await test.step('The user enters the weight and saves', async () => {
-          await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
-          await speciesSelectionPage.enterSpeciesWeights(catchSpecies.cod.code, weightCase.value);
-          await speciesSelectionPage.clickSaveAndContinue();
-        });
-
-        await test.step('The page shows a validation error', async () => {
-          await expect(speciesSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
-          await expect(
-            speciesSelectionPage.weightAboveMinimumError(catchSpecies.cod.code),
-            'Weight above minimum error to be visible'
-          ).toBeVisible();
-        });
+        await test.step(
+          weightCase.valid ? 'The page has no validation errors' : 'The page shows a validation error',
+          async () => {
+            if (weightCase.valid) {
+              await expect(speciesSelectionPage.errorSummary(), 'Error summary to be hidden').toBeHidden();
+            } else {
+              await expect(speciesSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+              await expect(
+                speciesSelectionPage.weightAboveMinimumError(catchSpecies.cod.code),
+                'Weight above minimum error to be visible'
+              ).toBeVisible();
+            }
+          }
+        );
       }
     );
   }

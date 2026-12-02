@@ -39,10 +39,6 @@ export class AddGearPage extends BasePage {
         : new RegExp(escapeRegExp(this.t('gears.measurementsPrefix')), 'i')
     });
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-
-  public readonly errorMessage = (): Locator => this.common.errorMessage();
-
   public readonly gearOption = (gearName: string): Locator =>
     this.page.getByRole('option', { name: gearName, exact: true });
 

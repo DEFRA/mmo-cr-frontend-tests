@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { YesNoPage } from '../shared/basePage';
 
 /**
  * Record catch that will not be landed straight away.
@@ -8,18 +8,19 @@ import { BasePage } from '../shared/basePage';
  * @author Randhir Patel
  * @since 2026-09-30
  */
-export class CatchNotLandedPage extends BasePage {
+export class CatchNotLandedPage extends YesNoPage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('catchNotLanded.heading') });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('catchNotLanded.yes'), { exact: true });
-  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('catchNotLanded.no'), { exact: true });
+  protected override get yesLabel(): string {
+    return this.t('catchNotLanded.yes');
+  }
 
-  async selectCatchNotLanded(notLanded: boolean) {
-    if (notLanded) {
-      await this.yesRadio().click();
-    } else {
-      await this.noRadio().click();
-    }
+  protected override get noLabel(): string {
+    return this.t('catchNotLanded.no');
+  }
+
+  async selectCatchNotLanded(notLanded: boolean): Promise<void> {
+    await this.selectYesNo(notLanded);
   }
 }

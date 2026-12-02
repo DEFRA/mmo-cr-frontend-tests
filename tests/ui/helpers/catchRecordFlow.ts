@@ -64,11 +64,21 @@ export const daysAgo = (days: number, referenceDate: Date = new Date()): Date =>
 
 // Check your details shows dates as "14 November 2026"
 export const reviewDate = (date: Date, language: AppLanguage = 'en'): string =>
-  date.toLocaleDateString(language === 'cy' ? 'cy-GB' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  date.toLocaleDateString(language === 'cy' ? 'cy-GB' : 'en-GB', {
+    timeZone: 'Europe/London',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
 
 // The records table shows trip end dates as "16 Nov 2026"
 export const recordsListDate = (date: Date, language: AppLanguage = 'en'): string =>
-  date.toLocaleDateString(language === 'cy' ? 'cy-GB' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  date.toLocaleDateString(language === 'cy' ? 'cy-GB' : 'en-GB', {
+    timeZone: 'Europe/London',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
 
 /**
  * Complete catch-record journeys for the end-to-end UAT specs.
@@ -108,12 +118,14 @@ export class CatchRecordFlow {
   }
 
   // Returns only the favourites this call added so the shared account can be restored afterwards
-  async ensureFavourites(favourites: Favourites): Promise<Favourites> {
+  async ensureFavourites(favourites: Favourites, openAccount = true): Promise<Favourites> {
     if (!this.hasFavourites(favourites)) return noFavourites;
 
     const { accountPage } = this.pages;
 
-    await this.navigationFlow.openAccount();
+    if (openAccount) {
+      await this.navigationFlow.openAccount();
+    }
     const savedPorts = await accountPage.getPortsUsed();
     const savedGear = await accountPage.getGearOnboardText();
     const savedSpecies = await accountPage.getSpeciesCaught();
@@ -129,13 +141,15 @@ export class CatchRecordFlow {
     return added;
   }
 
-  async restoreFavourites(added: Favourites): Promise<void> {
+  async restoreFavourites(added: Favourites, openAccount = true): Promise<void> {
     if (!this.hasFavourites(added)) return;
 
-    await this.navigationFlow.openAccount();
-    for (const port of added.ports) await this.favouritesFlow.removePortFromAccount(port);
-    for (const gear of added.gears) await this.favouritesFlow.removeGearFromAccount(gear);
-    for (const species of added.species) await this.favouritesFlow.removeSpeciesFromAccount(species);
+    if (openAccount) {
+      await this.navigationFlow.openAccount();
+    }
+    await this.favouritesFlow.removePortsFromAccount(added.ports);
+    await this.favouritesFlow.removeGearsFromAccount(added.gears);
+    await this.favouritesFlow.removeSpeciesListFromAccount(added.species);
   }
 
   // Removes the given favourites if saved; returns only those it removed so they can be re-added afterwards
@@ -152,7 +166,7 @@ export class CatchRecordFlow {
       gears: favourites.gears.filter((gear) => savedGear.includes(gear)),
       species: favourites.species.filter((species) => savedSpecies.includes(species))
     };
-    await this.restoreFavourites(removed);
+    await this.restoreFavourites(removed, false);
     return removed;
   }
 
@@ -160,18 +174,12 @@ export class CatchRecordFlow {
   async restoreAbsentFavourites(absent: Favourites, removed: Favourites): Promise<void> {
     await this.restoreFavourites(absent);
     if (this.hasFavourites(removed)) {
-      await this.ensureFavourites(removed);
+      await this.ensureFavourites(removed, !this.hasFavourites(absent));
     }
   }
 
   async startRecord(vesselName: string): Promise<string> {
-    await this.navigationFlow.openNewRecord(vesselName);
-    return this.readRecordReference();
-  }
-
-  // Journey headings start with the reference, e.g. "GBR-PH1234-171126-170520 Did your trip start and finish today?"
-  async readRecordReference(): Promise<string> {
-    return this.pages.tripDatePage.getRecordReference();
+    return this.navigationFlow.openNewRecord(vesselName);
   }
 
   async enterSameDayTrip(): Promise<void> {
@@ -349,12 +357,12 @@ export class CatchRecordFlow {
       await this.enterSameDayTrip();
     }
     await this.selectPorts(record.departurePort, record.returnPort);
-    await this.selectGears(record.gearCatches.map(({ gear }) => gear));
-    await this.enterCatchDetailsForEachGear(record.gearCatches);
     if (record.notLanded) {
+      await this.selectGears(record.gearCatches.map(({ gear }) => gear));
+      await this.enterCatchDetailsForEachGear(record.gearCatches);
       await this.recordCatchNotLanded(record.notLanded);
     } else {
-      await this.confirmAllCatchLanded();
+      await this.completeCatchToReview(record.gearCatches);
     }
     return reference;
   }
@@ -364,13 +372,13 @@ export class CatchRecordFlow {
     if (references.length === 0) return;
 
     const { recordsPage, draftRecordPage } = this.pages;
+    const draftStatus = this.i18n.t('recordStatuses.draft');
 
     await this.navigationFlow.openRecords();
+    await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
     for (const reference of references) {
-      await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
       if ((await recordsPage.recordRow(reference).count()) === 0) continue;
-      if ((await recordsPage.recordStatus(reference).innerText()).trim() !== this.i18n.t('recordStatuses.draft'))
-        continue;
+      if ((await recordsPage.recordStatus(reference).innerText()).trim() !== draftStatus) continue;
 
       await recordsPage.openRecord(reference);
       await expect(draftRecordPage.pageHeading(), 'Page heading to be visible').toBeVisible();

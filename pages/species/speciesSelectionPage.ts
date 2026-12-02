@@ -44,10 +44,6 @@ export class SpeciesSelectionPage extends BasePage {
   public readonly addWeightDiscardedLink = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('[data-target^="weightDiscarded-"]');
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-
-  public readonly errorSummaryLinks = (): Locator => this.page.locator('.govuk-error-summary__list a');
-
   public readonly speciesErrorMessage = (): Locator => this.page.locator('#speciesIds-error');
 
   public readonly weightAboveMinimumError = (speciesCode: string): Locator =>

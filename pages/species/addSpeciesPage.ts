@@ -16,9 +16,7 @@ export class AddSpeciesPage extends BasePage {
 
   public readonly speciesInput = (): Locator => this.page.locator('input#species[role="combobox"]');
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-
-  public readonly errorMessage = (): Locator => this.page.locator('#species-error');
+  public override readonly errorMessage = (): Locator => this.page.locator('#species-error');
 
   public readonly noResultsMessage = (): Locator => this.page.getByText(this.t('species.noResultsFound'));
 
@@ -31,7 +29,6 @@ export class AddSpeciesPage extends BasePage {
     await this.speciesInput().fill(searchTermFor(speciesName));
     const option = this.suggestionOption(speciesName);
     await expect(option, 'Option to be visible').toBeVisible();
-    await option.scrollIntoViewIfNeeded();
     await option.click();
     await expect(this.speciesInput(), `Species input to have value ${speciesName}`).toHaveValue(speciesName);
   }

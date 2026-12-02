@@ -41,7 +41,7 @@ export class GearSelectionPage extends BasePage {
   public readonly removeGearLink = (): Locator => this.page.getByRole('link', { name: this.t('gears.removeGear') });
 
   async selectGear(gearName: string) {
-    await this.gearCheckbox(gearName).click();
+    await this.gearCheckbox(gearName).check();
   }
 
   async enterBottomOtterTrawlDetails(nets: string, mesh: string) {

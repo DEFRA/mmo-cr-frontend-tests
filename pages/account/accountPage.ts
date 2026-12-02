@@ -33,7 +33,7 @@ export class AccountPage extends BasePage {
     this.summaryRowIn(this.vesselSummary(vesselName), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
 
   public readonly summaryValue = (key: string, vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow(key, vesselName).locator('.govuk-summary-list__value');
+    this.summaryValueIn(this.vesselSummary(vesselName), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
 
   public readonly gearOnboardValue = (vesselName: string = vessels.testVessel): Locator =>
     this.summaryValue(this.t('account.gearOnboard'), vesselName);
@@ -87,8 +87,7 @@ export class AccountPage extends BasePage {
   }
 
   async getGearOnboardText(vesselName: string = vessels.testVessel): Promise<string> {
-    const text = await this.gearOnboardValue(vesselName).textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.gearOnboardValue(vesselName));
   }
 
   async clickRemoveGear(vesselName: string = vessels.testVessel) {

@@ -46,11 +46,15 @@ export abstract class BasePage {
     workflowPageCaption: (): Locator =>
       this.page.locator('.govuk-caption-l').filter({ hasText: this.t('common.newCatchRecordCaption') }),
     languageEnglish: (): Locator => this.page.getByTestId('app-page-navigation-language-current'),
-    languageCymraeg: (): Locator => this.page.getByTestId('app-page-navigation-language-link'),
     languageToggleLink: (): Locator => this.page.getByTestId('app-page-navigation-language-link'),
+    languageCymraeg: (): Locator => this.common.languageToggleLink(),
     errorSummary: (): Locator => this.page.locator('.govuk-error-summary'),
     errorMessage: (): Locator => this.page.locator('.govuk-error-message')
   };
+
+  public readonly errorSummary = (): Locator => this.common.errorSummary();
+  public readonly errorMessage = (): Locator => this.common.errorMessage();
+  public readonly errorSummaryLinks = (): Locator => this.errorSummary().locator('.govuk-error-summary__list a');
 
   public readonly footer = {
     footerMeta: (): Locator => this.page.locator('.govuk-footer__meta'),
@@ -74,7 +78,7 @@ export abstract class BasePage {
         if (!isDnsFailure || attempt === maxAttempts) {
           throw error;
         }
-        await this.page.waitForTimeout(attempt * 3_000);
+        await new Promise((resolve) => setTimeout(resolve, attempt * 3_000));
       }
     }
   }
@@ -99,16 +103,18 @@ export abstract class BasePage {
     await expect(this.htmlRoot(), `HTML lang attribute to be ${language}`).toHaveAttribute('lang', language);
   }
 
+  private async switchLanguage(language: AppLanguage): Promise<void> {
+    await this.common.languageToggleLink().click();
+    await this.i18n.setLanguage(language);
+    await this.expectLanguage(language);
+  }
+
   async switchToWelsh(): Promise<void> {
-    await this.common.languageCymraeg().click();
-    await this.i18n.setLanguage('cy');
-    await this.expectLanguage('cy');
+    await this.switchLanguage('cy');
   }
 
   async switchToEnglish(): Promise<void> {
-    await this.common.languageToggleLink().click();
-    await this.i18n.setLanguage('en');
-    await this.expectLanguage('en');
+    await this.switchLanguage('en');
   }
 
   async pressKey(key: string) {
@@ -149,6 +155,10 @@ export abstract class BasePage {
     return this.summaryRowIn(scope, key).locator('.govuk-summary-list__value');
   }
 
+  protected async textOf(locator: Locator): Promise<string> {
+    return (await locator.textContent())?.trim() ?? '';
+  }
+
   async expectTitle(title: string) {
     await expect(this.page, `Page to have title ${title}`).toHaveTitle(title);
   }
@@ -178,7 +188,7 @@ export abstract class DateInputPage extends BasePage {
   public readonly dayInput = (): Locator => this.page.getByLabel(this.t('common.day'));
   public readonly monthInput = (): Locator => this.page.getByLabel(this.t('common.month'));
   public readonly yearInput = (): Locator => this.page.getByLabel(this.t('common.year'));
-  public readonly errorSummary = (): Locator => this.page.getByRole('alert');
+  public override readonly errorSummary = (): Locator => this.page.getByRole('alert');
   public readonly errorSummaryLink = (): Locator => this.errorSummary().getByRole('link');
 
   async enterDate(day: string, month: string, year: string) {
@@ -189,6 +199,46 @@ export abstract class DateInputPage extends BasePage {
 
   async enterDateFrom(date: Date) {
     await this.enterDate(String(date.getDate()), String(date.getMonth() + 1), String(date.getFullYear()));
+  }
+}
+
+/**
+ * Shared Yes/No radio selection base for binary journey screens.
+ */
+export abstract class YesNoPage extends BasePage {
+  protected get yesLabel(): string {
+    return this.t('common.yes');
+  }
+
+  protected get noLabel(): string {
+    return this.t('common.no');
+  }
+
+  public readonly yesRadio = (): Locator => this.page.getByLabel(this.yesLabel, { exact: true });
+  public readonly noRadio = (): Locator => this.page.getByLabel(this.noLabel, { exact: true });
+
+  protected async selectYesNo(yes: boolean): Promise<void> {
+    await (yes ? this.yesRadio() : this.noRadio()).check();
+  }
+}
+
+/**
+ * Shared multi-checkbox removal screen for saved account favourites.
+ */
+export abstract class RemoveSelectionPage extends BasePage {
+  public readonly continueButton = (): Locator =>
+    this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
+
+  protected abstract itemCheckbox(name: string): Locator;
+
+  protected async checkItems(...names: string[]): Promise<void> {
+    for (const name of names) {
+      await this.itemCheckbox(name).check();
+    }
+  }
+
+  async clickContinue(): Promise<void> {
+    await this.continueButton().click();
   }
 }
 
@@ -205,7 +255,7 @@ export abstract class PortSelectionPage extends BasePage {
   public readonly addPortLink = (): Locator => this.page.getByRole('link', { name: this.t('common.addPort') });
 
   async selectPort(portName: string) {
-    await this.portRadio(portName).click();
+    await this.portRadio(portName).check();
   }
 
   async clickAddPort() {
@@ -214,8 +264,10 @@ export abstract class PortSelectionPage extends BasePage {
 
   // True when the top of the Add port link is at or below the bottom of the last port radio
   async isAddPortLinkBelowPortOptions(): Promise<boolean> {
-    const lastPortRadioBox = await this.portRadios().last().boundingBox();
-    const addPortLinkBox = await this.addPortLink().boundingBox();
+    const [lastPortRadioBox, addPortLinkBox] = await Promise.all([
+      this.portRadios().last().boundingBox(),
+      this.addPortLink().boundingBox()
+    ]);
     if (!lastPortRadioBox || !addPortLinkBox) return false;
     return addPortLinkBox.y >= lastPortRadioBox.y + lastPortRadioBox.height;
   }

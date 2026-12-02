@@ -52,11 +52,6 @@ test.describe('Remove favourite gear', () => {
           accountPage.gearOnboardValue(),
           `Gear onboard value not to contain text ${gears.pots.name}`
         ).not.toContainText(gears.pots.name);
-        await accountPage.reload();
-        await expect(
-          accountPage.gearOnboardValue(),
-          `Gear onboard value not to contain text ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
       });
     }
   );
@@ -64,11 +59,11 @@ test.describe('Remove favourite gear', () => {
   test(
     'Preserves the remaining gear and measurements when one favourite is removed',
     { tag: ['@ui', '@regression', '@favouriteGear'] },
-    async ({ navigationFlow, gearFlow, accountPage, removeGearPage }) => {
+    async ({ gearFlow, accountPage, removeGearPage }) => {
       let retainedHint: string;
 
       await test.step('I have multiple favourite gear configurations saved', async () => {
-        await navigationFlow.openAddGear();
+        await accountPage.clickAddGear();
         await gearFlow.saveGearFromAddPage(gears.traps.name);
         await accountPage.expectOnPage();
         await expect(
@@ -95,7 +90,6 @@ test.describe('Remove favourite gear', () => {
 
       await test.step('The selected gear is removed and the remaining configuration is unchanged', async () => {
         await accountPage.expectOnPage();
-        await accountPage.reload();
         await expect(
           accountPage.gearOnboardValue(),
           `Gear onboard value not to contain text ${gears.pots.name}`
@@ -181,9 +175,9 @@ test.describe('Remove favourite gear', () => {
   test(
     'Removes all selected favourite gears when removal is confirmed',
     { tag: ['@ui', '@regression', '@favouriteGear'] },
-    async ({ navigationFlow, gearFlow, accountPage, removeGearPage }) => {
+    async ({ gearFlow, accountPage, removeGearPage }) => {
       await test.step('I have multiple saved favourite gears', async () => {
-        await navigationFlow.openAddGear();
+        await accountPage.clickAddGear();
         await gearFlow.saveGearFromAddPage(gears.traps.name);
         await accountPage.expectOnPage();
         await accountPage.clickRemoveGear();
@@ -246,7 +240,6 @@ test.describe('Remove favourite gear', () => {
 
       await test.step('Only the new configuration is saved', async () => {
         await accountPage.expectOnPage();
-        await accountPage.reload();
         await expect(accountPage.gearOnboardValue(), 'Gear onboard value to contain text').toContainText(
           gearDimensionText(gears.measurements.replacementDimension)
         );

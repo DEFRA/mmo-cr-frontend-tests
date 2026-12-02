@@ -16,20 +16,11 @@ const draftRecordHref = /\/draft\?recordId=/;
 test.describe('View Catch Records', () => {
   let draftReference = '';
 
-  test.beforeEach(async ({ navigationFlow, catchRecordFlow }) => {
-    draftReference = '';
-
-    await test.step('I am signed in', async () => {
-      await navigationFlow.signIn();
-    });
-
+  test.beforeEach(async ({ createdRecords, catchRecordFlow }) => {
+    void createdRecords;
     await test.step('I have existing catch records', async () => {
       draftReference = await catchRecordFlow.startRecord(vessels.testVessel);
     });
-  });
-
-  test.afterEach(async ({ catchRecordFlow }) => {
-    if (draftReference) await catchRecordFlow.deleteDraftsIfPresent([draftReference]);
   });
 
   test(
@@ -49,11 +40,11 @@ test.describe('View Catch Records', () => {
       });
 
       await test.step('I should see the status of each record', async () => {
-        await expect(recordsPage.recordStatuses(), 'Record statuses to have count').toHaveCount(
-          await recordsPage.recordRows().count()
-        );
-        for (const status of await recordsPage.recordStatuses().all()) {
-          await expect(status, `Status to have text ${recordStatusPattern}`).toHaveText(recordStatusPattern);
+        const rowCount = await recordsPage.recordRows().count();
+        await expect(recordsPage.recordStatuses(), 'Record statuses to have count').toHaveCount(rowCount);
+        const statuses = await recordsPage.recordStatuses().allInnerTexts();
+        for (const status of statuses) {
+          expect(status, `Status to match ${recordStatusPattern}`).toMatch(recordStatusPattern);
         }
       });
 
@@ -62,9 +53,12 @@ test.describe('View Catch Records', () => {
           recordsPage.recordStatus(draftReference),
           `Record status to have text ${recordStatuses.draft}`
         ).toHaveText(recordStatuses.draft);
-        for (const draftLink of await recordsPage.draftRecordLinks().all()) {
-          await expect(draftLink, 'Draft link to have attribute').toHaveAttribute('href', draftRecordHref);
-        }
+        const draftLinks = await recordsPage.draftRecordLinks().all();
+        await Promise.all(
+          draftLinks.map((draftLink) =>
+            expect(draftLink, 'Draft link to have attribute').toHaveAttribute('href', draftRecordHref)
+          )
+        );
       });
     }
   );

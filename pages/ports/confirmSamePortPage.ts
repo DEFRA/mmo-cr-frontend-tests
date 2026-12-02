@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage, escapeRegExp } from '../shared/basePage';
+import { escapeRegExp, YesNoPage } from '../shared/basePage';
 
 /**
  * Confirm whether the trip returned to its departure port.
@@ -8,7 +8,7 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
  * @author Randhir Patel
  * @since 2026-09-30
  */
-export class ConfirmSamePortPage extends BasePage {
+export class ConfirmSamePortPage extends YesNoPage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', {
       name: new RegExp(
@@ -16,18 +16,11 @@ export class ConfirmSamePortPage extends BasePage {
       )
     });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('common.yes'), { exact: true });
-  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('common.no'), { exact: true });
-
   public readonly addAnotherPortButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('ports.addAnotherPort') });
 
-  async selectSamePort(isSamePort: boolean) {
-    if (isSamePort) {
-      await this.yesRadio().click();
-    } else {
-      await this.noRadio().click();
-    }
+  async selectSamePort(isSamePort: boolean): Promise<void> {
+    await this.selectYesNo(isSamePort);
   }
 
   async clickAddAnotherPort() {

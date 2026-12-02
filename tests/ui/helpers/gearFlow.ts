@@ -64,11 +64,14 @@ export class GearFlow {
   }
 
   async saveGearFromAddPage(gearName: string): Promise<void> {
-    const { addGearPage } = this.pages;
+    const { addGearPage, accountPage } = this.pages;
 
     await addGearPage.searchAndSelectGear(gearName);
     await addGearPage.clickSaveAndContinue();
-    await expect(addGearPage.pageHeading(), 'Page heading to be hidden').toBeHidden();
+    await expect(
+      addGearPage.measurementsHeading().or(accountPage.pageHeading()),
+      'Measurements or Account heading to be visible'
+    ).toBeVisible();
 
     if (await addGearPage.measurementsHeading().isVisible()) {
       for (const input of await addGearPage.measurementInputs().all()) {

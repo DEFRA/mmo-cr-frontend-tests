@@ -18,12 +18,9 @@ export class SubmittedRecordPage extends BasePage {
 
   public readonly recordStatus = (): Locator => this.page.locator('.govuk-tag');
 
-  public readonly summaryRow = (key: string): Locator =>
-    this.page.locator('.govuk-summary-list__row').filter({
-      has: this.page.locator('.govuk-summary-list__key', { hasText: key })
-    });
+  public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.page.locator('main'), key);
 
-  public readonly summaryValue = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__value');
+  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.page.locator('main'), key);
 
   public readonly editCatchRecordButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('submittedRecord.editCatchRecord') });
@@ -32,18 +29,15 @@ export class SubmittedRecordPage extends BasePage {
     this.page.getByRole('button', { name: this.t('submittedRecord.downloadPdf') });
 
   async getRecordReferenceText(): Promise<string> {
-    const text = await this.recordReference().textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.recordReference());
   }
 
   async getRecordStatusText(): Promise<string> {
-    const text = await this.recordStatus().textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.recordStatus());
   }
 
   async getSummaryValueText(key: string): Promise<string> {
-    const text = await this.summaryValue(key).textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.summaryValue(key));
   }
 
   async clickEditCatchRecord() {

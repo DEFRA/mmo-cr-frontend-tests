@@ -80,7 +80,7 @@ test.describe('Add favourite gear', () => {
       });
 
       await test.step('I add a different gear type', async () => {
-        await navigationFlow.openAddGear();
+        await accountPage.clickAddGear();
         await gearFlow.saveGearFromAddPage(gears.traps.name);
       });
 

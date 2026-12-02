@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage, escapeRegExp } from '../shared/basePage';
+import { escapeRegExp, RemoveSelectionPage } from '../shared/basePage';
 
 /**
  * Remove saved favourite gear.
@@ -8,7 +8,7 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
  * @author Randhir Patel
  * @since 2026-10-05
  */
-export class RemoveGearPage extends BasePage {
+export class RemoveGearPage extends RemoveSelectionPage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', {
       level: 1,
@@ -22,25 +22,17 @@ export class RemoveGearPage extends BasePage {
   public readonly gearCheckbox = (gearName: string): Locator =>
     this.page.getByRole('checkbox', { name: gearName, exact: true });
 
+  protected override itemCheckbox(name: string): Locator {
+    return this.gearCheckbox(name);
+  }
+
   public readonly gearHint = (gearName: string): Locator =>
     this.page
       .locator('.govuk-checkboxes__item')
       .filter({ has: this.gearCheckbox(gearName) })
       .locator('.govuk-checkboxes__hint');
 
-  public readonly continueButton = (): Locator =>
-    this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
-
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-  public readonly errorMessage = (): Locator => this.common.errorMessage();
-
-  async selectGearToRemove(...gearNames: string[]) {
-    for (const gearName of gearNames) {
-      await this.gearCheckbox(gearName).check();
-    }
-  }
-
-  async clickContinue() {
-    await this.continueButton().click();
+  async selectGearToRemove(...gearNames: string[]): Promise<void> {
+    await this.checkItems(...gearNames);
   }
 }

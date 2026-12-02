@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage, escapeRegExp } from '../shared/basePage';
+import { escapeRegExp, RemoveSelectionPage } from '../shared/basePage';
 
 /**
  * Remove saved favourite ports.
@@ -8,7 +8,7 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
  * @author Hemasrivani07
  * @since 2026-10-27
  */
-export class RemovePortPage extends BasePage {
+export class RemovePortPage extends RemoveSelectionPage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', {
       level: 1,
@@ -18,15 +18,12 @@ export class RemovePortPage extends BasePage {
   public readonly portCheckbox = (portName: string): Locator =>
     this.page.getByRole('checkbox', { name: portName, exact: true });
 
-  public readonly continueButton = (): Locator =>
-    this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
+  protected override itemCheckbox(name: string): Locator {
+    return this.portCheckbox(name);
+  }
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-
-  async removePorts(...portNames: string[]) {
-    for (const portName of portNames) {
-      await this.portCheckbox(portName).check();
-    }
-    await this.continueButton().click();
+  async removePorts(...portNames: string[]): Promise<void> {
+    await this.checkItems(...portNames);
+    await this.clickContinue();
   }
 }

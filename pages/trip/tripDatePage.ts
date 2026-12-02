@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { YesNoPage } from '../shared/basePage';
 
 export const recordReferencePattern = /GBR-[A-Z0-9]+-\d{6}-\d{6}/;
 
@@ -9,11 +9,16 @@ export const recordReferencePattern = /GBR-[A-Z0-9]+-\d{6}-\d{6}/;
  * @author Randhir Patel
  * @since 2026-09-30
  */
-export class TripDatePage extends BasePage {
+export class TripDatePage extends YesNoPage {
   public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: this.t('tripDate.heading') });
 
-  public readonly yesRadio = (): Locator => this.page.getByLabel(this.t('tripDate.yes'), { exact: true });
-  public readonly noRadio = (): Locator => this.page.getByLabel(this.t('tripDate.no'), { exact: true });
+  protected override get yesLabel(): string {
+    return this.t('tripDate.yes');
+  }
+
+  protected override get noLabel(): string {
+    return this.t('tripDate.no');
+  }
 
   async getRecordReference(): Promise<string> {
     const reference = (await this.pageHeading().innerText()).match(recordReferencePattern)?.[0];
@@ -21,11 +26,7 @@ export class TripDatePage extends BasePage {
     return reference;
   }
 
-  async selectSameDate(isSameDate: boolean) {
-    if (isSameDate) {
-      await this.yesRadio().click();
-    } else {
-      await this.noRadio().click();
-    }
+  async selectSameDate(isSameDate: boolean): Promise<void> {
+    await this.selectYesNo(isSameDate);
   }
 }

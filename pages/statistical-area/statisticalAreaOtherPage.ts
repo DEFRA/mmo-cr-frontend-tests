@@ -39,24 +39,20 @@ export class StatisticalAreaOtherPage extends BasePage {
       .filter({ has: this.page.getByText(areaName, { exact: true }) })
       .locator('.app-statistical-area-search__option-detail');
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-
-  public readonly errorSummaryLinks = (): Locator => this.page.locator('.govuk-error-summary__list a');
-
   public readonly fieldErrorMessage = (): Locator => this.page.locator('#alternativeStatisticalArea-error');
 
   async selectAreaRadio(areaName: string) {
     const otherLabel = this.t('statisticalAreaOther.otherOption');
     const radio = this.areaRadio(areaName);
-    await radio.check();
-    if (areaName === otherLabel) {
-      await expect(async () => {
-        if (!(await this.alternativeAreaInput().isVisible())) {
-          await radio.click();
-        }
-        await expect(this.alternativeAreaInput()).toBeVisible({ timeout: 1000 });
-      }).toPass({ timeout: 10_000 });
+    if (areaName !== otherLabel) {
+      await radio.check();
+      return;
     }
+
+    await expect(async () => {
+      await radio.click();
+      await expect(this.alternativeAreaInput()).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
   }
 
   async searchAndSelectAlternativeArea(areaName: string) {
@@ -64,10 +60,7 @@ export class StatisticalAreaOtherPage extends BasePage {
 
     await this.alternativeAreaInput().fill(searchTermFor(areaName));
 
-    await this.alternativeAreaResultsList().waitFor({ state: 'visible' });
-    const matchingArea = this.alternativeAreaResultItem(areaName);
-    await matchingArea.waitFor({ state: 'visible' });
-    await matchingArea.click();
+    await this.alternativeAreaResultItem(areaName).click();
   }
 
   async typeInAlternativeArea(text: string) {
