@@ -35,9 +35,9 @@ export class CheckAnswersPage extends BasePage {
   public readonly gearSummaryValue = (gearName: string, key: string): Locator =>
     this.summaryValueIn(this.gearSection(gearName), key);
 
-  // Species regions share the species name, so narrow them by the gear named in their weight change links
+  // Multi-gear summaries append ", caught with <gear>" to the species region heading; filter by gear in the change link
   public readonly speciesSection = (speciesName: string, gearName: string): Locator =>
-    this.page.getByRole('region', { name: speciesName, exact: true }).filter({
+    this.page.getByRole('region', { name: new RegExp(`^${escapeRegExp(speciesName)}(?:\\s*,|$)`) }).filter({
       has: this.page.getByRole('link', {
         name: new RegExp(
           `^${escapeRegExp(this.t('checkAnswers.changeWeightPrefix'))} .* ${escapeRegExp(this.t('checkAnswers.changeWeightForConnector'))} ${escapeRegExp(speciesName)}, ${escapeRegExp(gearName)}$`
