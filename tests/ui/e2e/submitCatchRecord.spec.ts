@@ -9,12 +9,6 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { type CatchRecordData, type Favourites } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas } from '../../../test-data/testData';
 
-const reviewRecord: CatchRecordData = {
-  vesselName: vessels.testVessel,
-  departurePort: ports.first,
-  returnPort: ports.first,
-  gearCatches: [{ gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }]
-};
 const testFavourites: Favourites = {
   ports: [ports.first],
   gears: [gears.pots.name],
@@ -22,7 +16,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Submit Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   // Blocked (OQ-1, OQ-2): post-submit confirmation not verified; no declaration checkbox on the live review page
   test.fixme(
@@ -31,7 +25,16 @@ test.describe('Submit Catch Record', () => {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-15' }
     },
-    async ({ createdRecords, catchRecordFlow, checkAnswersPage, submittedRecordPage }) => {
+    async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, submittedRecordPage }) => {
+      const port = accountFavourites.port(0);
+      const gear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
+      const reviewRecord: CatchRecordData = {
+        vesselName: vessels.testVessel,
+        departurePort: port,
+        returnPort: port,
+        gearCatches: [{ gear, areaCode: areas.validCode, species: [species] }]
+      };
       let reference = '';
 
       await test.step('I have reviewed my completed catch record', async () => {

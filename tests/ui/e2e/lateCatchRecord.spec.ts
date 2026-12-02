@@ -16,17 +16,20 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Late Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   let lateRecord: MultiDayCatchRecordData;
 
-  test.beforeEach(() => {
+  test.beforeEach(({ accountFavourites }) => {
+    const port = accountFavourites.port(0);
+    const gear = accountFavourites.gear(0);
+    const species = accountFavourites.speciesCatch(0);
     lateRecord = {
       vesselName: vessels.testVessel,
       tripDates: { departureDate: daysAgo(3), returnDate: daysAgo(2) },
-      departurePort: ports.first,
-      returnPort: ports.first,
-      gearCatches: [{ gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }]
+      departurePort: port,
+      returnPort: port,
+      gearCatches: [{ gear, areaCode: areas.validCode, species: [species] }]
     };
   });
 

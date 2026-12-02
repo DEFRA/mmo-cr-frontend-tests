@@ -9,10 +9,6 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../../test-data/testData';
 
-const multiGearCatches: GearCatch[] = [
-  { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] },
-  { gear: gears.trollingLines, areaCode: areas.validCode, species: [catchSpecies.mackerel] }
-];
 const testFavourites: Favourites = {
   ports: [ports.first],
   gears: [gears.pots.name, gears.trollingLines.name],
@@ -20,7 +16,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Fishing Gear', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test.beforeEach(() => {
     test.slow();
@@ -32,11 +28,25 @@ test.describe('Fishing Gear', () => {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-07' }
     },
-    async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
+    async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {
+      const port = accountFavourites.port(0);
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const firstSpecies = accountFavourites.speciesCatch(0);
+      const secondSpecies = accountFavourites.speciesCatch(1);
+      const multiGearCatches: GearCatch[] = [
+        { gear: firstGear, areaCode: areas.validCode, species: [firstSpecies] },
+        {
+          gear: secondGear,
+          areaCode: areas.validCode,
+          species: [{ ...secondSpecies, weight: catchSpecies.mackerel.weight }]
+        }
+      ];
+
       await test.step('I am creating a catch record', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
         await catchRecordFlow.enterSameDayTrip();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
+        await catchRecordFlow.selectPorts(port, port);
       });
 
       await test.step('I select more than one fishing gear', async () => {

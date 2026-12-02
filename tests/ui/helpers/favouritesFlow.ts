@@ -84,7 +84,7 @@ export class FavouritesFlow {
   async ensureGearAdded(gearName: string): Promise<void> {
     const { accountPage } = this.pages;
 
-    if (!(await accountPage.getGearOnboardText()).includes(gearName)) {
+    if (!(await accountPage.getGearsOnboard()).includes(gearName)) {
       await this.addGearToAccount(gearName);
     }
   }
@@ -97,8 +97,8 @@ export class FavouritesFlow {
     const { accountPage, removeGearPage } = this.pages;
     if (gearNames.length === 0) return;
 
-    const savedGear = await accountPage.getGearOnboardText();
-    const present = gearNames.filter((name) => savedGear.includes(name));
+    const savedGears = await accountPage.getGearsOnboard();
+    const present = gearNames.filter((name) => savedGears.includes(name));
     if (present.length === 0) return;
 
     await accountPage.clickRemoveGear();

@@ -16,7 +16,6 @@ import {
 } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, recordStatuses } from '../../../test-data/testData';
 
-const gearCatches: GearCatch[] = [{ gear: gears.setLonglines, species: [catchSpecies.cod] }];
 const testFavourites: Favourites = {
   ports: [ports.third, ports.fourth],
   gears: [gears.setLonglines.name],
@@ -42,7 +41,7 @@ const tripScenarios: TripScenario[] = [
 ];
 
 test.describe('Create Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test.beforeEach(() => {
     test.slow();
@@ -57,6 +56,7 @@ test.describe('Create Catch Record', () => {
       },
       async ({
         createdRecords,
+        accountFavourites,
         catchRecordFlow,
         checkAnswersPage,
         confirmationPage,
@@ -64,6 +64,11 @@ test.describe('Create Catch Record', () => {
         submittedRecordPage,
         navigationFlow
       }) => {
+        const departurePort = accountFavourites.port(0);
+        const returnPort = accountFavourites.port(1);
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+        const gearCatches: GearCatch[] = [{ gear, species: [species] }];
         const referenceDate = new Date();
         const resolvedTripDates: TripDates | undefined = multiDayOffsets
           ? {
@@ -96,7 +101,7 @@ test.describe('Create Catch Record', () => {
         });
 
         await test.step('I enter ports and catch details', async () => {
-          await catchRecordFlow.selectPorts(ports.third, ports.fourth);
+          await catchRecordFlow.selectPorts(departurePort, returnPort);
           await catchRecordFlow.selectGears(gearCatches.map(({ gear }) => gear));
           await catchRecordFlow.enterCatchDetailsForEachGear(gearCatches);
           await catchRecordFlow.confirmAllCatchLanded();

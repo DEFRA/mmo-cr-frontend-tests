@@ -24,7 +24,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Amend Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test(
     'Amend a submitted catch record',
@@ -34,6 +34,7 @@ test.describe('Amend Catch Record', () => {
     },
     async ({
       createdRecords,
+      accountFavourites,
       catchRecordFlow,
       checkAnswersPage,
       recordsPage,
@@ -44,12 +45,16 @@ test.describe('Amend Catch Record', () => {
       navigationFlow
     }) => {
       test.slow();
+      const departurePort = accountFavourites.port(0);
+      const returnPort = accountFavourites.port(1);
+      const gear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
       const record: MultiDayCatchRecordData = {
         vesselName: vessels.testVessel,
         tripDates: { departureDate: daysAgo(2), returnDate: daysAgo(1) },
-        departurePort: ports.third,
-        returnPort: ports.fourth,
-        gearCatches: [{ gear: gears.setLonglines, species: [catchSpecies.cod] }]
+        departurePort,
+        returnPort,
+        gearCatches: [{ gear, species: [species] }]
       };
       const amendedReturnDate = daysAgo(0);
       let reference = '';

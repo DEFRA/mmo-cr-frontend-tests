@@ -9,10 +9,6 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../../test-data/testData';
 
-const sameSpeciesCatches: GearCatch[] = [
-  { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] },
-  { gear: gears.trollingLines, areaCode: areas.validCode, species: [catchSpecies.codWithTrollingLines] }
-];
 const testFavourites: Favourites = {
   ports: [ports.first],
   gears: [gears.pots.name, gears.trollingLines.name],
@@ -20,7 +16,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Species and Weight', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test.beforeEach(() => {
     test.slow();
@@ -32,21 +28,25 @@ test.describe('Species and Weight', () => {
       tag: ['@ui', '@regression', '@catchWeightRecording', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-09' }
     },
-    async ({ createdRecords, catchRecordFlow, speciesSelectionPage, checkAnswersPage }) => {
+    async ({ createdRecords, accountFavourites, catchRecordFlow, speciesSelectionPage, checkAnswersPage }) => {
+      const port = accountFavourites.port(0);
+      const firstGear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
+
       await test.step('I have recorded the fishing gear and catch area', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
         await catchRecordFlow.enterSameDayTrip();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
-        await catchRecordFlow.selectGears([gears.pots]);
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([firstGear]);
         await catchRecordFlow.selectAreaForCurrentGear(areas.validCode);
       });
 
       await test.step('I select a species', async () => {
-        await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
+        await speciesSelectionPage.selectSpecies(species.name);
       });
 
       await test.step('I enter its catch weight', async () => {
-        await speciesSelectionPage.enterSpeciesWeights(catchSpecies.cod.code, catchSpecies.cod.weight);
+        await speciesSelectionPage.enterSpeciesWeights(species.code, species.weight);
         await speciesSelectionPage.clickSaveAndContinue();
         await catchRecordFlow.confirmAllCatchLanded();
       });
@@ -54,22 +54,18 @@ test.describe('Species and Weight', () => {
       await test.step('The species and weight should be recorded', async () => {
         await checkAnswersPage.expectOnPage();
         await expect(
-          checkAnswersPage.speciesSummaryValue(
-            catchSpecies.cod.name,
-            gears.pots.name,
-            checkAnswers.summaryKeys.weightRetained
-          ),
+          checkAnswersPage.speciesSummaryValue(species.name, firstGear.name, checkAnswers.summaryKeys.weightRetained),
           'Species summary value to have text'
-        ).toHaveText(catchSpecies.cod.weight);
+        ).toHaveText(species.weight);
       });
 
       await test.step('They should be linked to the correct fishing gear', async () => {
         await expect(
-          checkAnswersPage.gearSummaryValue(gears.pots.name, checkAnswers.summaryKeys.speciesCaught),
-          `Gear summary value to contain text ${catchSpecies.cod.name}`
-        ).toContainText(catchSpecies.cod.name);
+          checkAnswersPage.gearSummaryValue(firstGear.name, checkAnswers.summaryKeys.speciesCaught),
+          `Gear summary value to contain text ${species.name}`
+        ).toContainText(species.name);
         await expect(
-          checkAnswersPage.speciesSection(catchSpecies.cod.name, gears.pots.name),
+          checkAnswersPage.speciesSection(species.name, firstGear.name),
           'Species section to be visible'
         ).toBeVisible();
       });
@@ -82,11 +78,24 @@ test.describe('Species and Weight', () => {
       tag: ['@ui', '@regression', '@catchWeightRecording', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-10' }
     },
-    async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
+    async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {
+      const port = accountFavourites.port(0);
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const species = accountFavourites.speciesCatch(0);
+      const sameSpeciesCatches: GearCatch[] = [
+        { gear: firstGear, areaCode: areas.validCode, species: [species] },
+        {
+          gear: secondGear,
+          areaCode: areas.validCode,
+          species: [{ ...species, weight: catchSpecies.codWithTrollingLines.weight }]
+        }
+      ];
+
       await test.step('I used more than one fishing gear', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
         await catchRecordFlow.enterSameDayTrip();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
+        await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears(sameSpeciesCatches.map(({ gear }) => gear));
       });
 

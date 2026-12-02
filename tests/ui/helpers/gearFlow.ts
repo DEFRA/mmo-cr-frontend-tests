@@ -86,8 +86,8 @@ export class GearFlow {
 
     await accountPage.header.accountLink().click();
     await accountPage.expectOnPage();
-    const gearText = await accountPage.getGearOnboardText();
-    const present = gearNames.filter((name) => gearText.includes(name));
+    const savedGears = await accountPage.getGearsOnboard();
+    const present = gearNames.filter((name) => savedGears.includes(name));
     if (present.length === 0) return;
 
     await accountPage.clickRemoveGear();

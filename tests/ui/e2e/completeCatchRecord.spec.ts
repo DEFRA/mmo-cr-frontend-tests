@@ -13,7 +13,7 @@ const testFavourites: Favourites = { ports: [ports.first], gears: [], species: [
 const tripDateFieldAnchor = '#tripSameDate';
 
 test.describe('Complete Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test(
     'Required information missing',

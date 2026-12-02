@@ -19,7 +19,7 @@ const expectDateError = async (datePage: DateInputPage, message: string): Promis
 };
 
 test.describe('Trip Dates', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test.beforeEach(async ({ createdRecords, catchRecordFlow, tripDatePage }) => {
     void createdRecords;

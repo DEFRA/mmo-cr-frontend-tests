@@ -100,6 +100,16 @@ export class AccountPage extends BasePage {
     return this.textOf(this.gearOnboardValue(vesselName));
   }
 
+  /** Saved gear names only, excluding category and measurement hints inside nested spans. */
+  async getGearsOnboard(vesselName: string = vessels.testVessel): Promise<string[]> {
+    return this.gearOnboardValue(vesselName).evaluate((element) =>
+      Array.from(element.childNodes)
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent?.trim() ?? '')
+        .filter(Boolean)
+    );
+  }
+
   async clickRemoveGear(vesselName: string = vessels.testVessel) {
     await this.removeGearLink(vesselName).click();
   }

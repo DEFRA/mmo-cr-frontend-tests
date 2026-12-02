@@ -14,7 +14,6 @@ const testFavourites: Favourites = {
   gears: [gears.pots.name],
   species: [catchSpecies.cod.name]
 };
-const gearCatches: GearCatch[] = [{ gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }];
 
 test.describe('Welsh Language', () => {
   test.describe('Unauthenticated language switching', () => {
@@ -111,7 +110,7 @@ test.describe('Welsh Language', () => {
   });
 
   test.describe('Authenticated catch-recording journey in Welsh', () => {
-    test.use({ testFavourites });
+    test.use({ testFavourites, reuseExistingFavourites: true });
 
     test(
       'Use service in Welsh',
@@ -119,7 +118,22 @@ test.describe('Welsh Language', () => {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: { type: 'UAT', description: 'UAT-31' }
       },
-      async ({ createdRecords, navigationFlow, catchRecordFlow, recordsPage, checkAnswersPage, confirmationPage, i18n }) => {
+      async ({
+        createdRecords,
+        accountFavourites,
+        navigationFlow,
+        catchRecordFlow,
+        recordsPage,
+        checkAnswersPage,
+        confirmationPage,
+        i18n
+      }) => {
+        const departurePort = accountFavourites.port(0);
+        const returnPort = accountFavourites.port(1);
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+        const gearCatches: GearCatch[] = [{ gear, areaCode: areas.validCode, species: [species] }];
+
         await test.step('I am signed in', async () => {
           void createdRecords;
           await navigationFlow.openRecords();
@@ -138,8 +152,8 @@ test.describe('Welsh Language', () => {
         await test.step('I should be able to complete the catch-recording journey in Welsh', async () => {
           const reference = await catchRecordFlow.completeRecordToReview({
             vesselName: vessels.testVessel,
-            departurePort: ports.first,
-            returnPort: ports.second,
+            departurePort,
+            returnPort,
             gearCatches
           });
           createdRecords.push(reference);

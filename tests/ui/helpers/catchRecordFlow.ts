@@ -16,6 +16,7 @@ import { type TripDepartureDatePage } from '../../../pages/trip/tripDepartureDat
 import { type TripReturnDatePage } from '../../../pages/trip/tripReturnDatePage';
 import { type FavouritesFlow } from './favouritesFlow';
 import { type NavigationFlow } from './navigationFlow';
+import { catchSpecies, gears, ports } from '../../../test-data/testData';
 import { type AppLanguage, defaultTestI18n, type TestI18n } from '../../../utils/i18n';
 
 export type SpeciesCatch = { name: string; code: string; weight: string };
@@ -27,6 +28,33 @@ export type NotLandedCatch = { speciesName: string; weightKeptOnboard: string };
 // Upper bound on the questions between a resumed draft and the review page
 const maxQuestions = 15;
 export type Favourites = { ports: string[]; gears: string[]; species: string[] };
+
+export class ResolvedFavourites {
+  constructor(
+    public readonly ports: string[] = [],
+    public readonly gears: GearData[] = [],
+    public readonly species: SpeciesCatch[] = []
+  ) {}
+
+  port(index = 0): string {
+    const value = this.ports[index];
+    if (!value) throw new Error(`Expected favourite port at index ${index}`);
+    return value;
+  }
+
+  gear(index = 0): GearData {
+    const value = this.gears[index];
+    if (!value) throw new Error(`Expected favourite gear at index ${index}`);
+    return value;
+  }
+
+  speciesCatch(index = 0): SpeciesCatch {
+    const value = this.species[index];
+    if (!value) throw new Error(`Expected favourite species at index ${index}`);
+    return value;
+  }
+}
+
 export type TripDates = { departureDate: Date; returnDate: Date };
 export type CatchRecordData = {
   vesselName: string;
@@ -41,6 +69,17 @@ export type CatchRecordData = {
 export type MultiDayCatchRecordData = CatchRecordData & { tripDates: TripDates };
 
 export const noFavourites: Favourites = { ports: [], gears: [], species: [] };
+export const emptyResolvedFavourites = new ResolvedFavourites();
+
+const speciesCodePattern = /\(([^)]+)\)$/;
+
+const toSpeciesCatch = (speciesName: string, defaultWeight: string = catchSpecies.cod.weight): SpeciesCatch => {
+  const code = speciesName.match(speciesCodePattern)?.[1];
+  if (!code) {
+    throw new Error(`Expected saved species "${speciesName}" to include a species code in parentheses`);
+  }
+  return { name: speciesName, code, weight: defaultWeight };
+};
 
 export { recordReferencePattern } from '../../../pages/trip/tripDatePage';
 
@@ -117,27 +156,124 @@ export class CatchRecordFlow {
     return favourites.ports.length + favourites.gears.length + favourites.species.length > 0;
   }
 
-  // Returns only the favourites this call added so the shared account can be restored afterwards
-  async ensureFavourites(favourites: Favourites, openAccount = true): Promise<Favourites> {
-    if (!this.hasFavourites(favourites)) return noFavourites;
+  private countOccurrences(items: string[]): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      counts.set(item, (counts.get(item) ?? 0) + 1);
+    }
+    return counts;
+  }
+
+  private async resolveKind(
+    required: string[],
+    saved: string[],
+    reuseExisting: boolean,
+    addItem: (item: string) => Promise<void>,
+    options: { fallbackPool?: string[]; isValid?: (item: string) => boolean } = {}
+  ): Promise<{ active: string[]; added: string[] }> {
+    const uniqueRequired = [...new Set(required)];
+    if (uniqueRequired.length === 0) return { active: [], added: [] };
+
+    const savedSet = new Set(saved);
+    const counts = this.countOccurrences(saved);
+    const isValid = options.isValid ?? (() => true);
+
+    let selected: string[];
+    if (reuseExisting) {
+      // Only reuse items that appear once on the account so selection inputs stay unambiguous
+      const reusableSaved = [...new Set(saved)].filter((item) => counts.get(item) === 1 && isValid(item));
+      const preferredSaved = uniqueRequired.filter((item) => reusableSaved.includes(item));
+      const otherSaved = reusableSaved.filter((item) => !preferredSaved.includes(item));
+      const existingPool = [...preferredSaved, ...otherSaved];
+
+      if (existingPool.length >= uniqueRequired.length) {
+        selected = existingPool.slice(0, uniqueRequired.length);
+      } else {
+        const missingCount = uniqueRequired.length - existingPool.length;
+        const candidates = [...new Set([...uniqueRequired, ...(options.fallbackPool ?? [])])].filter(
+          (item) => !savedSet.has(item)
+        );
+        selected = [...existingPool, ...candidates.slice(0, missingCount)];
+      }
+    } else {
+      selected = uniqueRequired;
+    }
+
+    const added = selected.filter((item) => !savedSet.has(item));
+    for (const item of added) {
+      await addItem(item);
+    }
+    return { active: selected, added };
+  }
+
+  // Prepares required favourites; when reuseExisting is true, uses saved favourites first and skips re-adding
+  async prepareFavourites(
+    favourites: Favourites,
+    { reuseExisting = false, openAccount = true }: { reuseExisting?: boolean; openAccount?: boolean } = {}
+  ): Promise<{ active: ResolvedFavourites; added: Favourites }> {
+    if (!this.hasFavourites(favourites)) {
+      return { active: emptyResolvedFavourites, added: noFavourites };
+    }
 
     const { accountPage } = this.pages;
-
     if (openAccount) {
       await this.navigationFlow.openAccount();
     }
-    const savedPorts = await accountPage.getPortsUsed();
-    const savedGear = await accountPage.getGearOnboardText();
-    const savedSpecies = await accountPage.getSpeciesCaught();
-    const added: Favourites = {
-      ports: favourites.ports.filter((port) => !savedPorts.includes(port)),
-      gears: favourites.gears.filter((gear) => !savedGear.includes(gear)),
-      species: favourites.species.filter((species) => !savedSpecies.includes(species))
-    };
 
-    for (const port of added.ports) await this.favouritesFlow.addPortToAccount(port);
-    for (const gear of added.gears) await this.favouritesFlow.addGearToAccount(gear);
-    for (const species of added.species) await this.favouritesFlow.addSpeciesToAccount(species);
+    const savedPorts = await accountPage.getPortsUsed();
+    const savedGears = await accountPage.getGearsOnboard();
+    const savedSpecies = await accountPage.getSpeciesCaught();
+
+    const portsResult = await this.resolveKind(
+      favourites.ports,
+      savedPorts,
+      reuseExisting,
+      (port) => this.favouritesFlow.addPortToAccount(port),
+      { fallbackPool: [ports.first, ports.second, ports.third, ports.fourth, ports.fifth] }
+    );
+    const gearsResult = await this.resolveKind(
+      favourites.gears,
+      savedGears,
+      reuseExisting,
+      (gear) => this.favouritesFlow.addGearToAccount(gear),
+      {
+        fallbackPool: [
+          gears.pots.name,
+          gears.trollingLines.name,
+          gears.setLonglines.name,
+          gears.seineNets.name,
+          gears.traps.name
+        ]
+      }
+    );
+    const speciesResult = await this.resolveKind(
+      favourites.species,
+      savedSpecies,
+      reuseExisting,
+      (species) => this.favouritesFlow.addSpeciesToAccount(species),
+      {
+        fallbackPool: [catchSpecies.cod.name, catchSpecies.mackerel.name, catchSpecies.shads.name],
+        isValid: (species) => speciesCodePattern.test(species)
+      }
+    );
+
+    return {
+      active: new ResolvedFavourites(
+        portsResult.active,
+        gearsResult.active.map((name) => ({ name })),
+        speciesResult.active.map((name) => toSpeciesCatch(name))
+      ),
+      added: {
+        ports: portsResult.added,
+        gears: gearsResult.added,
+        species: speciesResult.added
+      }
+    };
+  }
+
+  // Returns only the favourites this call added so the shared account can be restored afterwards
+  async ensureFavourites(favourites: Favourites, openAccount = true): Promise<Favourites> {
+    const { added } = await this.prepareFavourites(favourites, { openAccount });
     return added;
   }
 
@@ -159,11 +295,11 @@ export class CatchRecordFlow {
     const { accountPage } = this.pages;
     await this.navigationFlow.openAccount();
     const savedPorts = await accountPage.getPortsUsed();
-    const savedGear = await accountPage.getGearOnboardText();
+    const savedGears = await accountPage.getGearsOnboard();
     const savedSpecies = await accountPage.getSpeciesCaught();
     const removed: Favourites = {
       ports: favourites.ports.filter((port) => savedPorts.includes(port)),
-      gears: favourites.gears.filter((gear) => savedGear.includes(gear)),
+      gears: favourites.gears.filter((gear) => savedGears.includes(gear)),
       species: favourites.species.filter((species) => savedSpecies.includes(species))
     };
     await this.restoreFavourites(removed, false);
