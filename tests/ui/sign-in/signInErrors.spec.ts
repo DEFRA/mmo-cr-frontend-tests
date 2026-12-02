@@ -39,12 +39,8 @@ const signInErrorCases = [
 
 test.describe(
   'Sign in error scenarios',
-  {
-    annotation: { type: 'Defect', description: 'Sign-in validation errors bypassed by test environment auth stub' }
-  },
   () => {
     test.use({ storageState: { cookies: [], origins: [] } });
-    test.fixme();
 
     test.beforeEach(async ({ navigationFlow }) => {
       await test.step('The user is on the Sign In screen', async () => {
@@ -60,7 +56,7 @@ test.describe(
 
         await test.step(`Expected validation message(s) displayed`, async () => {
           for (const message of expectedErrors) {
-            await expect(signInPage.errorMessage(), `Error message to contain text ${message}`).toContainText(message);
+            await expect(signInPage.errorSummary(), `Error summary to contain text ${message}`).toContainText(message);
           }
         });
       });

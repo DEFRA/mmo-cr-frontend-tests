@@ -74,14 +74,14 @@ test.describe('Welsh Language', () => {
       }
     );
 
-    // Blocked: test environment auth stub redirects to /records without validating credentials (same as signInErrors.spec.ts)
+    // Blocked: live /sign-in still displays English validation errors when switched to Welsh
     test.fixme(
       'Displays Welsh inline validation errors on the sign-in screen',
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
         annotation: {
           type: 'Defect',
-          description: 'Sign-in validation errors bypassed by test environment auth stub'
+          description: 'Sign-in validation errors remain in English when language is switched to Welsh'
         }
       },
       async ({ navigationFlow, signInPage, i18n }) => {
@@ -97,12 +97,12 @@ test.describe('Welsh Language', () => {
 
         await test.step('Welsh sign-in validation errors should be displayed', async () => {
           await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${i18n.t('signIn.errors.emailRequired')}`
+            signInPage.errorSummary(),
+            `Error summary to contain text ${i18n.t('signIn.errors.emailRequired')}`
           ).toContainText(i18n.t('signIn.errors.emailRequired'));
           await expect(
-            signInPage.errorMessage(),
-            `Error message to contain text ${i18n.t('signIn.errors.passwordRequired')}`
+            signInPage.errorSummary(),
+            `Error summary to contain text ${i18n.t('signIn.errors.passwordRequired')}`
           ).toContainText(i18n.t('signIn.errors.passwordRequired'));
         });
       }

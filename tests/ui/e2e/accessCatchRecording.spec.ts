@@ -52,14 +52,11 @@ test.describe('Access Catch Recording', () => {
     }
   );
 
-  test.fixme(
+  test(
     'Incorrect sign-in details',
     {
       tag: ['@ui', '@regression', '@signIn', '@e2e'],
-      annotation: [
-        { type: 'UAT', description: 'UAT-02' },
-        { type: 'Defect', description: 'Sign-in credential validation bypassed by test environment auth stub' }
-      ]
+      annotation: [{ type: 'UAT', description: 'UAT-02' }]
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('I am on the Sign in screen', async () => {
@@ -84,8 +81,8 @@ test.describe('Access Catch Recording', () => {
 
       await test.step('I should see a clear error message', async () => {
         await expect(
-          signInPage.errorMessage(),
-          `Error message to contain text ${errorMessages.signIn.invalidCredentials}`
+          signInPage.errorSummary(),
+          `Error summary to contain text ${errorMessages.signIn.invalidCredentials}`
         ).toContainText(errorMessages.signIn.invalidCredentials);
       });
 

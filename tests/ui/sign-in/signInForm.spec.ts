@@ -108,15 +108,10 @@ test.describe('Sign in form', () => {
     }
   );
 
-  // Blocked: test environment auth stub redirects to /records without validating credentials (same as UAT-02)
-  test.fixme(
+  test(
     'Displays an error when sign-in credentials are invalid',
     {
-      tag: ['@ui', '@regression', '@signIn'],
-      annotation: {
-        type: 'Defect',
-        description: 'Sign-in credential validation bypassed by test environment auth stub'
-      }
+      tag: ['@ui', '@regression', '@signIn']
     },
     async ({ signInPage }) => {
       await test.step('The user enters incorrect credentials and taps Sign in', async () => {
@@ -129,8 +124,8 @@ test.describe('Sign in form', () => {
 
       await test.step(`"${errorMessages.signIn.invalidCredentials}" is displayed`, async () => {
         await expect(
-          signInPage.errorMessage(),
-          `Error message to contain text ${errorMessages.signIn.invalidCredentials}`
+          signInPage.errorSummary(),
+          `Error summary to contain text ${errorMessages.signIn.invalidCredentials}`
         ).toContainText(errorMessages.signIn.invalidCredentials);
       });
     }

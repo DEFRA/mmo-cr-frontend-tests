@@ -60,10 +60,10 @@ export const en = {
     cymraegLink: 'Cymraeg',
     feedbackLink: 'feedback',
     errors: {
-      emailRequired: 'Please enter your email address.',
-      emailInvalid: 'Please enter a valid email address.',
-      passwordRequired: 'Please enter your password.',
-      invalidCredentials: 'Invalid email address or password. Please try again.'
+      emailRequired: 'Enter your email address',
+      emailInvalid: 'The email address or password you entered is incorrect',
+      passwordRequired: 'Enter your password',
+      invalidCredentials: 'The email address or password you entered is incorrect'
     }
   },
   forgottenPassword: {

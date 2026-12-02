@@ -186,10 +186,10 @@ export const errorMessages = {
     invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
   },
   signIn: {
-    emailRequired: 'Please enter your email address.',
-    emailInvalid: 'Please enter a valid email address.',
-    passwordRequired: 'Please enter your password.',
-    invalidCredentials: 'Invalid email address or password. Please try again.'
+    emailRequired: 'Enter your email address',
+    emailInvalid: 'The email address or password you entered is incorrect',
+    passwordRequired: 'Enter your password',
+    invalidCredentials: 'The email address or password you entered is incorrect'
   },
   map: {
     loadFailed: 'The map could not be loaded'

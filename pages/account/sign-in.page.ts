@@ -12,7 +12,6 @@ export class SigninPage extends BasePage {
   public readonly emailInput = (): Locator => this.page.getByLabel(this.t('signIn.emailLabel'));
   public readonly passwordInput = (): Locator => this.page.getByLabel(this.t('signIn.passwordLabel'));
   public readonly signInButton = (): Locator => this.page.getByRole('button', { name: this.t('signIn.signInButton') });
-  public override readonly errorMessage = (): Locator => this.page.locator('#errorIsland');
 
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('signIn.heading'), exact: true });
