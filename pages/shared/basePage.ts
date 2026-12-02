@@ -235,7 +235,15 @@ export abstract class RemoveSelectionPage extends BasePage {
 
   protected async checkItems(...names: string[]): Promise<void> {
     for (const name of names) {
-      await this.itemCheckbox(name).check();
+      const checkboxes = this.itemCheckbox(name);
+      const count = await checkboxes.count();
+      if (count <= 1) {
+        await checkboxes.check();
+      } else {
+        for (let index = 0; index < count; index++) {
+          await checkboxes.nth(index).check();
+        }
+      }
     }
   }
 

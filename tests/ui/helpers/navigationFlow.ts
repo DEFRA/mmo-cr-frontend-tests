@@ -4,7 +4,7 @@
  * @author Randhir Patel
  * @since 2026-10-27
  */
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { type TestAccount } from '../../../utils/testAccounts';
 import { type AccountPage } from '../../../pages/account/accountPage';
 import { type AddGearPage } from '../../../pages/gears/addGearPage';
@@ -175,13 +175,48 @@ export class NavigationFlow {
     await statisticalAreaPage.expectOnPage();
   }
 
-  // Selects a favourite gear on gear selection, which opens the map for that gear
-  async selectGearForMap(gearName = gears.pots.name): Promise<void> {
-    const { gearSelectionPage, statisticalAreaPage } = this.pages;
+  private async selectOrAddGear(gearName: string): Promise<void> {
+    const { gearSelectionPage, addGearPage, statisticalAreaPage } = this.pages;
 
-    await gearSelectionPage.gearCheckbox(gearName).check();
-    await gearSelectionPage.clickSaveAndContinue();
-    await statisticalAreaPage.expectOnPage();
+    if (await gearSelectionPage.pageHeading().isVisible()) {
+      const savedGearCheckbox = gearSelectionPage.gearCheckbox(gearName).first();
+      if (await savedGearCheckbox.isVisible()) {
+        await savedGearCheckbox.check();
+        await gearSelectionPage.clickSaveAndContinue();
+        return;
+      }
+      await gearSelectionPage.addGearLink().click();
+    }
+
+    await addGearPage.expectOnPage();
+    await addGearPage.searchAndSelectGear(gearName);
+    await addGearPage.clickSaveAndContinue();
+    await expect(
+      addGearPage.measurementsHeading().or(gearSelectionPage.pageHeading()).or(statisticalAreaPage.pageHeading()),
+      'Gear measurements, gear selection or statistical area heading to be visible'
+    ).toBeVisible();
+
+    if (await addGearPage.measurementsHeading().isVisible()) {
+      for (const input of await addGearPage.measurementInputs().all()) {
+        await input.fill('1');
+      }
+      await addGearPage.clickSaveAndContinue();
+      await expect(
+        gearSelectionPage.pageHeading().or(statisticalAreaPage.pageHeading()),
+        'Gear selection or statistical area heading to be visible'
+      ).toBeVisible();
+    }
+
+    if (await gearSelectionPage.pageHeading().isVisible()) {
+      await gearSelectionPage.gearCheckbox(gearName).first().check();
+      await gearSelectionPage.clickSaveAndContinue();
+    }
+  }
+
+  // Selects a favourite gear on gear selection (adding it only if absent), which opens the map for that gear
+  async selectGearForMap(gearName = gears.pots.name): Promise<void> {
+    await this.selectOrAddGear(gearName);
+    await this.pages.statisticalAreaPage.expectOnPage();
   }
 
   // Requires a signed-in user; reaches species selection through a new catch record
@@ -274,17 +309,33 @@ export class NavigationFlow {
     await statisticalAreaPage.clickOther();
   }
 
+  private async selectOrAddPort(
+    selectionPage: DeparturePortPage | ReturnPortPage,
+    addHeading: Locator,
+    portName: string
+  ): Promise<void> {
+    const { addPortPage } = this.pages;
+
+    if (await selectionPage.pageHeading().isVisible()) {
+      const savedPortRadio = selectionPage.portRadio(portName).first();
+      if (await savedPortRadio.isVisible()) {
+        await savedPortRadio.check();
+        await selectionPage.clickSaveAndContinue();
+        return;
+      }
+      await selectionPage.clickAddPort();
+    }
+
+    await expect(addHeading, 'Add port heading to be visible').toBeVisible();
+    await addPortPage.searchAndSelectPort(portName);
+    await addPortPage.clickSaveAndContinue();
+  }
+
   // Selects the departure and return ports, then lands on gear selection
   async selectDepartureAndReturnPorts(portName: string, returnPortName = ports.third): Promise<void> {
     const { addPortPage, confirmSamePortPage, departurePortPage, returnPortPage, gearSelectionPage } = this.pages;
 
-    // The account's favourite ports are listed first; adding another port opens the search
-    if (await departurePortPage.pageHeading().isVisible()) {
-      await departurePortPage.clickAddPort();
-    }
-    await addPortPage.expectOnPage();
-    await addPortPage.searchAndSelectPort(portName);
-    await addPortPage.clickSaveAndContinue();
+    await this.selectOrAddPort(departurePortPage, addPortPage.pageHeading(), portName);
 
     // Depending on the account's favourite ports, the app asks to confirm the same port,
     // lists favourite return ports, or goes straight to the return-port search
@@ -297,12 +348,7 @@ export class NavigationFlow {
       await confirmSamePortPage.selectSamePort(true);
       await confirmSamePortPage.clickSaveAndContinue();
     } else {
-      if (await returnPortPage.pageHeading().isVisible()) {
-        await returnPortPage.clickAddPort();
-      }
-      await expect(addPortPage.returnPortHeading(), 'Return port heading to be visible').toBeVisible();
-      await addPortPage.searchAndSelectPort(returnPortName);
-      await addPortPage.clickSaveAndContinue();
+      await this.selectOrAddPort(returnPortPage, addPortPage.returnPortHeading(), returnPortName);
     }
     await gearSelectionPage.expectOnPage();
   }
