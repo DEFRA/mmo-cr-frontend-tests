@@ -30,13 +30,15 @@ if (configuredAccounts.length === 0) {
     setup(
       title,
       { tag: ['@smoke', '@regression', '@e2e'] },
-      async ({ page, navigationFlow, signInPage, recordsPage }) => {
+      async ({ page, navigationFlow, signInPage, recordsPage, catchRecordFlow }) => {
+        setup.slow();
         const authFile = getAuthFilePath(environmentName, account.id);
         mkdirSync(dirname(authFile), { recursive: true });
 
         await navigationFlow.openSignIn();
         await signInPage.login(account.email, account.password);
         await recordsPage.expectOnPage();
+        await catchRecordFlow.cleanAccountData();
         await page.context().storageState({ path: authFile });
       }
     );

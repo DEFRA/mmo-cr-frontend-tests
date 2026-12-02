@@ -80,6 +80,8 @@ export class RecordsPage extends BasePage {
 
   public readonly pagination = (): Locator => this.page.locator('.govuk-pagination');
 
+  public readonly nextPaginationLink = (): Locator => this.pagination().locator('a[rel="next"]');
+
   public readonly createNewRecordButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('records.createNewRecord') });
 

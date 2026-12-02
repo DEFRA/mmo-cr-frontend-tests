@@ -388,19 +388,43 @@ export class CatchRecordFlow {
     }
   }
 
-  // Deletes every draft on the records list, including ones left behind by earlier runs
+  // Deletes every draft across all pages on the records list, including ones left behind by earlier runs
   async deleteAllDrafts(): Promise<void> {
     const { recordsPage, draftRecordPage } = this.pages;
 
-    await this.navigationFlow.openRecords();
-    await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
-    while ((await recordsPage.draftRecordRows().count()) > 0) {
-      await recordsPage.openFirstDraftRecord();
-      await expect(draftRecordPage.pageHeading(), 'Page heading to be visible').toBeVisible();
-      await draftRecordPage.deleteDraft();
-      await recordsPage.expectOnPage();
-      await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+    if (!(await recordsPage.pageHeading().isVisible())) {
+      await this.navigationFlow.openRecords();
     }
+    if ((await recordsPage.catchRecordsTable().count()) === 0) return;
+
+    while (true) {
+      await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+      if ((await recordsPage.draftRecordRows().count()) > 0) {
+        await recordsPage.openFirstDraftRecord();
+        await expect(draftRecordPage.pageHeading(), 'Page heading to be visible').toBeVisible();
+        await draftRecordPage.deleteDraft();
+        await recordsPage.expectOnPage();
+        if ((await recordsPage.catchRecordsTable().count()) === 0) return;
+        continue;
+      }
+
+      if ((await recordsPage.nextPaginationLink().count()) > 0) {
+        await recordsPage.nextPaginationLink().click();
+        await recordsPage.expectOnPage();
+        continue;
+      }
+
+      break;
+    }
+  }
+
+  /**
+   * Delete all draft catch records and clear saved favourites across every vessel via the UI.
+   */
+  async cleanAccountData(): Promise<void> {
+    await this.deleteAllDrafts();
+    await this.navigationFlow.openAccount();
+    await this.favouritesFlow.removeAllFavourites();
   }
 
   async deleteCreatedDrafts(extraReferences: string[] = []): Promise<void> {

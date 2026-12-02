@@ -84,9 +84,12 @@ to enable parallel workers (`fullyParallel: true`), or target a specific account
 Draft cleanup uses `catchRecordFlow.deleteCreatedDrafts()` to delete only drafts opened by the current
 test through `navigationFlow.openNewRecord()` (also returned and tracked automatically by `startCatchRecord()` and
 `catchRecordFlow.startRecord()`, so specs using `createdRecords` do not need to push references manually). Pre-existing
-and submitted records are preserved. The `createdRecords` session fixture applies this same cleanup, including drafts
-created before a journey fails, and batches favourite removals in teardown via `favouritesFlow`. Cleanup errors remain
-test failures; the account-wide `draftCleanup: 'all'` option is no longer supported.
+and submitted records are preserved during test teardown. Before any UI test project starts,
+[tests/auth.setup.ts](tests/auth.setup.ts) also runs `catchRecordFlow.cleanAccountData()` for each configured account
+to delete leftover draft records (across paginated records pages) and remove all saved favourites across every vessel
+via the UI. The `createdRecords` session fixture applies per-test cleanup, including drafts created before a journey
+fails, and batches favourite removals in teardown via `favouritesFlow`. Cleanup errors remain test failures; the
+account-wide `draftCleanup: 'all'` option is no longer supported.
 
 To run the favourites scenarios across all configured browsers:
 

@@ -11,6 +11,7 @@ import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
 import { type RemoveGearPage } from '../../../pages/gears/removeGearPage';
 import { type RemovePortPage } from '../../../pages/ports/removePortPage';
 import { type RemoveSpeciesPage } from '../../../pages/species/removeSpeciesPage';
+import { type RemoveSelectionPage } from '../../../pages/shared/basePage';
 import { type GearFlow } from './gearFlow';
 
 export class FavouritesFlow {
@@ -167,5 +168,45 @@ export class FavouritesFlow {
         portName
       );
     }
+  }
+
+  private async removeAllItemsOfKind(
+    kind: 'port' | 'gear' | 'species',
+    removePage: RemoveSelectionPage
+  ): Promise<void> {
+    const { accountPage } = this.pages;
+    const links = accountPage.removeLinks(kind);
+
+    for (let index = 0; ;) {
+      const count = await links.count();
+      if (index >= count) break;
+
+      await links.nth(index).click();
+      await removePage.expectOnPage();
+      const itemCount = await removePage.checkAllItems();
+      if (itemCount === 0) {
+        await removePage.common.backLink().click();
+      } else {
+        await removePage.clickContinue();
+      }
+      await accountPage.expectOnPage();
+
+      // If removing all items hides this Remove link, remaining links shift left
+      const remainingCount = await links.count();
+      if (remainingCount >= count) {
+        index++;
+      }
+    }
+  }
+
+  /**
+   * Remove all saved ports, gear and species across every vessel on the account page.
+   */
+  async removeAllFavourites(): Promise<void> {
+    const { removePortPage, removeGearPage, removeSpeciesPage } = this.pages;
+
+    await this.removeAllItemsOfKind('port', removePortPage);
+    await this.removeAllItemsOfKind('gear', removeGearPage);
+    await this.removeAllItemsOfKind('species', removeSpeciesPage);
   }
 }

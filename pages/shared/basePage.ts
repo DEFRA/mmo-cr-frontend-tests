@@ -229,12 +229,23 @@ export abstract class RemoveSelectionPage extends BasePage {
   public readonly continueButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('common.continue'), exact: true });
 
+  public readonly allCheckboxes = (): Locator => this.page.locator('main').getByRole('checkbox');
+
   protected abstract itemCheckbox(name: string): Locator;
 
   protected async checkItems(...names: string[]): Promise<void> {
     for (const name of names) {
       await this.itemCheckbox(name).check();
     }
+  }
+
+  async checkAllItems(): Promise<number> {
+    const checkboxes = this.allCheckboxes();
+    const count = await checkboxes.count();
+    for (let index = 0; index < count; index++) {
+      await checkboxes.nth(index).check();
+    }
+    return count;
   }
 
   async clickContinue(): Promise<void> {

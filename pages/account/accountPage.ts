@@ -68,6 +68,16 @@ export class AccountPage extends BasePage {
   public readonly removePortLink = (vesselName: string = vessels.testVessel): Locator =>
     this.summaryRow(this.t('account.portsUsed'), vesselName).getByRole('link', { name: this.t('account.removePort') });
 
+  /** All Remove links of a given kind across every vessel on the account page. */
+  public readonly removeLinks = (kind: 'port' | 'gear' | 'species'): Locator => {
+    const keyMap = {
+      port: 'account.removePort',
+      gear: 'account.removeGear',
+      species: 'account.removeSpecies'
+    } as const;
+    return this.page.locator('main').getByRole('link', { name: this.t(keyMap[kind]), exact: true });
+  };
+
   public readonly viewAllCatchRecordsButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('account.viewAllCatchRecords') });
 
