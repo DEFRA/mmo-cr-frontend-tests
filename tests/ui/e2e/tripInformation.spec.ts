@@ -70,4 +70,67 @@ test.describe('Trip Information', () => {
       });
     }
   );
+
+  test.describe('Same departure and return port via confirmation step', () => {
+    test.use({
+      testFavourites,
+      reuseExistingFavourites: true,
+      absentFavourites: { ports: [ports.fifth], gears: [], species: [] }
+    });
+
+    test(
+      'Same departure and return port',
+      { tag: ['@ui', '@regression', '@tripDetails', '@e2e'] },
+      async ({
+        createdRecords,
+        accountFavourites,
+        catchRecordFlow,
+        departurePortPage,
+        addPortPage,
+        confirmSamePortPage,
+        gearSelectionPage,
+        checkAnswersPage
+      }) => {
+        void createdRecords;
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+
+        await test.step('I am creating a catch record', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+        });
+
+        await test.step('I select a departure port', async () => {
+          if (await departurePortPage.pageHeading().isVisible()) {
+            await departurePortPage.clickAddPort();
+          }
+          await addPortPage.expectOnPage();
+          await addPortPage.searchAndSelectPort(ports.fifth);
+          await addPortPage.clickSaveAndContinue();
+        });
+
+        await test.step('I confirm that I returned to the same port', async () => {
+          await confirmSamePortPage.expectOnPage();
+          await confirmSamePortPage.selectSamePort(true);
+          await confirmSamePortPage.clickSaveAndContinue();
+        });
+
+        await test.step('I should be able to continue', async () => {
+          await gearSelectionPage.expectOnPage();
+        });
+
+        await test.step('The departure port should be saved as both the departure and return port', async () => {
+          await catchRecordFlow.completeCatchToReview([{ gear, areaCode: areas.validCode, species: [species] }]);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
+            `Departure port summary to have text ${ports.fifth}`
+          ).toHaveText(ports.fifth);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+            `Return port summary to have text ${ports.fifth}`
+          ).toHaveText(ports.fifth);
+        });
+      }
+    );
+  });
 });

@@ -1,0 +1,247 @@
+/**
+ * Change answers from the catch record review page and verify changes persist on submission.
+ * Traceability: G5 (CRAR ticket TBC).
+ *
+ * @author Randhir Patel
+ * @since 2026-12-03
+ */
+import { expect, test } from '../../../fixtures/commonfixture';
+import { type Favourites, type MultiDayCatchRecordData, daysAgo, reviewDate } from '../helpers/catchRecordFlow';
+import { areas, catchSpecies, checkAnswers, gears, ports, vessels } from '../../../test-data/testData';
+
+const testFavourites: Favourites = {
+  ports: [ports.first, ports.second, ports.third],
+  gears: [gears.pots.name, gears.trollingLines.name],
+  species: [catchSpecies.cod.name, catchSpecies.mackerel.name]
+};
+
+type AnswerTarget = 'return date' | 'departure port' | 'return port' | 'catch area' | 'catch weight';
+
+const answerCases: AnswerTarget[] = ['return date', 'departure port', 'return port', 'catch area', 'catch weight'];
+
+test.describe('Change Answers', () => {
+  test.use({ testFavourites, reuseExistingFavourites: true });
+
+  let baseRecord: MultiDayCatchRecordData;
+  let reference = '';
+  let referenceDate: Date;
+
+  test.beforeEach(async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {
+    void createdRecords;
+    test.slow();
+    referenceDate = new Date();
+    baseRecord = {
+      vesselName: vessels.testVessel,
+      tripDates: { departureDate: daysAgo(2, referenceDate), returnDate: daysAgo(1, referenceDate) },
+      departurePort: accountFavourites.port(0),
+      returnPort: accountFavourites.port(1),
+      gearCatches: [
+        {
+          gear: accountFavourites.gear(0),
+          areaCode: areas.validCode,
+          species: [accountFavourites.speciesCatch(0)]
+        }
+      ]
+    };
+
+    await test.step('I have completed all required catch information', async () => {
+      reference = await catchRecordFlow.completeRecordToReview(baseRecord);
+    });
+
+    await test.step('I am on the catch record review', async () => {
+      await checkAnswersPage.expectOnPage();
+    });
+  });
+
+  for (const answer of answerCases) {
+    test(
+      `Change ${answer} from the review`,
+      { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+      async ({
+        accountFavourites,
+        catchRecordFlow,
+        checkAnswersPage,
+        departurePortPage,
+        returnPortPage,
+        speciesSelectionPage,
+        tripReturnDatePage
+      }) => {
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+        const updatedReturnDate = daysAgo(0, referenceDate);
+        const updatedPort = accountFavourites.port(2);
+        const updatedWeight = catchSpecies.weights.edited.aboveMinimum;
+        let updatedAreaCode = '';
+
+        await test.step(`I select Change for ${answer}`, async () => {
+          if (answer === 'return date') {
+            await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnDate).click();
+          } else if (answer === 'departure port') {
+            await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.departurePort).click();
+          } else if (answer === 'return port') {
+            await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnPort).click();
+          } else if (answer === 'catch area') {
+            await checkAnswersPage
+              .gearSummaryChangeLink(gear.name, checkAnswers.summaryKeys.areaMajorityCaught)
+              .click();
+          } else {
+            await checkAnswersPage
+              .speciesSummaryChangeLink(species.name, gear.name, checkAnswers.summaryKeys.weightRetained)
+              .click();
+          }
+        });
+
+        await test.step(`I enter a new ${answer}`, async () => {
+          if (answer === 'return date') {
+            await tripReturnDatePage.enterDateFrom(updatedReturnDate);
+          } else if (answer === 'departure port') {
+            await departurePortPage.selectPort(updatedPort);
+          } else if (answer === 'return port') {
+            await returnPortPage.selectPort(updatedPort);
+          } else if (answer === 'catch area') {
+            updatedAreaCode = await catchRecordFlow.selectAreaFromMapForCurrentGear();
+          } else {
+            await speciesSelectionPage.enterSpeciesWeights(species.code, updatedWeight);
+          }
+        });
+
+        await test.step('I save and continue', async () => {
+          if (answer === 'return date') {
+            await tripReturnDatePage.clickSaveAndContinue();
+          } else if (answer === 'departure port') {
+            await departurePortPage.clickSaveAndContinue();
+          } else if (answer === 'return port') {
+            await returnPortPage.clickSaveAndContinue();
+          } else if (answer === 'catch weight') {
+            await speciesSelectionPage.clickSaveAndContinue();
+          }
+        });
+
+        await test.step('I should return to the catch record review', async () => {
+          await checkAnswersPage.expectOnPage();
+        });
+
+        await test.step(`The review should show the new ${answer}`, async () => {
+          if (answer === 'return date') {
+            await expect(
+              checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+              `Return date to be ${reviewDate(updatedReturnDate)}`
+            ).toHaveText(reviewDate(updatedReturnDate));
+          } else if (answer === 'departure port') {
+            await expect(
+              checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
+              `Departure port to be ${updatedPort}`
+            ).toHaveText(updatedPort);
+          } else if (answer === 'return port') {
+            await expect(
+              checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+              `Return port to be ${updatedPort}`
+            ).toHaveText(updatedPort);
+          } else if (answer === 'catch area') {
+            await expect(
+              checkAnswersPage.gearSummaryValue(gear.name, checkAnswers.summaryKeys.areaMajorityCaught),
+              `Catch area to be ${updatedAreaCode}`
+            ).toHaveText(updatedAreaCode);
+          } else {
+            await expect(
+              checkAnswersPage.speciesSummaryValue(species.name, gear.name, checkAnswers.summaryKeys.weightRetained),
+              `Weight retained to be ${updatedWeight}`
+            ).toHaveText(updatedWeight);
+          }
+        });
+
+        await test.step('The other answers should be unchanged', async () => {
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.vessel),
+            `Vessel to remain ${baseRecord.vesselName}`
+          ).toHaveText(baseRecord.vesselName);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departureDate),
+            `Departure date to remain ${reviewDate(baseRecord.tripDates.departureDate)}`
+          ).toHaveText(reviewDate(baseRecord.tripDates.departureDate));
+        });
+      }
+    );
+  }
+
+  test(
+    'Add another gear from the review',
+    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    async ({ accountFavourites, catchRecordFlow, checkAnswersPage, gearSelectionPage }) => {
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const secondSpecies = accountFavourites.speciesCatch(1);
+
+      await test.step('I select Change for fishing gear', async () => {
+        await checkAnswersPage.clickChangeLinkFor(checkAnswers.summaryKeys.gearType);
+        await gearSelectionPage.expectOnPage();
+      });
+
+      await test.step('I add another fishing gear with its catch area and species', async () => {
+        await gearSelectionPage.selectGear(secondGear.name);
+        await gearSelectionPage.clickSaveAndContinue();
+        await catchRecordFlow.enterCatchDetailsForEachGear([
+          {
+            gear: secondGear,
+            areaCode: areas.validCode,
+            species: [{ ...secondSpecies, weight: catchSpecies.mackerel.weight }]
+          }
+        ]);
+        await catchRecordFlow.confirmAllCatchLanded();
+      });
+
+      await test.step('I should return to the catch record review', async () => {
+        await checkAnswersPage.expectOnPage();
+      });
+
+      await test.step('Both gears should be shown with their own catch', async () => {
+        await expect(checkAnswersPage.gearSection(firstGear.name), 'First gear section to be visible').toBeVisible();
+        await expect(checkAnswersPage.gearSection(secondGear.name), 'Second gear section to be visible').toBeVisible();
+        await expect(
+          checkAnswersPage.speciesSummaryValue(
+            secondSpecies.name,
+            secondGear.name,
+            checkAnswers.summaryKeys.weightRetained
+          ),
+          `Second gear species weight to be ${catchSpecies.mackerel.weight}`
+        ).toHaveText(catchSpecies.mackerel.weight);
+      });
+    }
+  );
+
+  test(
+    'Changed answers are submitted',
+    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    async ({
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage,
+      submittedRecordPage,
+      tripReturnDatePage
+    }) => {
+      const updatedReturnDate = daysAgo(0, referenceDate);
+
+      await test.step('I have changed the return date from the review', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnDate).click();
+        await tripReturnDatePage.enterDateFrom(updatedReturnDate);
+        await tripReturnDatePage.clickSaveAndContinue();
+        await checkAnswersPage.expectOnPage();
+      });
+
+      await test.step('I submit the record', async () => {
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('The submitted record should show the new return date', async () => {
+        await navigationFlow.openRecords();
+        await recordsPage.openRecord(reference);
+        await expect(
+          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          `Submitted return date to be ${reviewDate(updatedReturnDate)}`
+        ).toHaveText(reviewDate(updatedReturnDate));
+      });
+    }
+  );
+});

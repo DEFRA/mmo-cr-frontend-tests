@@ -93,4 +93,33 @@ test.describe('Access Catch Recording', () => {
       });
     }
   );
+
+  // UNVERIFIED (OQ-G5): requires disposable account and email/API reset-code retrieval
+  test.fixme(
+    'Reset a forgotten password and sign in',
+    { tag: ['@ui', '@regression', '@forgottenPassword', '@signIn', '@e2e'] },
+    async ({ navigationFlow, forgottenPasswordPage, forgottenPasswordCodePage, recordsPage }) => {
+      await test.step('I am a registered user who has forgotten my password', async () => {
+        await navigationFlow.openForgottenPassword();
+      });
+
+      await test.step('I request a password reset code', async () => {
+        await forgottenPasswordPage.expectOnPage();
+        await forgottenPasswordCodePage.expectOnPage();
+      });
+
+      await test.step('I enter the code and a new password', async () => {
+        // Blocked (OQ-G5): retrieve OTP from test inbox/API and complete Create your new password
+      });
+
+      await test.step('I should be able to sign in with the new password', async () => {
+        // Blocked (OQ-G5): submit signInPage with updated password
+      });
+
+      await test.step('I should see my catch records', async () => {
+        await recordsPage.expectOnPage();
+        await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+      });
+    }
+  );
 });

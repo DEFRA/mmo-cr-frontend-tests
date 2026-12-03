@@ -1,6 +1,6 @@
 /**
  * Amend a submitted catch record by giving a reason, changing an answer and resubmitting.
- * Traceability: UAT-14 (CRAR ticket TBC).
+ * Traceability: UAT-14, G9 (CRAR ticket TBC).
  *
  * @author Randhir Patel
  * @since 2026-11-17
@@ -26,42 +26,37 @@ const testFavourites: Favourites = {
 test.describe('Amend Catch Record', () => {
   test.use({ testFavourites, reuseExistingFavourites: true });
 
-  test(
-    'Amend a submitted catch record',
-    {
-      tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-14' }
-    },
+  let reference = '';
+  let referenceDate: Date;
+  let record: MultiDayCatchRecordData;
+
+  test.beforeEach(
     async ({
       createdRecords,
       accountFavourites,
       catchRecordFlow,
       checkAnswersPage,
-      recordsPage,
-      submittedRecordPage,
-      editReasonPage,
       confirmationPage,
-      tripReturnDatePage,
-      navigationFlow
+      navigationFlow,
+      recordsPage
     }) => {
+      void createdRecords;
       test.slow();
+      referenceDate = new Date();
       const departurePort = accountFavourites.port(0);
       const returnPort = accountFavourites.port(1);
       const gear = accountFavourites.gear(0);
       const species = accountFavourites.speciesCatch(0);
-      const record: MultiDayCatchRecordData = {
+      record = {
         vesselName: vessels.testVessel,
-        tripDates: { departureDate: daysAgo(2), returnDate: daysAgo(1) },
+        tripDates: { departureDate: daysAgo(2, referenceDate), returnDate: daysAgo(1, referenceDate) },
         departurePort,
         returnPort,
         gearCatches: [{ gear, species: [species] }]
       };
-      const amendedReturnDate = daysAgo(0);
-      let reference = '';
 
       await test.step('I have submitted a catch record', async () => {
         reference = await catchRecordFlow.completeRecordToReview(record);
-        createdRecords.push(reference);
         await checkAnswersPage.clickAcceptAndSubmit();
         await confirmationPage.expectOnPage();
         await navigationFlow.openRecords();
@@ -70,6 +65,25 @@ test.describe('Amend Catch Record', () => {
           `Record status to have text ${recordStatuses.submitted}`
         ).toHaveText(recordStatuses.submitted);
       });
+    }
+  );
+
+  test(
+    'Amend a submitted catch record',
+    {
+      tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
+      annotation: { type: 'UAT', description: 'UAT-14' }
+    },
+    async ({
+      checkAnswersPage,
+      recordsPage,
+      submittedRecordPage,
+      editReasonPage,
+      confirmationPage,
+      tripReturnDatePage,
+      navigationFlow
+    }) => {
+      const amendedReturnDate = daysAgo(0, referenceDate);
 
       await test.step('I select the record on the dashboard and choose Edit catch record', async () => {
         await recordsPage.openRecord(reference);
@@ -107,6 +121,128 @@ test.describe('Amend Catch Record', () => {
           recordsPage.recordStatus(reference),
           `Record status to have text ${recordStatuses.amended}`
         ).toHaveText(recordStatuses.amended);
+      });
+    }
+  );
+
+  // UNVERIFIED: confirm editReasonPage validation error text on empty reason
+  test.fixme(
+    'A reason is required to amend a record',
+    { tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'] },
+    async ({ recordsPage, submittedRecordPage, editReasonPage }) => {
+      await test.step('I choose Edit catch record', async () => {
+        await recordsPage.openRecord(reference);
+        await submittedRecordPage.clickEditCatchRecord();
+        await editReasonPage.expectOnPage();
+      });
+
+      await test.step('I save without entering a reason', async () => {
+        await editReasonPage.clickSaveAndContinue();
+      });
+
+      await test.step('I should be told to enter a reason for the changes', async () => {
+        await editReasonPage.expectOnPage();
+        await expect(editReasonPage.errorSummary(), 'Edit reason error summary to be visible').toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Amend a record more than once',
+    { tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'] },
+    async ({
+      recordsPage,
+      submittedRecordPage,
+      editReasonPage,
+      checkAnswersPage,
+      tripReturnDatePage,
+      confirmationPage,
+      navigationFlow
+    }) => {
+      const firstAmendedDate = daysAgo(1, referenceDate);
+      const secondAmendedDate = daysAgo(0, referenceDate);
+
+      await test.step('I have amended the record once', async () => {
+        await recordsPage.openRecord(reference);
+        await submittedRecordPage.clickEditCatchRecord();
+        await editReasonPage.enterReason(amendReason);
+        await editReasonPage.clickSaveAndContinue();
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.amendmentReturnDate).click();
+        await tripReturnDatePage.enterDateFrom(firstAmendedDate);
+        await tripReturnDatePage.clickSaveAndContinue();
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('I amend the record again', async () => {
+        await recordsPage.openRecord(reference);
+        await submittedRecordPage.clickEditCatchRecord();
+        await editReasonPage.enterReason(amendReason);
+        await editReasonPage.clickSaveAndContinue();
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.amendmentReturnDate).click();
+        await tripReturnDatePage.enterDateFrom(secondAmendedDate);
+        await tripReturnDatePage.clickSaveAndContinue();
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('The record should be displayed as amended', async () => {
+        await expect(
+          recordsPage.recordStatus(reference),
+          `Record status to have text ${recordStatuses.amended}`
+        ).toHaveText(recordStatuses.amended);
+      });
+
+      await test.step('The latest changes should be shown', async () => {
+        await recordsPage.openRecord(reference);
+        await expect(
+          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          `Submitted return date to be ${reviewDate(secondAmendedDate)}`
+        ).toHaveText(reviewDate(secondAmendedDate));
+      });
+    }
+  );
+
+  // UNVERIFIED (OQ-G3): confirm whether abandoning an amendment keeps a draft or discards changes
+  test.fixme(
+    'Abandon an amendment',
+    { tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'] },
+    async ({
+      recordsPage,
+      submittedRecordPage,
+      editReasonPage,
+      checkAnswersPage,
+      tripReturnDatePage,
+      navigationFlow
+    }) => {
+      await test.step('I choose Edit catch record', async () => {
+        await recordsPage.openRecord(reference);
+        await submittedRecordPage.clickEditCatchRecord();
+      });
+
+      await test.step('I enter the reason for the changes and save', async () => {
+        await editReasonPage.enterReason(amendReason);
+        await editReasonPage.clickSaveAndContinue();
+      });
+
+      await test.step('I change the return date', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.amendmentReturnDate).click();
+        await tripReturnDatePage.enterDateFrom(daysAgo(0, referenceDate));
+        await tripReturnDatePage.clickSaveAndContinue();
+      });
+
+      await test.step('I leave without submitting the changes', async () => {
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('The submitted record should still show the original return date', async () => {
+        await recordsPage.openRecord(reference);
+        await expect(
+          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          `Submitted return date to remain ${reviewDate(record.tripDates.returnDate)}`
+        ).toHaveText(reviewDate(record.tripDates.returnDate));
       });
     }
   );

@@ -7,7 +7,7 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
-import { areas, catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
+import { amendReason, areas, catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
@@ -161,6 +161,124 @@ test.describe('Welsh Language', () => {
           const confirmationText = (await confirmationPage.mainHeading().innerText()).trim();
           console.log('LIVE WELSH CONFIRMATION H1:', confirmationText);
           await expect(confirmationPage.htmlRoot(), 'HTML lang attribute to remain cy').toHaveAttribute('lang', 'cy');
+        });
+      }
+    );
+
+    test(
+      'Journey validation errors in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      async ({ createdRecords, navigationFlow, recordsPage, catchRecordFlow, tripDatePage, i18n }) => {
+        void createdRecords;
+
+        await test.step('I am signed in', async () => {
+          await navigationFlow.openRecords();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I attempt to continue without required information', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await tripDatePage.clickSaveAndContinue();
+        });
+
+        await test.step('The error messages should be displayed in Welsh', async () => {
+          await tripDatePage.expectLanguage('cy');
+          await expect(
+            tripDatePage.errorSummary(),
+            `Error summary to contain text ${i18n.t('tripDate.errors.sameDayRequired')}`
+          ).toContainText(i18n.t('tripDate.errors.sameDayRequired'));
+        });
+      }
+    );
+
+    // UNVERIFIED (OQ-G9): requires checkAnswers.amendmentHeading and confirmation.heading in locales/cy.ts
+    test.fixme(
+      'Amend a submitted record in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'] },
+      async ({
+        createdRecords,
+        accountFavourites,
+        catchRecordFlow,
+        checkAnswersPage,
+        confirmationPage,
+        navigationFlow,
+        recordsPage,
+        submittedRecordPage,
+        editReasonPage
+      }) => {
+        void createdRecords;
+        let reference = '';
+
+        await test.step('I have submitted a catch record', async () => {
+          reference = await catchRecordFlow.completeRecordToReview({
+            vesselName: vessels.testVessel,
+            departurePort: accountFavourites.port(0),
+            returnPort: accountFavourites.port(1),
+            gearCatches: [
+              {
+                gear: accountFavourites.gear(0),
+                areaCode: areas.validCode,
+                species: [accountFavourites.speciesCatch(0)]
+              }
+            ]
+          });
+          await checkAnswersPage.clickAcceptAndSubmit();
+          await confirmationPage.expectOnPage();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I amend the record', async () => {
+          await recordsPage.openRecord(reference);
+          await submittedRecordPage.clickEditCatchRecord();
+          await editReasonPage.expectOnPage();
+          await editReasonPage.enterReason(amendReason);
+          await editReasonPage.clickSaveAndContinue();
+        });
+
+        await test.step('The amend journey should be displayed in Welsh', async () => {
+          await checkAnswersPage.expectLanguage('cy');
+        });
+      }
+    );
+
+    test(
+      'Resume an unfinished record in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'] },
+      async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage }) => {
+        void createdRecords;
+        let reference = '';
+
+        await test.step('I have an Unsent catch record', async () => {
+          reference = await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I open the Unsent record', async () => {
+          await recordsPage.openRecord(reference);
+          await draftRecordPage.expectOnPage();
+          await draftRecordPage.completeCatchRecordRadio().check();
+          await draftRecordPage.clickSaveAndContinue();
+        });
+
+        await test.step('The record should be displayed in Welsh', async () => {
+          await tripDatePage.expectLanguage('cy');
+          await tripDatePage.expectOnPage();
+        });
+
+        await test.step('My previously entered information should be retained', async () => {
+          await expect(tripDatePage.yesRadio(), 'Previously answered Yes radio to remain checked').toBeChecked();
         });
       }
     );

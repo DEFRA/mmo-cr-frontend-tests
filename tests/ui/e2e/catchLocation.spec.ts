@@ -7,7 +7,7 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites } from '../helpers/catchRecordFlow';
-import { vessels, ports, gears, catchSpecies, checkAnswers } from '../../../test-data/testData';
+import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first],
@@ -62,6 +62,47 @@ test.describe('Catch Location', () => {
           checkAnswersPage.summaryValue(checkAnswers.summaryKeys.statisticalSubArea),
           `Summary value to contain text ${areaCode}`
         ).toContainText(areaCode);
+      });
+    }
+  );
+
+  test(
+    'Record catch area using the Other option',
+    { tag: ['@ui', '@regression', '@catchLocation', '@e2e'] },
+    async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage }) => {
+      void createdRecords;
+      const port = accountFavourites.port(0);
+      const gear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
+
+      await test.step('I am creating a catch record', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+      });
+
+      await test.step('I have selected the fishing gear', async () => {
+        await catchRecordFlow.selectGears([gear]);
+      });
+
+      await test.step('I enter the statistical sub-area using the Other option', async () => {
+        await catchRecordFlow.selectAreaForCurrentGear(areas.validCode);
+      });
+
+      await test.step('I complete the remaining catch information', async () => {
+        await catchRecordFlow.completeSpeciesToReview([species]);
+      });
+
+      await test.step('The review should show the entered sub-area', async () => {
+        await expect(
+          checkAnswersPage.gearSummaryValue(gear.name, checkAnswers.summaryKeys.statisticalSubArea),
+          `Gear summary value to have text ${areas.validCode}`
+        ).toHaveText(areas.validCode);
+      });
+
+      await test.step('I should be able to submit the record', async () => {
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
       });
     }
   );

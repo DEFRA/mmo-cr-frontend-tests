@@ -22,6 +22,8 @@ export class SubmittedRecordPage extends BasePage {
 
   public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.page.locator('main'), key);
 
+  public readonly changeLinks = (): Locator => this.page.locator('main .govuk-summary-list__actions a');
+
   public readonly editCatchRecordButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('submittedRecord.editCatchRecord') });
 
@@ -46,5 +48,10 @@ export class SubmittedRecordPage extends BasePage {
 
   async clickDownloadPdf() {
     await this.downloadPdfButton().click();
+  }
+
+  async downloadPdfAndWait() {
+    const [download] = await Promise.all([this.page.waitForEvent('download'), this.downloadPdfButton().click()]);
+    return download;
   }
 }

@@ -35,6 +35,9 @@ export class CheckAnswersPage extends BasePage {
   public readonly gearSummaryValue = (gearName: string, key: string): Locator =>
     this.summaryValueIn(this.gearSection(gearName), key);
 
+  public readonly gearSummaryChangeLink = (gearName: string, key: string): Locator =>
+    this.summaryRowIn(this.gearSection(gearName), key).locator('.govuk-summary-list__actions a');
+
   // Multi-gear summaries append ", caught with <gear>" to the species region heading; filter by gear in the change link
   public readonly speciesSection = (speciesName: string, gearName: string): Locator =>
     this.page.getByRole('region', { name: new RegExp(`^${escapeRegExp(speciesName)}(?:\\s*,|$)`) }).filter({
@@ -47,6 +50,9 @@ export class CheckAnswersPage extends BasePage {
 
   public readonly speciesSummaryValue = (speciesName: string, gearName: string, key: string): Locator =>
     this.summaryValueIn(this.speciesSection(speciesName, gearName), key);
+
+  public readonly speciesSummaryChangeLink = (speciesName: string, gearName: string, key: string): Locator =>
+    this.summaryRowIn(this.speciesSection(speciesName, gearName), key).locator('.govuk-summary-list__actions a');
 
   public readonly notLandedSummary = (): Locator =>
     this.page.locator('.govuk-summary-list').filter({
