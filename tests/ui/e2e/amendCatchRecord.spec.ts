@@ -14,7 +14,8 @@ import {
   catchSpecies,
   checkAnswers,
   recordStatuses,
-  amendReason
+  amendReason,
+  errorMessages
 } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
@@ -125,8 +126,7 @@ test.describe('Amend Catch Record', () => {
     }
   );
 
-  // UNVERIFIED: confirm editReasonPage validation error text on empty reason
-  test.fixme(
+  test(
     'A reason is required to amend a record',
     { tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'] },
     async ({ recordsPage, submittedRecordPage, editReasonPage }) => {
@@ -142,7 +142,10 @@ test.describe('Amend Catch Record', () => {
 
       await test.step('I should be told to enter a reason for the changes', async () => {
         await editReasonPage.expectOnPage();
-        await expect(editReasonPage.errorSummary(), 'Edit reason error summary to be visible').toBeVisible();
+        await expect(
+          editReasonPage.errorSummary(),
+          `Edit reason error summary to contain ${errorMessages.editReason.required}`
+        ).toContainText(errorMessages.editReason.required);
       });
     }
   );
@@ -205,8 +208,7 @@ test.describe('Amend Catch Record', () => {
     }
   );
 
-  // UNVERIFIED (OQ-G3): confirm whether abandoning an amendment keeps a draft or discards changes
-  test.fixme(
+  test(
     'Abandon an amendment',
     { tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'] },
     async ({

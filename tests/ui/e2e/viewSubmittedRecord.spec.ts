@@ -108,8 +108,7 @@ test.describe('View Submitted Record', () => {
     }
   );
 
-  // UNVERIFIED (OQ-G4): confirm PDF download trigger (download event vs new tab) and expected file name pattern
-  test.fixme(
+  test(
     'Download a submitted record as a PDF',
     { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
     async ({ navigationFlow, recordsPage, submittedRecordPage }) => {

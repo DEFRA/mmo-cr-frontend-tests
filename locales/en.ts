@@ -132,7 +132,10 @@ export const en = {
     downloadPdf: 'Download PDF'
   },
   editReason: {
-    heading: 'Why are you editing this catch record?'
+    heading: 'Why are you editing this catch record?',
+    errors: {
+      required: 'Enter a reason for editing this catch record (2000 characters or fewer)'
+    }
   },
   selectVessel: {
     heading: 'Which vessel did you use?'

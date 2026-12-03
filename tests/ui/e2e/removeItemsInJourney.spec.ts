@@ -21,6 +21,7 @@ test.describe('Remove Items During Journey', () => {
   test.afterEach(async ({ navigationFlow, favouritesFlow, accountFavourites }) => {
     await navigationFlow.openAccount();
     await favouritesFlow.ensureGearAdded(accountFavourites.gear(1).name);
+    await favouritesFlow.ensureSpeciesAdded(accountFavourites.speciesCatch(0).name);
     await favouritesFlow.ensureSpeciesAdded(accountFavourites.speciesCatch(1).name);
   });
 
@@ -146,8 +147,7 @@ test.describe('Remove Items During Journey', () => {
     }
   );
 
-  // UNVERIFIED: removeSpecies.spec.ts notes removing all species redirects to AddSpeciesPage
-  test.fixme(
+  test(
     'Removing the only species requires a species to be added',
     { tag: ['@ui', '@regression', '@removeItems', '@e2e'] },
     async ({ createdRecords, accountFavourites, catchRecordFlow, speciesSelectionPage, removeSpeciesPage }) => {

@@ -85,8 +85,7 @@ test.describe('Submit Catch Record', () => {
     }
   );
 
-  // UNVERIFIED (OQ-2): confirm declaration error copy when #confirmAccurate is left unchecked
-  test.fixme(
+  test(
     'Cannot submit without confirming the declaration',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
@@ -127,8 +126,7 @@ test.describe('Submit Catch Record', () => {
     }
   );
 
-  // UNVERIFIED (OQ-G8): confirm expected behaviour when navigating Back from confirmationPage
-  test.fixme(
+  test(
     'Going back after submitting does not create a duplicate',
     { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
     async ({

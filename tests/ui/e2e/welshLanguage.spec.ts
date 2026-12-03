@@ -194,8 +194,7 @@ test.describe('Welsh Language', () => {
       }
     );
 
-    // UNVERIFIED (OQ-G9): requires checkAnswers.amendmentHeading and confirmation.heading in locales/cy.ts
-    test.fixme(
+    test(
       'Amend a submitted record in Welsh',
       { tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'] },
       async ({

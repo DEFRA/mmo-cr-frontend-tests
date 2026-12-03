@@ -203,6 +203,9 @@ export const errorMessages = {
   },
   map: {
     loadFailed: 'The map could not be loaded'
+  },
+  editReason: {
+    required: 'Enter a reason for editing this catch record (2000 characters or fewer)'
   }
 };
 
