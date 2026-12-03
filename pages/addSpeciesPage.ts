@@ -22,6 +22,9 @@ export class AddSpeciesPage extends BasePage {
 
   public readonly searchResults = (): Locator => this.page.getByRole('listbox').getByRole('option');
 
+  // accessible-autocomplete's two polite status regions; screen-reader messages alternate between them
+  public readonly searchStatusMessages = (): Locator => this.page.getByRole('status');
+
   public readonly suggestionOption = (speciesName: string): Locator =>
     this.page.getByRole('option', { name: speciesName, exact: true });
 

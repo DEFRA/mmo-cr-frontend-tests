@@ -39,6 +39,11 @@ export class StatisticalAreaPage extends BasePage {
 
   public readonly selectedAreaInput = (): Locator => this.page.locator('input[name="statisticalArea"]');
 
+  // Language-neutral map controls and screen-reader text, for checking translated copy
+  public readonly mapZoomInControl = (): Locator => this.page.locator('[data-statistical-area-map-zoom-in]');
+  public readonly mapZoomOutControl = (): Locator => this.page.locator('[data-statistical-area-map-zoom-out]');
+  public readonly mapHint = (): Locator => this.page.locator('#statisticalArea-hint');
+
   async clickOther() {
     await this.otherButton().click();
   }

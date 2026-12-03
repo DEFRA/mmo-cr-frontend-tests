@@ -12,6 +12,8 @@ export class SigninPage extends BasePage {
   public readonly emailInput = (): Locator => this.page.getByLabel('Email address');
   public readonly passwordInput = (): Locator => this.page.getByLabel('Password');
   public readonly signInButton = (): Locator => this.page.getByRole('button', { name: 'Sign in' });
+  // The sign-in form's only button ("Sign in" / "Mewngofnodi"), matched without its translated name
+  public readonly submitButton = (): Locator => this.page.getByRole('main').getByRole('button');
   public readonly errorMessage = (): Locator => this.page.locator('#errorIsland');
 
   public readonly signInHeading = (): Locator => this.page.getByTestId('app-heading-title');

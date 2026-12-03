@@ -74,6 +74,15 @@ export class MapFlow {
     );
   }
 
+  async failSubrectanglesRequests(): Promise<void> {
+    await this.mapPage.page.route(
+      (url) => ['/public/offline-map/subrectangles.json', '/map-data/statistical-areas'].includes(url.pathname),
+      async (route) => {
+        await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+      }
+    );
+  }
+
   private static pointInRing([longitude, latitude]: Point, ring: Point[]): boolean {
     let inside = false;
     for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index++) {

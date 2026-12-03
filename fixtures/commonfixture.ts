@@ -25,6 +25,9 @@ import { SubmittedRecordPage } from '../pages/submittedRecordPage';
 import { AccountPage } from '../pages/accountPage';
 import { RemoveGearPage } from '../pages/removeGearPage';
 import { RemovePortPage } from '../pages/removePortPage';
+import { CookiesPage } from '../pages/cookiesPage';
+import { NotFoundPage } from '../pages/notFoundPage';
+import { PrivacyNoticePage } from '../pages/privacyNoticePage';
 import { MapFlow } from '../tests/ui/helpers/mapFlow';
 import { NavigationFlow } from '../tests/ui/helpers/navigationFlow';
 import { GearFlow } from '../tests/ui/helpers/gearFlow';
@@ -73,6 +76,9 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   accountPage: AccountPage;
   removeGearPage: RemoveGearPage;
   removePortPage: RemovePortPage;
+  cookiesPage: CookiesPage;
+  notFoundPage: NotFoundPage;
+  privacyNoticePage: PrivacyNoticePage;
   mapFlow: MapFlow;
   navigationFlow: NavigationFlow;
   gearFlow: GearFlow;
@@ -226,6 +232,9 @@ export const test = base.extend<CommonFixtures>({
   accountPage: pageObject(AccountPage),
   removeGearPage: pageObject(RemoveGearPage),
   removePortPage: pageObject(RemovePortPage),
+  cookiesPage: pageObject(CookiesPage),
+  notFoundPage: pageObject(NotFoundPage),
+  privacyNoticePage: pageObject(PrivacyNoticePage),
   healthApi: async ({ request }: { request: APIRequestContext }, use) => {
     await use(new HealthApi(request));
   }

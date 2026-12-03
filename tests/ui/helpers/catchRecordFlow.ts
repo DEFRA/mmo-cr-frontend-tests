@@ -250,8 +250,7 @@ export class CatchRecordFlow {
     await checkAnswersPage.expectUrl(/\/check-answers$/);
   }
 
-  // Answers every question up to "Check your catch record" without submitting; returns the reference
-  async completeRecordToReview(record: CatchRecordData): Promise<string> {
+  async completeRecordToMap(record: CatchRecordData): Promise<string> {
     const reference = await this.startRecord(record.vesselName);
     if (record.tripDates) {
       await this.enterMultiDayTrip(record.tripDates);
@@ -260,6 +259,12 @@ export class CatchRecordFlow {
     }
     await this.selectPorts(record.departurePort, record.returnPort);
     await this.selectGears(record.gearCatches.map(({ gear }) => gear));
+    return reference;
+  }
+
+  // Answers every question up to "Check your catch record" without submitting; returns the reference
+  async completeRecordToReview(record: CatchRecordData): Promise<string> {
+    const reference = await this.completeRecordToMap(record);
     await this.enterCatchDetailsForEachGear(record.gearCatches);
     if (record.notLanded) {
       await this.recordCatchNotLanded(record.notLanded);

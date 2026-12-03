@@ -39,6 +39,10 @@ export class RecordsPage extends BasePage {
   public readonly recordRow = (reference: string): Locator =>
     this.recordRows().filter({ has: this.page.getByRole('link', { name: reference, exact: true }) });
 
+  // Matches by the reference link, so it depends on neither the translated table caption nor a row test id
+  public readonly recordRowByReference = (reference: string): Locator =>
+    this.page.getByRole('row').filter({ has: this.page.getByRole('link', { name: reference, exact: true }) });
+
   public readonly recordStatuses = (): Locator => this.recordRows().locator('.app-records-status');
 
   public readonly recordStatus = (reference: string): Locator =>
@@ -60,6 +64,12 @@ export class RecordsPage extends BasePage {
   public readonly recordStatusTag = (reference: string): Locator => this.recordRow(reference).locator('.govuk-tag');
 
   public readonly statusTags = (): Locator => this.recordsRows().locator('.govuk-tag');
+
+  // Language-neutral: the records table headers; the pagination "Next" link sits outside the pagination <nav>, so it is
+  // found by its translated text
+  public readonly recordsColumnHeaders = (): Locator => this.page.getByRole('main').getByRole('columnheader');
+  public readonly paginationNextLink = (name: string): Locator =>
+    this.page.getByRole('main').getByRole('link').filter({ hasText: name });
 
   async getStatusTexts(): Promise<string[]> {
     const texts = await this.statusTags().allTextContents();

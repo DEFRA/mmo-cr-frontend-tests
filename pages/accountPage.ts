@@ -15,6 +15,9 @@ export class AccountPage extends BasePage {
 
   public readonly vesselDetailsHeading = (): Locator => this.page.getByRole('heading', { name: 'Vessel details' });
 
+  // Language-neutral: every summary row label on the page, whatever the language
+  public readonly summaryKeys = (): Locator => this.page.locator('.govuk-summary-list__key');
+
   public readonly vesselNameHeading = (vesselName: string): Locator =>
     this.page.getByRole('heading', {
       level: 3,
@@ -64,6 +67,13 @@ export class AccountPage extends BasePage {
 
   async getSpeciesCaught(): Promise<string[]> {
     return this.listValues(this.speciesCaughtValue());
+  }
+
+  // Every line in the account's summary values, e.g. each saved port, gear or species. Language-neutral: it does not
+  // use the translated summary keys, so a test can check for an exact item in English or Welsh
+  async getSummaryValueItems(): Promise<string[]> {
+    const values = await this.page.locator('.govuk-summary-list__value').all();
+    return (await Promise.all(values.map((value) => this.listValues(value)))).flat();
   }
 
   private async listValues(value: Locator): Promise<string[]> {
