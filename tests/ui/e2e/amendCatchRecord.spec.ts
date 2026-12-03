@@ -87,11 +87,11 @@ test.describe('Amend Catch Record', () => {
       });
 
       await test.step('I change the return date', async () => {
-        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnDate).click();
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.amendmentReturnDate).click();
         await tripReturnDatePage.enterDateFrom(amendedReturnDate);
         await tripReturnDatePage.clickSaveAndContinue();
         await expect(
-          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.amendmentReturnDate),
           'Summary value to have text'
         ).toHaveText(reviewDate(amendedReturnDate));
       });

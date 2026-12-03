@@ -57,6 +57,8 @@ export class CheckAnswersPage extends BasePage {
 
   public readonly declarationWarning = (): Locator => this.page.locator('.govuk-warning-text');
 
+  public readonly declarationCheckbox = (): Locator => this.page.locator('#confirmAccurate');
+
   public readonly submitButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('checkAnswers.acceptAndSubmit') });
 
@@ -69,6 +71,9 @@ export class CheckAnswersPage extends BasePage {
   }
 
   async clickAcceptAndSubmit() {
+    if (await this.declarationCheckbox().isVisible()) {
+      await this.declarationCheckbox().check();
+    }
     await this.submitButton().click();
   }
 }

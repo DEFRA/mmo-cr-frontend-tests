@@ -126,6 +126,7 @@ export const checkAnswers = {
     vessel: 'Vessel',
     departureDate: 'Date left',
     returnDate: 'Date returned',
+    amendmentReturnDate: 'Return date',
     departurePort: 'Port left from',
     returnPort: 'Port returned to',
     statisticalSubArea: 'Area majority catch caught',
@@ -140,6 +141,7 @@ export const checkAnswers = {
   changeLinks: {
     departureDate: 'Change Date left',
     returnDate: 'Change Date returned',
+    amendmentReturnDate: 'Change Return date',
     departurePort: 'Change Port left from',
     returnPort: 'Change Port returned to'
   },
