@@ -15,6 +15,12 @@ export class GearSelectionPage extends BasePage {
   public readonly gearCheckbox = (gearName: string): Locator =>
     this.page.getByRole('checkbox', { name: gearName, exact: true });
 
+  public readonly gearConditionalInputs = (gearName: string): Locator =>
+    this.page
+      .locator('.govuk-checkboxes__item')
+      .filter({ has: this.gearCheckbox(gearName) })
+      .locator('+ .govuk-checkboxes__conditional input');
+
   public readonly gearInputs = {
     bottomOtterTrawl: {
       numberOfTrawlNets: (): Locator => this.page.locator('#bottom-otter-trawl-numberOfTrawlNets'),
@@ -40,8 +46,13 @@ export class GearSelectionPage extends BasePage {
 
   public readonly removeGearLink = (): Locator => this.page.getByRole('link', { name: this.t('gears.removeGear') });
 
-  async selectGear(gearName: string) {
+  async selectGear(gearName: string, defaultMeasurement = '1') {
     await this.gearCheckbox(gearName).check();
+    for (const input of await this.gearConditionalInputs(gearName).all()) {
+      if ((await input.inputValue()).trim() === '') {
+        await input.fill(defaultMeasurement);
+      }
+    }
   }
 
   async enterBottomOtterTrawlDetails(nets: string, mesh: string) {

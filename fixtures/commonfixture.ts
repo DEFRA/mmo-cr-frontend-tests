@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
+import { devices, expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
 import { allure } from 'allure-playwright';
 import { SigninPage } from '../pages/account/sign-in.page';
 import { ForgottenPasswordPage } from '../pages/account/forgottenPasswordPage';
@@ -62,6 +62,8 @@ const pageObject =
   };
 
 type CatchRecordSessionFixtures = {
+  // When true, emulates a mobile device viewport, touch support, and user agent (e.g. test.use(mobile))
+  isMobileView: boolean;
   // Initial UI language for the test's isolated i18next instance; defaults to English
   language: AppLanguage;
   // Optional named test account from .env (e.g. test.use(user1)); defaults to worker parallelIndex account
@@ -130,8 +132,28 @@ export const user1 = user('user1');
 export const user2 = user('user2');
 export const user3 = user('user3');
 export const user4 = user('user4');
+export const mobile = { isMobileView: true } as const;
+
+const getMobileDevice = (browserName: string) =>
+  browserName === 'webkit' ? devices['iPhone 17 Pro'] : devices['Pixel 10 Pro XL'];
 
 export const test = base.extend<CommonFixtures>({
+  isMobileView: [false, { option: true }],
+  viewport: async ({ viewport, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).viewport : viewport);
+  },
+  hasTouch: async ({ hasTouch, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).hasTouch : hasTouch);
+  },
+  isMobile: async ({ isMobile, isMobileView, browserName }, use) => {
+    await use(isMobileView && browserName !== 'firefox' ? getMobileDevice(browserName).isMobile : isMobile);
+  },
+  deviceScaleFactor: async ({ deviceScaleFactor, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).deviceScaleFactor : deviceScaleFactor);
+  },
+  userAgent: async ({ userAgent, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).userAgent : userAgent);
+  },
   language: ['en', { option: true }],
   i18n: async ({ language }, use) => {
     await use(await createTestI18n(language));

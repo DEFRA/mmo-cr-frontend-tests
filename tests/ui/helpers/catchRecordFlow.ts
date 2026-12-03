@@ -368,7 +368,7 @@ export class CatchRecordFlow {
       this.canvasProbeInstalled = true;
     }
     for (const gear of gears) {
-      await gearSelectionPage.gearCheckbox(gear.name).check();
+      await gearSelectionPage.selectGear(gear.name);
     }
     await gearSelectionPage.clickSaveAndContinue();
     await expect(statisticalAreaPage.pageHeadingForGear(), 'Page heading for gear to be visible').toBeVisible();
