@@ -17,6 +17,7 @@ not included in the automated browser matrix until an IE11-compatible test appro
   - [Formatting and type checking](#formatting-and-type-checking)
   - [Add favourite gear UI tests](#add-favourite-gear-ui-tests)
   - [UI flow helpers & page objects](#ui-flow-helpers--page-objects)
+  - [Project structure](#project-structure)
   - [API tests](#api-tests)
 - [Production](#production)
   - [Running the tests](#running-the-tests)
@@ -163,6 +164,20 @@ test.describe('Favourite gear', () => {
 
 The import path depends on the spec's location (the example above is for a spec in `tests/ui/<area>/`). Request page objects or `page` separately when making assertions
 or performing direct browser actions.
+
+### Project structure
+
+| Path                                                   | Purpose                                                                                  |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [fixtures/commonfixture.ts](fixtures/commonfixture.ts) | Page-object and flow fixtures, language/account selection, record and favourites cleanup |
+| `pages/`                                               | Page objects grouped by feature, extending [basePage.ts](pages/shared/basePage.ts)       |
+| `tests/ui/`                                            | UI specs: `e2e/` journeys plus feature folders; `helpers/` holds the shared flow classes |
+| `tests/api/`, `services/`                              | API specs and the API clients they use                                                   |
+| `locales/`                                             | English and Welsh UI strings used through i18next (`utils/i18n.ts`)                      |
+| `test-data/`                                           | Shared test data and reference-data selection                                            |
+| `utils/`                                               | i18n, test-account and `withSteps` helpers                                               |
+| `test-cases/`                                          | Approved Markdown test plans produced by the BDD planner agent (see `.github/agents/`)   |
+| `allure-setup.ts`, `reference-data-setup.ts`           | Global setups run before every test run                                                  |
 
 ### API tests
 
