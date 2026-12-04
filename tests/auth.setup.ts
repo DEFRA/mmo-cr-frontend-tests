@@ -31,6 +31,7 @@ if (configuredAccounts.length === 0) {
       title,
       { tag: ['@smoke', '@regression', '@e2e'] },
       async ({ page, navigationFlow, signInPage, recordsPage }) => {
+        setup.slow();
         const authFile = getAuthFilePath(environmentName, account.id);
         mkdirSync(dirname(authFile), { recursive: true });
 

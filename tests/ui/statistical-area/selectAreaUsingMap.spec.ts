@@ -2,15 +2,15 @@
  * A fisher recording a catch on the web service sees the ICES Statistical sub-rectangle map open around the
  * declared departure port with at least the 9 nearest sub-rectangles, can zoom and pan the map, and can select
  * the sea-based sub-rectangle where the majority of the catch was caught.
+ * Sub-rectangle selection is covered in selectSubrectangle.spec.ts.
  *
  * @author Randhir Patel
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
-import { type LandFeature, MapFlow, type SubrectangleReference } from '../helpers/mapFlow';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
-import { ports, gears, catchSpecies, areas, checkAnswers, errorMessages } from '../../../test-data/testData';
+import { ports, gears, catchSpecies, areas, errorMessages } from '../../../test-data/testData';
 
 type ViewportSize = { width: number; height: number };
 type PanScenario = { scenario: string; direction: string; dragStep: string; offsetX: number; offsetY: number };
@@ -76,21 +76,12 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Displays at least nine sub-rectangles around the declared departure port when the map opens',
     { tag: ['@ui', '@smoke', '@statisticalAreaMap'] },
-    async ({ navigationFlow, mapFlow, statisticalAreaPage }) => {
-      await test.step('The user has declared a departure port for the trip', async () => {
-        await navigationFlow.signIn(mapSignInOptions);
-        await navigationFlow.startCatchRecord();
-        await navigationFlow.selectDepartureAndReturnPorts(ports.third);
-        await mapFlow.installCanvasProbe();
-      });
-
-      await test.step('The user opens the ICES Statistical sub-rectangle web map', async () => {
-        await navigationFlow.selectGearForMap();
+    async ({ mapFlow, statisticalAreaPage }) => {
+      await test.step('The user opens the ICES Statistical sub-rectangle web map around the departure port', async () => {
+        await mapFlow.openMap(ports.third);
       });
 
       await test.step('The map is positioned around the declared departure port', async () => {
-        await expect(statisticalAreaPage.pageHeading(), 'Page heading to be visible').toBeVisible();
-        await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
         await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
           'data-departure-port',
           ports.third
@@ -110,25 +101,19 @@ test.describe('ICES statistical sub-rectangle map', () => {
     { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
     async ({ mapFlow, statisticalAreaPage }) => {
       await test.step('The map is opened on a larger supported screen', async () => {
+        await statisticalAreaPage.page.setViewportSize(largerScreen);
         await mapFlow.openMap();
-        await statisticalAreaPage.resizeViewportAndReload(largerScreen.width, largerScreen.height);
       });
 
       await test.step('The visible map area can accommodate more than 9 sub-rectangles', async () => {
         await statisticalAreaPage.zoomOutButton().click();
       });
 
-      await test.step('The system may display the additional relevant sub-rectangles', async () => {
+      await test.step('The display is not restricted to exactly 9', async () => {
         await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
         const resizedBounds = await statisticalAreaPage.mapCanvas().boundingBox();
         expect(resizedBounds?.width, 'Width to be greater than').toBeGreaterThan(0);
         expect(resizedBounds?.height, 'Height to be greater than').toBeGreaterThan(0);
-        await expect
-          .poll(() => statisticalAreaPage.readMapSubrectangleCount())
-          .toBeGreaterThanOrEqual(minimumSubrectangles);
-      });
-
-      await test.step('The display is not restricted to exactly 9', async () => {
         await expect.poll(() => statisticalAreaPage.readMapSubrectangleCount()).toBeGreaterThan(minimumSubrectangles);
       });
     }
@@ -153,14 +138,8 @@ test.describe('ICES statistical sub-rectangle map', () => {
         await expect.poll(() => statisticalAreaPage.canvasFingerprint()).not.toBe(initialImage);
       });
 
-      await test.step('Additional coastline is shown', async () => {
-        await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
-        expect(await statisticalAreaPage.canvasFingerprint(), `Canvas fingerprint not to be ${initialImage}`).not.toBe(
-          initialImage
-        );
-      });
-
       await test.step('Additional relevant sub-rectangles within the visible area are displayed', async () => {
+        await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
         await expect.poll(() => statisticalAreaPage.readMapSubrectangleCount()).toBeGreaterThan(0);
       });
     }
@@ -228,226 +207,6 @@ test.describe('ICES statistical sub-rectangle map', () => {
       }
     );
   }
-
-  test(
-    'Displays and saves a selectable sub-rectangle when it partially overlaps the sea',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
-      let subrectangles: SubrectangleReference[] = [];
-      let land: LandFeature[] = [];
-      let visibleLabels: MapLabel[] = [];
-      let partial: SubrectangleReference | undefined;
-
-      await test.step('An ICES Statistical sub-rectangle is partially over the sea', async () => {
-        await mapFlow.openMap();
-        [subrectangles, land] = await Promise.all([mapFlow.fetchSubrectangles(), mapFlow.fetchLandFeatures()]);
-      });
-
-      await test.step('It falls within the visible map area', async () => {
-        visibleLabels = await statisticalAreaPage.filterClickableLabels(await statisticalAreaPage.readMapLabels());
-        const visibleCodes = new Set(visibleLabels.map(({ code }) => code));
-        partial = subrectangles.find(
-          (subrectangle) =>
-            subrectangle.overlapsSea &&
-            visibleCodes.has(subrectangle.subCode) &&
-            MapFlow.isPartiallySeaBased(subrectangle, land)
-        );
-      });
-
-      await test.step('The sub-rectangle is displayed', async () => {
-        expect(partial, 'The initial map should include a sub-rectangle overlapping both land and sea').toBeDefined();
-        const { subCode } = requireDefined(partial, 'No partially sea-based sub-rectangle is visible');
-        expect(
-          visibleLabels.find(({ code }) => code === subCode),
-          'Find to be defined'
-        ).toBeDefined();
-      });
-
-      await test.step('The user can select it', async () => {
-        const { subCode } = requireDefined(partial, 'No partially sea-based sub-rectangle is visible');
-        const label = requireDefined(
-          visibleLabels.find(({ code }) => code === subCode),
-          'The partially sea-based sub-rectangle has no visible map label'
-        );
-        await statisticalAreaPage.clickMapLabel(label);
-        await speciesSelectionPage.expectOnPage();
-        await navigationFlow.returnToMap();
-        await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
-          'data-selected-area',
-          subCode
-        );
-      });
-    }
-  );
-
-  test(
-    'Displays and saves a selectable sub-rectangle when it is wholly over the sea',
-    { tag: ['@ui', '@smoke', '@statisticalAreaMap'] },
-    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
-      let subrectangles: SubrectangleReference[] = [];
-      let land: LandFeature[] = [];
-      let visibleLabels: MapLabel[] = [];
-      let whollySea: SubrectangleReference | undefined;
-
-      await test.step('An ICES Statistical sub-rectangle is wholly over the sea', async () => {
-        await mapFlow.openMap();
-        [subrectangles, land] = await Promise.all([mapFlow.fetchSubrectangles(), mapFlow.fetchLandFeatures()]);
-      });
-
-      await test.step('It falls within the visible map area', async () => {
-        visibleLabels = await statisticalAreaPage.filterClickableLabels(await statisticalAreaPage.readMapLabels());
-        const visibleCodes = new Set(visibleLabels.map(({ code }) => code));
-        whollySea = subrectangles.find(
-          (subrectangle) =>
-            subrectangle.overlapsSea &&
-            visibleCodes.has(subrectangle.subCode) &&
-            MapFlow.isWhollySeaBased(subrectangle, land)
-        );
-      });
-
-      await test.step('The sub-rectangle is displayed', async () => {
-        expect(whollySea, 'The map should display a wholly sea-based sub-rectangle').toBeDefined();
-        const { subCode } = requireDefined(whollySea, 'No wholly sea-based sub-rectangle is visible');
-        expect(
-          visibleLabels.find(({ code }) => code === subCode),
-          'Find to be defined'
-        ).toBeDefined();
-      });
-
-      await test.step('The user can select it', async () => {
-        const { subCode } = requireDefined(whollySea, 'No wholly sea-based sub-rectangle is visible');
-        const label = requireDefined(
-          visibleLabels.find(({ code }) => code === subCode),
-          'The wholly sea-based sub-rectangle has no visible map label'
-        );
-        await statisticalAreaPage.clickMapLabel(label);
-        await speciesSelectionPage.expectOnPage();
-        await navigationFlow.returnToMap();
-        await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
-          'data-selected-area',
-          subCode
-        );
-      });
-    }
-  );
-
-  test(
-    'Excludes sub-rectangles from selection when they are entirely on land',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({ mapFlow, statisticalAreaPage }) => {
-      let seaCodes = new Set<string>();
-      let landOnlyCodes = new Set<string>();
-      let visibleCodes: string[] = [];
-
-      await test.step('An ICES Statistical sub-rectangle is located entirely on land', async () => {
-        await mapFlow.openMap();
-        const subrectangles = await mapFlow.fetchSubrectangles();
-        seaCodes = new Set(subrectangles.filter(({ overlapsSea }) => overlapsSea).map(({ subCode }) => subCode));
-        landOnlyCodes = new Set(subrectangles.filter(({ overlapsSea }) => !overlapsSea).map(({ subCode }) => subCode));
-      });
-
-      await test.step('The relevant geographical area is displayed', async () => {
-        visibleCodes = (await statisticalAreaPage.readMapLabels()).map(({ code }) => code);
-      });
-
-      await test.step('The land-only sub-rectangle is not shown', async () => {
-        expect(
-          await statisticalAreaPage.readMapSubrectangleCount(),
-          `Read map subrectangle count to be greater than or equal ${minimumSubrectangles}`
-        ).toBeGreaterThanOrEqual(minimumSubrectangles);
-        for (const code of visibleCodes) {
-          expect(seaCodes.has(code), `${code} should overlap the sea`).toBeTruthy();
-        }
-      });
-
-      await test.step('It cannot be selected', async () => {
-        for (const code of visibleCodes) {
-          expect(landOnlyCodes.has(code), `${code} is land-only and should not be selectable`).toBeFalsy();
-        }
-      });
-    }
-  );
-
-  test(
-    'Highlights and retains a sub-rectangle when it is selected',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
-      let label: MapLabel | undefined;
-
-      await test.step('A selectable ICES Statistical sub-rectangle is displayed', async () => {
-        await mapFlow.openMap();
-        const visibleLabels = await statisticalAreaPage.readMapLabels();
-        label = requireDefined(
-          visibleLabels[Math.floor(visibleLabels.length / 2)],
-          'No visible ICES sub-rectangle is available to select'
-        );
-      });
-
-      await test.step('The user selects it', async () => {
-        await statisticalAreaPage.clickMapLabel(requireDefined(label, 'No sub-rectangle was chosen'));
-        await speciesSelectionPage.expectOnPage();
-      });
-
-      await test.step('The selected sub-rectangle is clearly highlighted', async () => {
-        await navigationFlow.returnToMap();
-        await expect.poll(() => statisticalAreaPage.readSelectedGridCount()).toBeGreaterThan(0);
-      });
-
-      await test.step('Its identifier is captured for the fishing activity', async () => {
-        const { code } = requireDefined(label, 'No sub-rectangle was chosen');
-        await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
-          'data-selected-area',
-          code
-        );
-      });
-    }
-  );
-
-  test(
-    'Stores the selected sub-rectangle against the catch record when continuing',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
-    async ({
-      navigationFlow,
-      catchRecordFlow,
-      mapFlow,
-      statisticalAreaPage,
-      checkAnswersPage,
-      speciesSelectionPage
-    }) => {
-      let label: MapLabel | undefined;
-
-      await test.step('The user has selected a valid ICES Statistical sub-rectangle', async () => {
-        await mapFlow.openMap();
-        const visibleLabels = await statisticalAreaPage.readMapLabels();
-        label = requireDefined(
-          visibleLabels[Math.floor(visibleLabels.length / 2)],
-          'No visible ICES sub-rectangle is available to select'
-        );
-      });
-
-      await test.step('The user saves or continues', async () => {
-        await statisticalAreaPage.clickMapLabel(requireDefined(label, 'No sub-rectangle was chosen'));
-        await speciesSelectionPage.expectOnPage();
-      });
-
-      await test.step('The selected sub-rectangle is stored against the correct fishing activity or catch record', async () => {
-        const { code } = requireDefined(label, 'No sub-rectangle was chosen');
-        await navigationFlow.returnToMap();
-        await expect(statisticalAreaPage.mapRegion(), 'Map region to have attribute').toHaveAttribute(
-          'data-selected-area',
-          code
-        );
-
-        await statisticalAreaPage.clickMapLabel(requireDefined(label, 'No sub-rectangle was chosen'));
-        await speciesSelectionPage.expectOnPage();
-        await catchRecordFlow.completeSpeciesToReview([catchSpecies.cod]);
-        expect(
-          await checkAnswersPage.getSummaryValueText(checkAnswers.summaryKeys.statisticalSubArea),
-          `Get summary value text to contain ${code}`
-        ).toContain(code);
-      });
-    }
-  );
 
   test(
     'Redirects to port entry when the map opens without a declared departure port',
@@ -581,12 +340,9 @@ test.describe('ICES statistical sub-rectangle map', () => {
       tag: ['@ui', '@regression', '@statisticalAreaMap']
     },
     async ({ mapFlow, statisticalAreaPage }) => {
-      await test.step('The web map is displayed', async () => {
+      await test.step('The web map is opened in a narrow viewport', async () => {
+        await statisticalAreaPage.page.setViewportSize(narrowScreen);
         await mapFlow.openMap();
-      });
-
-      await test.step('The user resizes the browser to a narrow width', async () => {
-        await statisticalAreaPage.resizeViewportAndReload(narrowScreen.width, narrowScreen.height);
       });
 
       await test.step('The map is displayed within the narrow viewport', async () => {

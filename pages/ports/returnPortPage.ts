@@ -9,5 +9,5 @@ import { PortSelectionPage } from '../shared/basePage';
  */
 export class ReturnPortPage extends PortSelectionPage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Select the port you returned to' });
+    this.page.getByRole('heading', { name: this.t('ports.returnSelectHeading') });
 }

@@ -16,7 +16,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Catch Not Landed', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test(
     'Record catch not landed straight away',
@@ -24,13 +24,24 @@ test.describe('Catch Not Landed', () => {
       tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-11' }
     },
-    async ({ createdRecords, catchRecordFlow, catchNotLandedPage, speciesNotLandedPage, checkAnswersPage }) => {
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      catchNotLandedPage,
+      speciesNotLandedPage,
+      checkAnswersPage
+    }) => {
+      const port = accountFavourites.port(0);
+      const gear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
+
       await test.step('I am completing my catch record', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
         await catchRecordFlow.enterSameDayTrip();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
-        await catchRecordFlow.selectGears([gears.seineNets]);
-        await catchRecordFlow.enterCatchDetailsForEachGear([{ gear: gears.seineNets, species: [catchSpecies.cod] }]);
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([gear]);
+        await catchRecordFlow.enterCatchDetailsForEachGear([{ gear, species: [species] }]);
       });
 
       await test.step('I confirm that some catch will not be landed straight away', async () => {
@@ -39,7 +50,7 @@ test.describe('Catch Not Landed', () => {
       });
 
       await test.step('I select the relevant species', async () => {
-        await speciesNotLandedPage.selectSpecies(catchSpecies.cod.name);
+        await speciesNotLandedPage.selectSpecies(species.name);
       });
 
       await test.step('I enter the weight kept onboard or in keep pots', async () => {
@@ -58,8 +69,8 @@ test.describe('Catch Not Landed', () => {
       await test.step('It should appear correctly on the review screen', async () => {
         await expect(
           checkAnswersPage.notLandedValue(checkAnswers.summaryKeys.notLandedSpecies),
-          `Not landed value to have text ${catchSpecies.cod.name}`
-        ).toHaveText(catchSpecies.cod.name);
+          `Not landed value to have text ${species.name}`
+        ).toHaveText(species.name);
         await expect(
           checkAnswersPage.notLandedValue(checkAnswers.summaryKeys.weightKeptOnboard),
           `Not landed value to have text ${catchSpecies.weights.keptOnboard}`

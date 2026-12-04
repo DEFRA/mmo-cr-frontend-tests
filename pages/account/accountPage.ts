@@ -10,11 +10,14 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
  * @since 2026-10-05
  */
 export class AccountPage extends BasePage {
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: 'Your account', exact: true });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('account.heading'), exact: true });
 
-  public readonly personalDetailsHeading = (): Locator => this.page.getByRole('heading', { name: 'Personal details' });
+  public readonly personalDetailsHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('account.personalDetailsHeading') });
 
-  public readonly vesselDetailsHeading = (): Locator => this.page.getByRole('heading', { name: 'Vessel details' });
+  public readonly vesselDetailsHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('account.vesselDetailsHeading') });
 
   public readonly vesselNameHeading = (vesselName: string): Locator =>
     this.page.getByRole('heading', {
@@ -30,37 +33,53 @@ export class AccountPage extends BasePage {
     this.summaryRowIn(this.vesselSummary(vesselName), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
 
   public readonly summaryValue = (key: string, vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow(key, vesselName).locator('.govuk-summary-list__value');
+    this.summaryValueIn(this.vesselSummary(vesselName), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
 
   public readonly gearOnboardValue = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryValue('Gear onboard', vesselName);
+    this.summaryValue(this.t('account.gearOnboard'), vesselName);
 
   public readonly addGearLink = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow('Gear onboard', vesselName).getByRole('link', { name: 'Add gear' });
+    this.summaryRow(this.t('account.gearOnboard'), vesselName).getByRole('link', { name: this.t('account.addGear') });
 
   public readonly removeGearLink = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow('Gear onboard', vesselName).getByRole('link', { name: 'Remove gear' });
+    this.summaryRow(this.t('account.gearOnboard'), vesselName).getByRole('link', {
+      name: this.t('account.removeGear')
+    });
 
   public readonly speciesCaughtValue = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryValue('Species caught', vesselName);
+    this.summaryValue(this.t('account.speciesCaught'), vesselName);
 
   public readonly addSpeciesLink = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow('Species caught', vesselName).getByRole('link', { name: 'Add species' });
+    this.summaryRow(this.t('account.speciesCaught'), vesselName).getByRole('link', {
+      name: this.t('account.addSpecies')
+    });
 
   public readonly removeSpeciesLink = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow('Species caught', vesselName).getByRole('link', { name: 'Remove species' });
+    this.summaryRow(this.t('account.speciesCaught'), vesselName).getByRole('link', {
+      name: this.t('account.removeSpecies')
+    });
 
   public readonly portsUsedValue = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryValue('Ports used', vesselName);
+    this.summaryValue(this.t('account.portsUsed'), vesselName);
 
   public readonly addPortLink = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow('Ports used', vesselName).getByRole('link', { name: 'Add port' });
+    this.summaryRow(this.t('account.portsUsed'), vesselName).getByRole('link', { name: this.t('account.addPort') });
 
   public readonly removePortLink = (vesselName: string = vessels.testVessel): Locator =>
-    this.summaryRow('Ports used', vesselName).getByRole('link', { name: 'Remove port' });
+    this.summaryRow(this.t('account.portsUsed'), vesselName).getByRole('link', { name: this.t('account.removePort') });
+
+  /** All Remove links of a given kind across every vessel on the account page. */
+  public readonly removeLinks = (kind: 'port' | 'gear' | 'species'): Locator => {
+    const keyMap = {
+      port: 'account.removePort',
+      gear: 'account.removeGear',
+      species: 'account.removeSpecies'
+    } as const;
+    return this.page.locator('main').getByRole('link', { name: this.t(keyMap[kind]) });
+  };
 
   public readonly viewAllCatchRecordsButton = (): Locator =>
-    this.page.getByRole('button', { name: 'View all catch records' });
+    this.page.getByRole('button', { name: this.t('account.viewAllCatchRecords') });
 
   async getPortsUsed(vesselName: string = vessels.testVessel): Promise<string[]> {
     return this.listValues(this.portsUsedValue(vesselName));
@@ -78,8 +97,17 @@ export class AccountPage extends BasePage {
   }
 
   async getGearOnboardText(vesselName: string = vessels.testVessel): Promise<string> {
-    const text = await this.gearOnboardValue(vesselName).textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.gearOnboardValue(vesselName));
+  }
+
+  /** Saved gear names only, excluding category and measurement hints inside nested spans. */
+  async getGearsOnboard(vesselName: string = vessels.testVessel): Promise<string[]> {
+    return this.gearOnboardValue(vesselName).evaluate((element) =>
+      Array.from(element.childNodes)
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent?.trim() ?? '')
+        .filter(Boolean)
+    );
   }
 
   async clickRemoveGear(vesselName: string = vessels.testVessel) {

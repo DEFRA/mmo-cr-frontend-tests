@@ -9,5 +9,5 @@ import { DateInputPage } from '../shared/basePage';
  */
 export class TripReturnDatePage extends DateInputPage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Which date did you return from your trip?' });
+    this.page.getByRole('heading', { name: this.t('tripDate.returnHeading') });
 }

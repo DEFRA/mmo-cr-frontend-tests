@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 import { searchTermFor } from '../../utils/search';
 
 /**
@@ -11,20 +11,22 @@ import { searchTermFor } from '../../utils/search';
  */
 export class AddPortPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Enter the port or closest port you set off from' });
+    this.page.getByRole('heading', { name: this.t('ports.departureAddHeading') });
 
   public readonly returnPortHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Enter the port or closest port you returned to' });
+    this.page.getByRole('heading', { name: this.t('ports.returnAddHeading') });
 
   public readonly favouritesHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Add a port to your favourites' });
+    this.page.getByRole('heading', { name: this.t('ports.favouritesAddHeading') });
 
   public readonly portInput = (): Locator =>
-    this.page.getByLabel(/Enter the port or closest port you (set off from|returned to)|Add a port to your favourites/);
+    this.page.getByLabel(
+      new RegExp(
+        `${escapeRegExp(this.t('ports.departureAddHeading'))}|${escapeRegExp(this.t('ports.returnAddHeading'))}|${escapeRegExp(this.t('ports.favouritesAddHeading'))}`
+      )
+    );
 
   public readonly portResultsList = (): Locator => this.page.locator('#port-results');
-
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
 
   public readonly portResultItem = (portName: string): Locator =>
     this.portResultsList().locator('li').filter({ hasText: portName });

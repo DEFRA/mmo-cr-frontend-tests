@@ -52,14 +52,11 @@ test.describe('Access Catch Recording', () => {
     }
   );
 
-  test.fixme(
+  test(
     'Incorrect sign-in details',
     {
       tag: ['@ui', '@regression', '@signIn', '@e2e'],
-      annotation: [
-        { type: 'UAT', description: 'UAT-02' },
-        { type: 'Defect', description: 'Sign-in credential validation bypassed by test environment auth stub' }
-      ]
+      annotation: [{ type: 'UAT', description: 'UAT-02' }]
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('I am on the Sign in screen', async () => {
@@ -84,8 +81,8 @@ test.describe('Access Catch Recording', () => {
 
       await test.step('I should see a clear error message', async () => {
         await expect(
-          signInPage.errorMessage(),
-          `Error message to contain text ${errorMessages.signIn.invalidCredentials}`
+          signInPage.errorSummary(),
+          `Error summary to contain text ${errorMessages.signIn.invalidCredentials}`
         ).toContainText(errorMessages.signIn.invalidCredentials);
       });
 
@@ -93,6 +90,35 @@ test.describe('Access Catch Recording', () => {
         await expect(signInPage.emailInput(), 'Email input to be editable').toBeEditable();
         await expect(signInPage.passwordInput(), 'Password input to be editable').toBeEditable();
         await expect(signInPage.signInButton(), 'Sign in button to be enabled').toBeEnabled();
+      });
+    }
+  );
+
+  // UNVERIFIED (OQ-G5): requires disposable account and email/API reset-code retrieval
+  test.fixme(
+    'Reset a forgotten password and sign in',
+    { tag: ['@ui', '@regression', '@forgottenPassword', '@signIn', '@e2e'] },
+    async ({ navigationFlow, forgottenPasswordPage, forgottenPasswordCodePage, recordsPage }) => {
+      await test.step('I am a registered user who has forgotten my password', async () => {
+        await navigationFlow.openForgottenPassword();
+      });
+
+      await test.step('I request a password reset code', async () => {
+        await forgottenPasswordPage.expectOnPage();
+        await forgottenPasswordCodePage.expectOnPage();
+      });
+
+      await test.step('I enter the code and a new password', async () => {
+        // Blocked (OQ-G5): retrieve OTP from test inbox/API and complete Create your new password
+      });
+
+      await test.step('I should be able to sign in with the new password', async () => {
+        // Blocked (OQ-G5): submit signInPage with updated password
+      });
+
+      await test.step('I should see my catch records', async () => {
+        await recordsPage.expectOnPage();
+        await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
       });
     }
   );

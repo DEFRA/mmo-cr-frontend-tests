@@ -16,7 +16,7 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Landing Information', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test(
     'Confirm all catch will be landed',
@@ -24,15 +24,17 @@ test.describe('Landing Information', () => {
       tag: ['@ui', '@regression', '@landingInformation', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-12' }
     },
-    async ({ createdRecords, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
+    async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
+      const port = accountFavourites.port(0);
+      const gear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
+
       await test.step('I am completing my catch record', async () => {
         createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
         await catchRecordFlow.enterSameDayTrip();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
-        await catchRecordFlow.selectGears([gears.pots]);
-        await catchRecordFlow.enterCatchDetailsForEachGear([
-          { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }
-        ]);
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([gear]);
+        await catchRecordFlow.enterCatchDetailsForEachGear([{ gear, areaCode: areas.validCode, species: [species] }]);
       });
 
       await test.step('I confirm that no catch is being kept onboard or in keep pots', async () => {

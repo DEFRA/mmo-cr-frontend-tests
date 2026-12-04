@@ -10,14 +10,14 @@ import { BasePage } from '../shared/basePage';
  */
 export class SpeciesNotLandedPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Which species from this trip are you not landing straight away?' });
+    this.page.getByRole('heading', { name: this.t('speciesNotLanded.heading') });
 
   public readonly speciesCheckbox = (speciesName: string): Locator =>
     this.page.getByRole('checkbox', { name: speciesName, exact: true });
 
   // Revealed when a species is selected; current scenarios select a single species
   public readonly weightKeptOnboardInput = (): Locator =>
-    this.page.getByRole('textbox', { name: 'Weight above minimum size kept onboard or in keep pots (kg)' });
+    this.page.getByRole('textbox', { name: this.t('speciesNotLanded.weightKeptOnboardLabel') });
 
   async selectSpecies(speciesName: string) {
     await this.speciesCheckbox(speciesName).check();

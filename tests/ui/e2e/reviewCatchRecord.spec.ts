@@ -16,21 +16,31 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Review Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   let reviewRecord: MultiDayCatchRecordData;
 
-  test.beforeEach(() => {
-    // Saving the random favourites and completing a record to review exceeds the default 30s test timeout
+  test.beforeEach(({ accountFavourites }) => {
+    // Completing a record to review exceeds the default test timeout
     test.slow();
+    const departurePort = accountFavourites.port(0);
+    const returnPort = accountFavourites.port(1);
+    const firstGear = accountFavourites.gear(0);
+    const secondGear = accountFavourites.gear(1);
+    const firstSpecies = accountFavourites.speciesCatch(0);
+    const secondSpecies = accountFavourites.speciesCatch(1);
     reviewRecord = {
       vesselName: vessels.testVessel,
       tripDates: { departureDate: daysAgo(2), returnDate: daysAgo(1) },
-      departurePort: ports.first,
-      returnPort: ports.second,
+      departurePort,
+      returnPort,
       gearCatches: [
-        { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] },
-        { gear: gears.trollingLines, areaCode: areas.validCode, species: [catchSpecies.mackerel] }
+        { gear: firstGear, areaCode: areas.validCode, species: [firstSpecies] },
+        {
+          gear: secondGear,
+          areaCode: areas.validCode,
+          species: [{ ...secondSpecies, weight: catchSpecies.mackerel.weight }]
+        }
       ]
     };
   });

@@ -23,26 +23,30 @@ const testFavourites: Favourites = {
 };
 
 test.describe('Unfinished Records', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   let firstDraft: MultiDayCatchRecordData;
   let secondDraft: CatchRecordData;
 
-  test.beforeEach(() => {
+  test.beforeEach(({ accountFavourites }) => {
     // Completing one or two drafts to review exceeds the default 30s test timeout
     test.slow();
+    const departurePort = accountFavourites.port(0);
+    const returnPort = accountFavourites.port(1);
+    const gear = accountFavourites.gear(0);
+    const species = accountFavourites.speciesCatch(0);
     firstDraft = {
       vesselName: vessels.testVessel,
       tripDates: { departureDate: daysAgo(2), returnDate: daysAgo(1) },
-      departurePort: ports.first,
-      returnPort: ports.second,
-      gearCatches: [{ gear: gears.pots, species: [catchSpecies.cod] }]
+      departurePort,
+      returnPort,
+      gearCatches: [{ gear, species: [species] }]
     };
     secondDraft = {
       vesselName: vessels.testVessel,
-      departurePort: ports.first,
-      returnPort: ports.first,
-      gearCatches: [{ gear: gears.pots, species: [catchSpecies.cod] }]
+      departurePort,
+      returnPort: departurePort,
+      gearCatches: [{ gear, species: [species] }]
     };
   });
 
@@ -54,6 +58,7 @@ test.describe('Unfinished Records', () => {
     },
     async ({
       createdRecords,
+      accountFavourites,
       catchRecordFlow,
       recordsPage,
       draftRecordPage,
@@ -61,6 +66,8 @@ test.describe('Unfinished Records', () => {
       tripDatePage,
       navigationFlow
     }) => {
+      const gear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
       let reference = '';
 
       await test.step('I started a catch record', async () => {
@@ -100,13 +107,9 @@ test.describe('Unfinished Records', () => {
           `Summary value to have text ${firstDraft.returnPort}`
         ).toHaveText(firstDraft.returnPort);
         await expect(
-          checkAnswersPage.speciesSummaryValue(
-            catchSpecies.cod.name,
-            gears.pots.name,
-            checkAnswers.summaryKeys.weightRetained
-          ),
+          checkAnswersPage.speciesSummaryValue(species.name, gear.name, checkAnswers.summaryKeys.weightRetained),
           'Species summary value to have text'
-        ).toHaveText(catchSpecies.cod.weight);
+        ).toHaveText(species.weight);
       });
 
       // The service resumes at the trip-date question with the earlier answer selected (OQ-17)

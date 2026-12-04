@@ -10,10 +10,9 @@ import { BasePage } from '../shared/basePage';
  */
 export class EditReasonPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { level: 1, name: 'Why are you editing this catch record?' });
+    this.page.getByRole('heading', { level: 1, name: this.t('editReason.heading') });
 
-  public readonly reasonTextbox = (): Locator =>
-    this.page.getByRole('textbox', { name: 'Why are you editing this catch record?' });
+  public readonly reasonTextbox = (): Locator => this.page.getByRole('textbox', { name: this.t('editReason.heading') });
 
   async enterReason(reason: string): Promise<void> {
     await this.reasonTextbox().fill(reason);

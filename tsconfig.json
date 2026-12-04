@@ -23,6 +23,7 @@
     "reference-data-setup.ts",
     "playwright.config.ts",
     "fixtures/**/*.ts",
+    "locales/**/*.ts",
     "pages/**/*.ts",
     "services/**/*.ts",
     "utils/**/*.ts",

@@ -48,11 +48,36 @@ const readIndexedEnvAccount = (index: number): TestAccount | undefined => {
   return { id: `user${index}`, email, password };
 };
 
+let cachedAccountsKey: string | undefined;
+let cachedAccounts: TestAccount[] | undefined;
+
+const accountEnvCacheKey = (): string => {
+  const parts: string[] = [
+    process.env.CATCH_RECORDING_ACCOUNTS ?? '',
+    process.env.CATCH_RECORDING_EMAIL ?? '',
+    process.env.CATCH_RECORDING_PASSWORD ?? ''
+  ];
+  for (let index = 1; index <= maxIndexedAccounts; index++) {
+    parts.push(
+      process.env[`CATCH_RECORDING_USER${index}_EMAIL`] ?? '',
+      process.env[`CATCH_RECORDING_USER${index}_PASSWORD`] ?? '',
+      process.env[`CATCH_RECORDING_EMAIL_${index}`] ?? '',
+      process.env[`CATCH_RECORDING_PASSWORD_${index}`] ?? ''
+    );
+  }
+  return parts.join('\0');
+};
+
 /**
  * Return configured test accounts from `CATCH_RECORDING_ACCOUNTS`,
  * `CATCH_RECORDING_USER<N>_EMAIL`/`_PASSWORD`, or `CATCH_RECORDING_EMAIL`/`_PASSWORD` (and `_1`..`_20`).
  */
 export const getConfiguredTestAccounts = (): TestAccount[] => {
+  const cacheKey = accountEnvCacheKey();
+  if (cachedAccounts !== undefined && cachedAccountsKey === cacheKey) {
+    return cachedAccounts;
+  }
+
   const candidates: TestAccount[] = [...parseAccountsJson(process.env.CATCH_RECORDING_ACCOUNTS)];
 
   for (let index = 1; index <= maxIndexedAccounts; index++) {
@@ -68,7 +93,9 @@ export const getConfiguredTestAccounts = (): TestAccount[] => {
       uniqueById.set(account.id, account);
     }
   }
-  return [...uniqueById.values()];
+  cachedAccountsKey = cacheKey;
+  cachedAccounts = [...uniqueById.values()];
+  return cachedAccounts;
 };
 
 /**

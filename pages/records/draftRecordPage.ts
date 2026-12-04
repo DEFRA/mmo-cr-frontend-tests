@@ -9,10 +9,10 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-09-30
  */
 export class DraftRecordPage extends BasePage {
-  public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'What do you want to do with your draft record?' });
-  public readonly completeCatchRecordRadio = (): Locator => this.page.getByLabel('Complete catch record');
-  public readonly deleteCatchRecordRadio = (): Locator => this.page.getByLabel('Delete catch record');
+  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: this.t('draftRecord.heading') });
+  public readonly completeCatchRecordRadio = (): Locator =>
+    this.page.getByLabel(this.t('draftRecord.completeCatchRecord'));
+  public readonly deleteCatchRecordRadio = (): Locator => this.page.getByLabel(this.t('draftRecord.deleteCatchRecord'));
 
   async deleteDraft(): Promise<void> {
     await this.deleteCatchRecordRadio().check();

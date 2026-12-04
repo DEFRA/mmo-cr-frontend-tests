@@ -126,6 +126,7 @@ export const checkAnswers = {
     vessel: 'Vessel',
     departureDate: 'Date left',
     returnDate: 'Date returned',
+    amendmentReturnDate: 'Return date',
     departurePort: 'Port left from',
     returnPort: 'Port returned to',
     statisticalSubArea: 'Area majority catch caught',
@@ -140,6 +141,7 @@ export const checkAnswers = {
   changeLinks: {
     departureDate: 'Change Date left',
     returnDate: 'Change Date returned',
+    amendmentReturnDate: 'Change Return date',
     departurePort: 'Change Port left from',
     returnPort: 'Change Port returned to'
   },
@@ -179,20 +181,36 @@ export const errorMessages = {
   species: {
     noneSelected: 'Select at least one species',
     unapproved: 'Enter the species caught on this trip',
+    unapprovedFavourite: 'Enter the species you want to add',
     duplicateSuffix: ' has already been added.'
   },
   areas: {
     invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
   },
   signIn: {
-    emailRequired: 'Please enter your email address.',
-    emailInvalid: 'Please enter a valid email address.',
-    passwordRequired: 'Please enter your password.',
-    invalidCredentials: 'Invalid email address or password. Please try again.'
+    emailRequired: 'Enter your email address',
+    emailInvalid: 'The email address or password you entered is incorrect',
+    passwordRequired: 'Enter your password',
+    invalidCredentials: 'The email address or password you entered is incorrect'
+  },
+  forgottenPassword: {
+    emailRequired: 'Enter your email address',
+    emailInvalid: 'Enter an email address in the correct format, like name@example.com'
+  },
+  forgottenPasswordCode: {
+    codeRequired: 'Enter your reset code',
+    codeIncorrect: 'The reset code you entered is incorrect'
   },
   map: {
     loadFailed: 'The map could not be loaded'
+  },
+  editReason: {
+    required: 'Enter a reason for editing this catch record (2000 characters or fewer)'
   }
+};
+
+export const forgottenPasswordData = {
+  incorrectResetCode: '123456'
 };
 
 export const signInData = {
@@ -201,6 +219,7 @@ export const signInData = {
     password: 'IncorrectPassword1!'
   },
   invalidEmailFormat: 'invalid-email-format',
+  protectedRoutes: ['/records', '/account', '/select-vessel'],
   signInHeading: 'Sign in',
   recordsPageTitle: 'Your catch records | Record your catch',
   createAccountGuidance: {

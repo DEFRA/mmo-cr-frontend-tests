@@ -16,7 +16,6 @@ import {
 } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, recordStatuses } from '../../../test-data/testData';
 
-const gearCatches: GearCatch[] = [{ gear: gears.setLonglines, species: [catchSpecies.cod] }];
 const testFavourites: Favourites = {
   ports: [ports.third, ports.fourth],
   gears: [gears.setLonglines.name],
@@ -42,7 +41,7 @@ const tripScenarios: TripScenario[] = [
 ];
 
 test.describe('Create Catch Record', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
 
   test.beforeEach(() => {
     test.slow();
@@ -57,6 +56,7 @@ test.describe('Create Catch Record', () => {
       },
       async ({
         createdRecords,
+        accountFavourites,
         catchRecordFlow,
         checkAnswersPage,
         confirmationPage,
@@ -64,6 +64,11 @@ test.describe('Create Catch Record', () => {
         submittedRecordPage,
         navigationFlow
       }) => {
+        const departurePort = accountFavourites.port(0);
+        const returnPort = accountFavourites.port(1);
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+        const gearCatches: GearCatch[] = [{ gear, species: [species] }];
         const referenceDate = new Date();
         const resolvedTripDates: TripDates | undefined = multiDayOffsets
           ? {
@@ -96,7 +101,7 @@ test.describe('Create Catch Record', () => {
         });
 
         await test.step('I enter ports and catch details', async () => {
-          await catchRecordFlow.selectPorts(ports.third, ports.fourth);
+          await catchRecordFlow.selectPorts(departurePort, returnPort);
           await catchRecordFlow.selectGears(gearCatches.map(({ gear }) => gear));
           await catchRecordFlow.enterCatchDetailsForEachGear(gearCatches);
           await catchRecordFlow.confirmAllCatchLanded();
@@ -129,4 +134,65 @@ test.describe('Create Catch Record', () => {
       }
     );
   }
+
+  test.describe('Multi-vessel account selection', () => {
+    test.use({ testFavourites, reuseExistingFavourites: true });
+
+    // UNVERIFIED (OQ-G7): requires a test account linked to more than one vessel and secondaryVessel in testData.ts
+    test.fixme(
+      'Create a catch record for one of several vessels',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({
+        createdRecords,
+        accountFavourites,
+        navigationFlow,
+        recordsPage,
+        selectVesselPage,
+        tripDatePage,
+        catchRecordFlow,
+        checkAnswersPage,
+        confirmationPage,
+        submittedRecordPage
+      }) => {
+        void createdRecords;
+        let reference = '';
+        const selectedVessel = vessels.testVessel;
+
+        await test.step('My account is linked to more than one vessel', async () => {
+          await navigationFlow.openRecords();
+        });
+
+        await test.step('I create a new catch record', async () => {
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+        });
+
+        await test.step('I select a vessel', async () => {
+          await selectVesselPage.selectVessel(selectedVessel);
+          await selectVesselPage.clickSaveAndContinue();
+          await tripDatePage.expectOnPage();
+          reference = await tripDatePage.getRecordReference();
+        });
+
+        await test.step('I complete and submit the record', async () => {
+          await catchRecordFlow.enterSameDayTrip();
+          await catchRecordFlow.selectPorts(accountFavourites.port(0), accountFavourites.port(1));
+          await catchRecordFlow.completeCatchToReview([
+            { gear: accountFavourites.gear(0), species: [accountFavourites.speciesCatch(0)] }
+          ]);
+          await checkAnswersPage.clickAcceptAndSubmit();
+          await confirmationPage.expectOnPage();
+        });
+
+        await test.step('The submitted record should show the selected vessel', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.openRecord(reference);
+          await expect(
+            submittedRecordPage.pageHeading(),
+            `Submitted record heading to include ${selectedVessel}`
+          ).toContainText(selectedVessel);
+        });
+      }
+    );
+  });
 });

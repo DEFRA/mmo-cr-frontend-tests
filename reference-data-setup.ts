@@ -30,18 +30,38 @@ const shuffle = <T>(values: T[]): T[] => {
 
 const pickRandom = <T>(values: T[]): T | undefined => values[Math.floor(Math.random() * values.length)];
 
-const countMatches = (lowerNames: string[], searchTerm: string): number => {
+// Precompute 2-character substring frequencies across names so prefix-match lookups are O(1)
+const indexTwoCharSubstrings = (lowerNames: string[]): Map<string, number> => {
+  const counts = new Map<string, number>();
+  for (const name of lowerNames) {
+    const seenInName = new Set<string>();
+    for (let i = 0; i <= name.length - 2; i++) {
+      const slice = name.slice(i, i + 2);
+      if (!seenInName.has(slice)) {
+        seenInName.add(slice);
+        counts.set(slice, (counts.get(slice) ?? 0) + 1);
+      }
+    }
+  }
+  return counts;
+};
+
+const countTermMatches = (counts: Map<string, number>, lowerNames: string[], searchTerm: string): number => {
   const lowerTerm = searchTerm.toLowerCase();
+  if (lowerTerm.length === 2) {
+    return counts.get(lowerTerm) ?? 0;
+  }
   return lowerNames.filter((name) => name.includes(lowerTerm)).length;
 };
 
 // Names no other name contains (result rows are matched by text) and that their search term can list
 const searchableNames = (names: string[]): string[] => {
   const lowerNames = names.map((name) => name.toLowerCase());
+  const substringCounts = indexTwoCharSubstrings(lowerNames);
   return names.filter((name, index) => {
     const lowerName = lowerNames[index] as string;
     const isUniqueText = !lowerNames.some((other) => other !== lowerName && other.includes(lowerName));
-    return isUniqueText && countMatches(lowerNames, searchTermFor(name)) <= searchResultLimit;
+    return isUniqueText && countTermMatches(substringCounts, lowerNames, searchTermFor(name)) <= searchResultLimit;
   });
 };
 
@@ -120,13 +140,14 @@ const selectSpecies = async (api: ReferenceDataApi): Promise<Selection | undefin
     return species.active && commonName ? [`${commonName} (${species.faoCode})`] : [];
   });
   const lowerNames = names.map((name) => name.toLowerCase());
+  const substringCounts = indexTwoCharSubstrings(lowerNames);
 
   // The tests pick a different species for the second search term, so it must match at least two species
   const first = pickRandom(names);
   const firstTerm = first ? searchTermFor(first).toLowerCase() : undefined;
   const second = shuffle(names).find((name) => {
     const term = searchTermFor(name);
-    return term.toLowerCase() !== firstTerm && countMatches(lowerNames, term) >= 2;
+    return term.toLowerCase() !== firstTerm && countTermMatches(substringCounts, lowerNames, term) >= 2;
   });
 
   if (!first || !second) {

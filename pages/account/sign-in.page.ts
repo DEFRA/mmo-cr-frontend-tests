@@ -9,33 +9,36 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-08-27
  */
 export class SigninPage extends BasePage {
-  public readonly emailInput = (): Locator => this.page.getByLabel('Email address');
-  public readonly passwordInput = (): Locator => this.page.getByLabel('Password');
-  public readonly signInButton = (): Locator => this.page.getByRole('button', { name: 'Sign in' });
-  public readonly errorMessage = (): Locator => this.page.locator('#errorIsland');
+  public readonly emailInput = (): Locator => this.page.getByLabel(this.t('signIn.emailLabel'));
+  public readonly passwordInput = (): Locator => this.page.getByLabel(this.t('signIn.passwordLabel'));
+  public readonly signInButton = (): Locator => this.page.getByRole('button', { name: this.t('signIn.signInButton') });
 
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: 'Sign in', exact: true });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('signIn.heading'), exact: true });
   public readonly signInHeading = (): Locator => this.page.getByTestId('app-heading-title');
   public readonly forgottenPasswordHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Forgotten your password?', exact: true });
+    this.page.getByRole('heading', { name: this.t('forgottenPassword.heading'), exact: true });
   public readonly signedOutHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'You have been signed out' });
+    this.page.getByRole('heading', { name: this.t('signIn.signedOutHeading') });
   public readonly troubleHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Having trouble signing in?' });
+    this.page.getByRole('heading', { name: this.t('signIn.troubleHeading') });
 
-  public readonly backLink = (): Locator => this.page.getByRole('link', { name: 'Back' });
-  public readonly forgotPasswordLink = (): Locator => this.page.getByRole('link', { name: 'Forgotten your password?' });
-  public readonly registerLink = (): Locator => this.page.locator('summary').filter({ hasText: 'Create an account' });
+  public readonly backLink = (): Locator => this.page.getByRole('link', { name: this.t('signIn.backLink') });
+  public readonly forgotPasswordLink = (): Locator =>
+    this.page.getByRole('link', { name: this.t('signIn.forgotPasswordLink') });
+  public readonly registerLink = (): Locator =>
+    this.page.locator('summary').filter({ hasText: this.t('signIn.createAccountLink') });
   public readonly registrationDetails = (): Locator =>
     this.page.locator('details').filter({ has: this.registerLink() });
   public readonly registrationGuidance = (): Locator => this.registrationDetails().locator('.govuk-details__text');
 
   public readonly appLogo = (): Locator => this.header.govukHeader().locator('.govuk-header__logo');
 
-  public readonly englishLabel = (): Locator => this.page.getByText('English', { exact: true });
-  public readonly cymraegLink = (): Locator => this.page.getByRole('link', { name: 'Cymraeg' });
+  public readonly englishLabel = (): Locator => this.page.getByText(this.t('signIn.englishLabel'), { exact: true });
+  public readonly cymraegLink = (): Locator => this.page.getByRole('link', { name: this.t('signIn.cymraegLink') });
 
-  public readonly feedbackLink = (): Locator => this.page.locator('main').getByRole('link', { name: 'feedback' });
+  public readonly feedbackLink = (): Locator =>
+    this.page.locator('main').getByRole('link', { name: this.t('signIn.feedbackLink') });
 
   async login(userName: string, password: string): Promise<void> {
     await this.emailInput().fill(userName);

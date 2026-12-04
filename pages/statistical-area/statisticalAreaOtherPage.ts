@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { BasePage, escapeRegExp } from '../shared/basePage';
 import { searchTermFor } from '../../utils/search';
 
 /**
@@ -12,12 +12,13 @@ import { searchTermFor } from '../../utils/search';
 export class StatisticalAreaOtherPage extends BasePage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', {
-      name: /Select the statistical sub area where the majority of your catch was caught using .*\?/
+      name: new RegExp(`${escapeRegExp(this.t('statisticalAreaOther.headingPrefix'))} .*\\?`)
     });
 
   public readonly areaRadio = (areaName: string): Locator => this.page.getByLabel(areaName, { exact: true });
 
-  public readonly otherRadio = (): Locator => this.page.getByLabel('Other', { exact: true });
+  public readonly otherRadio = (): Locator =>
+    this.page.getByLabel(this.t('statisticalAreaOther.otherOption'), { exact: true });
 
   // Suggestions depend on the departure port, so tests should not hard-code an area code
   public readonly suggestedAreaRadios = (): Locator =>
@@ -38,38 +39,32 @@ export class StatisticalAreaOtherPage extends BasePage {
       .filter({ has: this.page.getByText(areaName, { exact: true }) })
       .locator('.app-statistical-area-search__option-detail');
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
-
-  public readonly errorSummaryLinks = (): Locator => this.page.locator('.govuk-error-summary__list a');
-
   public readonly fieldErrorMessage = (): Locator => this.page.locator('#alternativeStatisticalArea-error');
 
   async selectAreaRadio(areaName: string) {
+    const otherLabel = this.t('statisticalAreaOther.otherOption');
     const radio = this.areaRadio(areaName);
-    await radio.check();
-    if (areaName === 'Other') {
-      await expect(async () => {
-        if (!(await this.alternativeAreaInput().isVisible())) {
-          await radio.click();
-        }
-        await expect(this.alternativeAreaInput()).toBeVisible({ timeout: 1000 });
-      }).toPass({ timeout: 10_000 });
+    if (areaName !== otherLabel) {
+      await radio.check();
+      return;
     }
+
+    await expect(async () => {
+      await radio.click();
+      await expect(this.alternativeAreaInput()).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
   }
 
   async searchAndSelectAlternativeArea(areaName: string) {
-    await this.selectAreaRadio('Other');
+    await this.selectAreaRadio(this.t('statisticalAreaOther.otherOption'));
 
     await this.alternativeAreaInput().fill(searchTermFor(areaName));
 
-    await this.alternativeAreaResultsList().waitFor({ state: 'visible' });
-    const matchingArea = this.alternativeAreaResultItem(areaName);
-    await matchingArea.waitFor({ state: 'visible' });
-    await matchingArea.click();
+    await this.alternativeAreaResultItem(areaName).click();
   }
 
   async typeInAlternativeArea(text: string) {
-    await this.selectAreaRadio('Other');
+    await this.selectAreaRadio(this.t('statisticalAreaOther.otherOption'));
     await this.alternativeAreaInput().fill(text);
   }
 }

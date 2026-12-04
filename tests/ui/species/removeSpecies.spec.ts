@@ -106,8 +106,7 @@ test.describe('Remove species', () => {
 
       await test.step('The user selects more than one species for removal', async () => {
         await speciesSelectionPage.clickRemoveSpecies();
-        await removeSpeciesPage.selectSpeciesToRemove(catchSpecies.cod.name);
-        await removeSpeciesPage.selectSpeciesToRemove(catchSpecies.shads.name);
+        await removeSpeciesPage.selectSpeciesToRemove(catchSpecies.cod.name, catchSpecies.shads.name);
       });
 
       await test.step('The user confirms removal', async () => {
@@ -180,18 +179,7 @@ test.describe('Remove species', () => {
   test(
     'Preserves the remaining species when a previously saved species is removed',
     { tag: ['@ui', '@regression', '@removeSpecies'] },
-    async ({ navigationFlow, speciesSelectionPage, removeSpeciesPage }) => {
-      await test.step('The user has previously selected species', async () => {
-        await expect(
-          speciesSelectionPage.weightAboveMinimumInput(catchSpecies.cod.code),
-          `Weight above minimum input to have value ${catchSpecies.cod.weight}`
-        ).toHaveValue(catchSpecies.cod.weight);
-      });
-
-      await test.step('The user returns to the species page', async () => {
-        await navigationFlow.saveSpeciesAndReturn();
-      });
-
+    async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('Previously selected species are displayed', async () => {
         await expect(
           speciesSelectionPage.weightAboveMinimumInput(catchSpecies.cod.code),

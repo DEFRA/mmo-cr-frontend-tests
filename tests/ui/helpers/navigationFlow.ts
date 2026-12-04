@@ -4,7 +4,7 @@
  * @author Randhir Patel
  * @since 2026-10-27
  */
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { type TestAccount } from '../../../utils/testAccounts';
 import { type AccountPage } from '../../../pages/account/accountPage';
 import { type AddGearPage } from '../../../pages/gears/addGearPage';
@@ -14,6 +14,7 @@ import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLan
 import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
 import { type ConfirmSamePortPage } from '../../../pages/ports/confirmSamePortPage';
 import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
+import { type ForgottenPasswordPage } from '../../../pages/account/forgottenPasswordPage';
 import { type HomePage } from '../../../pages/account/homePage';
 import { type GearSelectionPage } from '../../../pages/gears/gearSelectionPage';
 import { type RecordsPage } from '../../../pages/records/recordsPage';
@@ -39,6 +40,7 @@ export class NavigationFlow {
     private readonly pages: {
       homePage: HomePage;
       signInPage: SigninPage;
+      forgottenPasswordPage: ForgottenPasswordPage;
       accountPage: AccountPage;
       recordsPage: RecordsPage;
       speciesSelectionPage: SpeciesSelectionPage;
@@ -76,8 +78,22 @@ export class NavigationFlow {
     await signInPage.expectOnPage();
   }
 
+  /** Open Reset your password from the Sign in screen. */
+  async openForgottenPassword(): Promise<void> {
+    const { signInPage, forgottenPasswordPage } = this.pages;
+
+    await this.openSignIn();
+    await signInPage.forgotPasswordLink().click();
+    await forgottenPasswordPage.expectOnPage();
+  }
+
+  /** Navigate directly to a protected route (e.g. to verify unauthenticated redirect or session termination). */
+  async openProtectedPage(path: string): Promise<void> {
+    await this.pages.recordsPage.goto(path);
+  }
+
   async signIn(options: SignInOptions = {}): Promise<void> {
-    const { homePage, signInPage, recordsPage } = this.pages;
+    const { signInPage, recordsPage } = this.pages;
 
     const email =
       options.email ??
@@ -95,15 +111,17 @@ export class NavigationFlow {
 
     const hasCustomCredentials = options.email !== undefined || options.password !== undefined;
     if (!hasCustomCredentials) {
-      await this.openHomePage();
-      await homePage.startNowButton().click();
+      // Go straight to /records when reusing storageState, and confirm Sign out is visible before treating
+      // the session as authenticated.
+      await recordsPage.goto('/records');
       await expect(
-        recordsPage.pageHeading().or(signInPage.pageHeading()),
-        'Records or Sign in page heading to be visible'
+        recordsPage.header.signOutButton().or(signInPage.pageHeading()).or(recordsPage.pageHeading()).first(),
+        'Records or Sign in page to be visible'
       ).toBeVisible();
-      if (await recordsPage.pageHeading().isVisible()) {
+      if (await recordsPage.header.signOutButton().isVisible()) {
         return;
       }
+      await this.openSignIn();
       await signInPage.login(email, password);
       await recordsPage.expectOnPage();
       return;
@@ -173,13 +191,51 @@ export class NavigationFlow {
     await statisticalAreaPage.expectOnPage();
   }
 
-  // Selects a favourite gear on gear selection, which opens the map for that gear
-  async selectGearForMap(gearName = gears.pots.name): Promise<void> {
-    const { gearSelectionPage, statisticalAreaPage } = this.pages;
+  private async selectOrAddGear(gearName: string): Promise<void> {
+    const { gearSelectionPage, addGearPage, statisticalAreaPage } = this.pages;
 
-    await gearSelectionPage.gearCheckbox(gearName).check();
-    await gearSelectionPage.clickSaveAndContinue();
-    await statisticalAreaPage.expectOnPage();
+    if (await gearSelectionPage.pageHeading().isVisible()) {
+      const savedGearCheckbox = gearSelectionPage.gearCheckbox(gearName).first();
+      if (await savedGearCheckbox.isVisible()) {
+        await savedGearCheckbox.check();
+        await gearSelectionPage.clickSaveAndContinue();
+        return;
+      }
+      await gearSelectionPage.addGearLink().click();
+    }
+
+    await expect(
+      addGearPage.pageHeading().or(addGearPage.selectionHeading()),
+      'Add gear heading to be visible'
+    ).toBeVisible();
+    await addGearPage.searchAndSelectGear(gearName);
+    await addGearPage.clickSaveAndContinue();
+    await expect(
+      addGearPage.measurementsHeading().or(gearSelectionPage.pageHeading()).or(statisticalAreaPage.pageHeading()),
+      'Gear measurements, gear selection or statistical area heading to be visible'
+    ).toBeVisible();
+
+    if (await addGearPage.measurementsHeading().isVisible()) {
+      for (const input of await addGearPage.measurementInputs().all()) {
+        await input.fill('1');
+      }
+      await addGearPage.clickSaveAndContinue();
+      await expect(
+        gearSelectionPage.pageHeading().or(statisticalAreaPage.pageHeading()),
+        'Gear selection or statistical area heading to be visible'
+      ).toBeVisible();
+    }
+
+    if (await gearSelectionPage.pageHeading().isVisible()) {
+      await gearSelectionPage.gearCheckbox(gearName).first().check();
+      await gearSelectionPage.clickSaveAndContinue();
+    }
+  }
+
+  // Selects a favourite gear on gear selection (adding it only if absent), which opens the map for that gear
+  async selectGearForMap(gearName = gears.pots.name): Promise<void> {
+    await this.selectOrAddGear(gearName);
+    await this.pages.statisticalAreaPage.expectOnPage();
   }
 
   // Requires a signed-in user; reaches species selection through a new catch record
@@ -216,7 +272,7 @@ export class NavigationFlow {
   }
 
   // Creates a draft for the vessel and stops on the trip-date question
-  async openNewRecord(vesselName = vessels.testVessel): Promise<void> {
+  async openNewRecord(vesselName = vessels.testVessel): Promise<string> {
     const { recordsPage, selectVesselPage, tripDatePage } = this.pages;
 
     await this.openRecords();
@@ -224,19 +280,22 @@ export class NavigationFlow {
     await selectVesselPage.selectVessel(vesselName);
     await selectVesselPage.clickSaveAndContinue();
     await tripDatePage.expectOnPage();
-    this.createdRecordReferences.add(await tripDatePage.getRecordReference());
+    const reference = await tripDatePage.getRecordReference();
+    this.createdRecordReferences.add(reference);
+    return reference;
   }
 
-  async startCatchRecord(vesselName = vessels.testVessel): Promise<void> {
+  async startCatchRecord(vesselName = vessels.testVessel): Promise<string> {
     const { tripDatePage, departurePortPage, addPortPage } = this.pages;
 
-    await this.openNewRecord(vesselName);
+    const reference = await this.openNewRecord(vesselName);
     await tripDatePage.yesRadio().check();
     await tripDatePage.clickSaveAndContinue();
     await expect(
       departurePortPage.pageHeading().or(addPortPage.pageHeading()),
       'Departure port heading to be visible'
     ).toBeVisible();
+    return reference;
   }
 
   async openStatisticalAreaMap(
@@ -251,6 +310,7 @@ export class NavigationFlow {
 
     await this.signIn(signInOptions);
     await this.openGearSelectionForNewRecord(portName, vesselName, returnPortName);
+    await this.pages.statisticalAreaPage.installCanvasProbe();
     await this.selectGearForMap();
   }
 
@@ -268,17 +328,33 @@ export class NavigationFlow {
     await statisticalAreaPage.clickOther();
   }
 
+  private async selectOrAddPort(
+    selectionPage: DeparturePortPage | ReturnPortPage,
+    addHeading: Locator,
+    portName: string
+  ): Promise<void> {
+    const { addPortPage } = this.pages;
+
+    if (await selectionPage.pageHeading().isVisible()) {
+      const savedPortRadio = selectionPage.portRadio(portName).first();
+      if (await savedPortRadio.isVisible()) {
+        await savedPortRadio.check();
+        await selectionPage.clickSaveAndContinue();
+        return;
+      }
+      await selectionPage.clickAddPort();
+    }
+
+    await expect(addHeading, 'Add port heading to be visible').toBeVisible();
+    await addPortPage.searchAndSelectPort(portName);
+    await addPortPage.clickSaveAndContinue();
+  }
+
   // Selects the departure and return ports, then lands on gear selection
   async selectDepartureAndReturnPorts(portName: string, returnPortName = ports.third): Promise<void> {
     const { addPortPage, confirmSamePortPage, departurePortPage, returnPortPage, gearSelectionPage } = this.pages;
 
-    // The account's favourite ports are listed first; adding another port opens the search
-    if (await departurePortPage.pageHeading().isVisible()) {
-      await departurePortPage.clickAddPort();
-    }
-    await addPortPage.expectOnPage();
-    await addPortPage.searchAndSelectPort(portName);
-    await addPortPage.clickSaveAndContinue();
+    await this.selectOrAddPort(departurePortPage, addPortPage.pageHeading(), portName);
 
     // Depending on the account's favourite ports, the app asks to confirm the same port,
     // lists favourite return ports, or goes straight to the return-port search
@@ -291,12 +367,7 @@ export class NavigationFlow {
       await confirmSamePortPage.selectSamePort(true);
       await confirmSamePortPage.clickSaveAndContinue();
     } else {
-      if (await returnPortPage.pageHeading().isVisible()) {
-        await returnPortPage.clickAddPort();
-      }
-      await expect(addPortPage.returnPortHeading(), 'Return port heading to be visible').toBeVisible();
-      await addPortPage.searchAndSelectPort(returnPortName);
-      await addPortPage.clickSaveAndContinue();
+      await this.selectOrAddPort(returnPortPage, addPortPage.returnPortHeading(), returnPortName);
     }
     await gearSelectionPage.expectOnPage();
   }

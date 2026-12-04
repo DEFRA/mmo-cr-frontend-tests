@@ -9,10 +9,17 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-09-30
  */
 export class GearSelectionPage extends BasePage {
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: 'What gear did you use?' });
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: this.t('gears.selectionHeading') });
 
   public readonly gearCheckbox = (gearName: string): Locator =>
     this.page.getByRole('checkbox', { name: gearName, exact: true });
+
+  public readonly gearConditionalInputs = (gearName: string): Locator =>
+    this.page
+      .locator('.govuk-checkboxes__item')
+      .filter({ has: this.gearCheckbox(gearName) })
+      .locator('+ .govuk-checkboxes__conditional input');
 
   public readonly gearInputs = {
     bottomOtterTrawl: {
@@ -35,12 +42,17 @@ export class GearSelectionPage extends BasePage {
     }
   };
 
-  public readonly addGearLink = (): Locator => this.page.getByRole('link', { name: 'Add gear' });
+  public readonly addGearLink = (): Locator => this.page.getByRole('link', { name: this.t('gears.addGear') });
 
-  public readonly removeGearLink = (): Locator => this.page.getByRole('link', { name: 'Remove gear' });
+  public readonly removeGearLink = (): Locator => this.page.getByRole('link', { name: this.t('gears.removeGear') });
 
-  async selectGear(gearName: string) {
-    await this.gearCheckbox(gearName).click();
+  async selectGear(gearName: string, defaultMeasurement = '1') {
+    await this.gearCheckbox(gearName).check();
+    for (const input of await this.gearConditionalInputs(gearName).all()) {
+      if ((await input.inputValue()).trim() === '') {
+        await input.fill(defaultMeasurement);
+      }
+    }
   }
 
   async enterBottomOtterTrawlDetails(nets: string, mesh: string) {

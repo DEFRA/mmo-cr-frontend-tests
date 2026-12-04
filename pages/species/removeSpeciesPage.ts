@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test';
-import { BasePage } from '../shared/basePage';
+import { escapeRegExp, RemoveSelectionPage } from '../shared/basePage';
 
 /**
  * Remove saved favourite species.
@@ -8,24 +8,21 @@ import { BasePage } from '../shared/basePage';
  * @author Randhir Patel
  * @since 2026-10-05
  */
-export class RemoveSpeciesPage extends BasePage {
-  public readonly pageHeading = (): Locator => this.page.getByRole('heading', { name: /Remove species from vessel/ });
+export class RemoveSpeciesPage extends RemoveSelectionPage {
+  public readonly pageHeading = (): Locator =>
+    this.page.getByRole('heading', { name: new RegExp(escapeRegExp(this.t('species.removeHeadingPrefix'))) });
 
   public readonly speciesCheckbox = (speciesName: string): Locator => this.page.getByLabel(speciesName);
 
   public readonly speciesCheckboxes = (): Locator => this.page.locator('.govuk-checkboxes__input');
 
-  public readonly errorSummary = (): Locator => this.common.errorSummary();
+  public override readonly continueButton = (): Locator => this.common.saveAndContinueButton();
 
-  public readonly errorMessage = (): Locator => this.common.errorMessage();
-
-  public readonly continueButton = (): Locator => this.common.saveAndContinueButton();
-
-  async selectSpeciesToRemove(speciesName: string) {
-    await this.speciesCheckbox(speciesName).check();
+  protected override itemCheckbox(name: string): Locator {
+    return this.speciesCheckbox(name);
   }
 
-  async clickContinue() {
-    await this.continueButton().click();
+  async selectSpeciesToRemove(...speciesNames: string[]): Promise<void> {
+    await this.checkItems(...speciesNames);
   }
 }

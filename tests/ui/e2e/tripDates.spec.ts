@@ -6,13 +6,29 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { type DateInputPage } from '../../../pages/shared/basePage';
 import { type Favourites, daysAgo } from '../helpers/catchRecordFlow';
 import { vessels, ports, errorMessages } from '../../../test-data/testData';
 
 const testFavourites: Favourites = { ports: [ports.first], gears: [], species: [] };
 
+const expectDateError = async (datePage: DateInputPage, message: string): Promise<void> => {
+  await datePage.expectOnPage();
+  await expect(datePage.common.errorSummary(), `Error summary to contain text ${message}`).toContainText(message);
+  await expect(datePage.common.errorMessage(), `Error message to contain text ${message}`).toContainText(message);
+};
+
 test.describe('Trip Dates', () => {
-  test.use({ testFavourites });
+  test.use({ testFavourites, reuseExistingFavourites: true });
+
+  test.beforeEach(async ({ createdRecords, catchRecordFlow, tripDatePage }) => {
+    void createdRecords;
+    await test.step('My trip did not start and finish today', async () => {
+      await catchRecordFlow.startRecord(vessels.testVessel);
+      await tripDatePage.selectSameDate(false);
+      await tripDatePage.clickSaveAndContinue();
+    });
+  });
 
   test(
     'Record valid trip dates',
@@ -20,23 +36,10 @@ test.describe('Trip Dates', () => {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-26' }
     },
-    async ({
-      createdRecords,
-      catchRecordFlow,
-      tripDatePage,
-      tripDepartureDatePage,
-      tripReturnDatePage,
-      departurePortPage
-    }) => {
+    async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage }) => {
       const referenceDate = new Date();
       const departureDate = daysAgo(2, referenceDate);
       const returnDate = daysAgo(1, referenceDate);
-
-      await test.step('My trip did not start and finish today', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
-        await tripDatePage.selectSameDate(false);
-        await tripDatePage.clickSaveAndContinue();
-      });
 
       await test.step('I enter the departure and return dates', async () => {
         await tripDepartureDatePage.enterDateFrom(departureDate);
@@ -57,14 +60,8 @@ test.describe('Trip Dates', () => {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-26' }
     },
-    async ({ createdRecords, catchRecordFlow, tripDatePage, tripDepartureDatePage }) => {
+    async ({ tripDepartureDatePage }) => {
       const tomorrow = daysAgo(-1);
-
-      await test.step('My trip did not start and finish today', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
-        await tripDatePage.selectSameDate(false);
-        await tripDatePage.clickSaveAndContinue();
-      });
 
       await test.step('I enter a departure date in the future', async () => {
         await tripDepartureDatePage.enterDateFrom(tomorrow);
@@ -72,15 +69,7 @@ test.describe('Trip Dates', () => {
       });
 
       await test.step('A future date should not be accepted', async () => {
-        await tripDepartureDatePage.expectOnPage();
-        await expect(
-          tripDepartureDatePage.common.errorSummary(),
-          `Error summary to contain text ${errorMessages.tripDates.futureDeparture}`
-        ).toContainText(errorMessages.tripDates.futureDeparture);
-        await expect(
-          tripDepartureDatePage.common.errorMessage(),
-          `Error message to contain text ${errorMessages.tripDates.futureDeparture}`
-        ).toContainText(errorMessages.tripDates.futureDeparture);
+        await expectDateError(tripDepartureDatePage, errorMessages.tripDates.futureDeparture);
       });
     }
   );
@@ -91,16 +80,10 @@ test.describe('Trip Dates', () => {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-26' }
     },
-    async ({ createdRecords, catchRecordFlow, tripDatePage, tripDepartureDatePage, tripReturnDatePage }) => {
+    async ({ tripDepartureDatePage, tripReturnDatePage }) => {
       const referenceDate = new Date();
       const departureDate = daysAgo(2, referenceDate);
       const earlierReturnDate = daysAgo(3, referenceDate);
-
-      await test.step('My trip did not start and finish today', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
-        await tripDatePage.selectSameDate(false);
-        await tripDatePage.clickSaveAndContinue();
-      });
 
       await test.step('I have entered a departure date', async () => {
         await tripDepartureDatePage.enterDateFrom(departureDate);
@@ -113,15 +96,7 @@ test.describe('Trip Dates', () => {
       });
 
       await test.step('The return date should not be before the departure date', async () => {
-        await tripReturnDatePage.expectOnPage();
-        await expect(
-          tripReturnDatePage.common.errorSummary(),
-          `Error summary to contain text ${errorMessages.tripDates.returnBeforeDeparture}`
-        ).toContainText(errorMessages.tripDates.returnBeforeDeparture);
-        await expect(
-          tripReturnDatePage.common.errorMessage(),
-          `Error message to contain text ${errorMessages.tripDates.returnBeforeDeparture}`
-        ).toContainText(errorMessages.tripDates.returnBeforeDeparture);
+        await expectDateError(tripReturnDatePage, errorMessages.tripDates.returnBeforeDeparture);
       });
     }
   );

@@ -10,15 +10,15 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
  */
 export class CheckAnswersPage extends BasePage {
   public readonly pageHeading = (): Locator =>
-    this.page.getByRole('heading', { name: 'Check your details', exact: true });
+    this.page.getByRole('heading', { name: this.t('checkAnswers.heading'), exact: true });
 
   // Shown instead of "Check your details" when reviewing changes to a submitted record
   public readonly amendmentHeading = (vesselName: string): Locator =>
-    this.page.getByRole('heading', { level: 1, name: `Edit catch record for ${vesselName}` });
+    this.page.getByRole('heading', { level: 1, name: this.t('checkAnswers.amendmentHeading', { vesselName }) });
 
   public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.page.locator('main'), key);
 
-  public readonly summaryValue = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__value');
+  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.page.locator('main'), key);
 
   public readonly changeLink = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__actions a');
 
@@ -35,32 +35,41 @@ export class CheckAnswersPage extends BasePage {
   public readonly gearSummaryValue = (gearName: string, key: string): Locator =>
     this.summaryValueIn(this.gearSection(gearName), key);
 
-  // Species regions share the species name, so narrow them by the gear named in their weight change links
+  public readonly gearSummaryChangeLink = (gearName: string, key: string): Locator =>
+    this.summaryRowIn(this.gearSection(gearName), key).locator('.govuk-summary-list__actions a');
+
+  // Multi-gear summaries append ", caught with <gear>" to the species region heading; filter by gear in the change link
   public readonly speciesSection = (speciesName: string, gearName: string): Locator =>
-    this.page.getByRole('region', { name: speciesName, exact: true }).filter({
+    this.page.getByRole('region', { name: new RegExp(`^${escapeRegExp(speciesName)}(?:\\s*,|$)`) }).filter({
       has: this.page.getByRole('link', {
-        name: new RegExp(`^Change weight .* for ${escapeRegExp(speciesName)}, ${escapeRegExp(gearName)}$`)
+        name: new RegExp(
+          `^${escapeRegExp(this.t('checkAnswers.changeWeightPrefix'))} .* ${escapeRegExp(this.t('checkAnswers.changeWeightForConnector'))} ${escapeRegExp(speciesName)}, ${escapeRegExp(gearName)}$`
+        )
       })
     });
 
   public readonly speciesSummaryValue = (speciesName: string, gearName: string, key: string): Locator =>
     this.summaryValueIn(this.speciesSection(speciesName, gearName), key);
 
+  public readonly speciesSummaryChangeLink = (speciesName: string, gearName: string, key: string): Locator =>
+    this.summaryRowIn(this.speciesSection(speciesName, gearName), key).locator('.govuk-summary-list__actions a');
+
   public readonly notLandedSummary = (): Locator =>
     this.page.locator('.govuk-summary-list').filter({
-      has: this.page.locator('.govuk-summary-list__key', { hasText: 'Catch kept onboard or in keep pots' })
+      has: this.page.locator('.govuk-summary-list__key', { hasText: this.t('checkAnswers.notLandedSummaryKey') })
     });
 
   public readonly notLandedValue = (key: string): Locator => this.summaryValueIn(this.notLandedSummary(), key);
 
   public readonly declarationWarning = (): Locator => this.page.locator('.govuk-warning-text');
 
+  public readonly declarationCheckbox = (): Locator => this.page.locator('#confirmAccurate');
+
   public readonly submitButton = (): Locator =>
-    this.page.getByRole('button', { name: 'Accept and submit trip details' });
+    this.page.getByRole('button', { name: this.t('checkAnswers.acceptAndSubmit') });
 
   async getSummaryValueText(key: string): Promise<string> {
-    const text = await this.summaryValue(key).textContent();
-    return text ? text.trim() : '';
+    return this.textOf(this.summaryValue(key));
   }
 
   async clickChangeLinkFor(key: string) {
@@ -68,6 +77,9 @@ export class CheckAnswersPage extends BasePage {
   }
 
   async clickAcceptAndSubmit() {
+    if (await this.declarationCheckbox().isVisible()) {
+      await this.declarationCheckbox().check();
+    }
     await this.submitButton().click();
   }
 }

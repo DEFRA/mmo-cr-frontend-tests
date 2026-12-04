@@ -1,6 +1,8 @@
-import { expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
+import { devices, expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
 import { allure } from 'allure-playwright';
 import { SigninPage } from '../pages/account/sign-in.page';
+import { ForgottenPasswordPage } from '../pages/account/forgottenPasswordPage';
+import { ForgottenPasswordCodePage } from '../pages/account/forgottenPasswordCodePage';
 import { HomePage } from '../pages/account/homePage';
 import { RecordsPage } from '../pages/records/recordsPage';
 import { DraftRecordPage } from '../pages/records/draftRecordPage';
@@ -31,6 +33,7 @@ import { AccountPage } from '../pages/account/accountPage';
 import { RemoveGearPage } from '../pages/gears/removeGearPage';
 import { RemovePortPage } from '../pages/ports/removePortPage';
 import { withSteps } from '../utils/withSteps';
+import { type AppLanguage, createTestI18n, type TestI18n } from '../utils/i18n';
 import {
   ensureAuthStorageFile,
   getAuthFilePath,
@@ -44,21 +47,37 @@ import { GearFlow } from '../tests/ui/helpers/gearFlow';
 import { SpeciesFlow } from '../tests/ui/helpers/speciesFlow';
 import { FavouritesFlow } from '../tests/ui/helpers/favouritesFlow';
 import { SpeciesNotLandedPage } from '../pages/catch-record/speciesNotLandedPage';
-import { CatchRecordFlow, type Favourites, noFavourites } from '../tests/ui/helpers/catchRecordFlow';
+import {
+  CatchRecordFlow,
+  emptyResolvedFavourites,
+  type Favourites,
+  noFavourites,
+  type ResolvedFavourites
+} from '../tests/ui/helpers/catchRecordFlow';
 
 const pageObject =
-  <T>(PageObjectClass: new (page: Page) => T) =>
-  async ({ page }: { page: Page }, use: (pageObject: T) => Promise<void>) => {
-    await use(new PageObjectClass(page));
+  <T>(PageObjectClass: new (page: Page, i18n: TestI18n) => T) =>
+  async ({ page, i18n }: { page: Page; i18n: TestI18n }, use: (pageObject: T) => Promise<void>) => {
+    await use(new PageObjectClass(page, i18n));
   };
 
 type CatchRecordSessionFixtures = {
+  // When true, emulates a mobile device viewport, touch support, and user agent (e.g. test.use(mobile))
+  isMobileView: boolean;
+  // Initial UI language for the test's isolated i18next instance; defaults to English
+  language: AppLanguage;
   // Optional named test account from .env (e.g. test.use(user1)); defaults to worker parallelIndex account
   testUser: string | undefined;
   // Favourites the account needs for the test; set per describe block with test.use({ testFavourites })
   testFavourites: Favourites;
+  // When true, reuses already-saved account favourites first and skips adding duplicates
+  reuseExistingFavourites: boolean;
   // Favourites that must not be saved during the test; removed at sign-in and restored afterwards
   absentFavourites: Favourites;
+  // Internal session state shared between createdRecords and accountFavourites
+  catchRecordSession: { createdRecords: string[]; favourites: ResolvedFavourites };
+  // Active favourites resolved for the test (reusing existing ones when reuseExistingFavourites is true)
+  accountFavourites: ResolvedFavourites;
   // Signs in and prepares favourites; afterwards deletes the test's drafts and restores the favourites it changed
   createdRecords: string[];
   // Records environment/project parameters for Allure reports
@@ -66,8 +85,11 @@ type CatchRecordSessionFixtures = {
 };
 
 type CommonFixtures = CatchRecordSessionFixtures & {
+  i18n: TestI18n;
   testAccount: TestAccount | undefined;
   signInPage: SigninPage;
+  forgottenPasswordPage: ForgottenPasswordPage;
+  forgottenPasswordCodePage: ForgottenPasswordCodePage;
   homePage: HomePage;
   recordsPage: RecordsPage;
   draftRecordPage: DraftRecordPage;
@@ -110,8 +132,32 @@ export const user1 = user('user1');
 export const user2 = user('user2');
 export const user3 = user('user3');
 export const user4 = user('user4');
+export const mobile = { isMobileView: true } as const;
+
+const getMobileDevice = (browserName: string) =>
+  browserName === 'webkit' ? devices['iPhone 17 Pro'] : devices['Pixel 10 Pro XL'];
 
 export const test = base.extend<CommonFixtures>({
+  isMobileView: [false, { option: true }],
+  viewport: async ({ viewport, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).viewport : viewport);
+  },
+  hasTouch: async ({ hasTouch, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).hasTouch : hasTouch);
+  },
+  isMobile: async ({ isMobile, isMobileView, browserName }, use) => {
+    await use(isMobileView && browserName !== 'firefox' ? getMobileDevice(browserName).isMobile : isMobile);
+  },
+  deviceScaleFactor: async ({ deviceScaleFactor, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).deviceScaleFactor : deviceScaleFactor);
+  },
+  userAgent: async ({ userAgent, isMobileView, browserName }, use) => {
+    await use(isMobileView ? getMobileDevice(browserName).userAgent : userAgent);
+  },
+  language: ['en', { option: true }],
+  i18n: async ({ language }, use) => {
+    await use(await createTestI18n(language));
+  },
   testUser: [undefined, { option: true }],
   storageState: async ({ testUser }, use, testInfo) => {
     const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
@@ -176,19 +222,28 @@ export const test = base.extend<CommonFixtures>({
     }
   },
   testFavourites: [noFavourites, { option: true }],
+  reuseExistingFavourites: [false, { option: true }],
   absentFavourites: [noFavourites, { option: true }],
-  createdRecords: async ({ navigationFlow, catchRecordFlow, testFavourites, absentFavourites }, use) => {
+  catchRecordSession: async (
+    { navigationFlow, catchRecordFlow, testFavourites, reuseExistingFavourites, absentFavourites },
+    use
+  ) => {
     const createdRecords: string[] = [];
+    let activeFavourites: ResolvedFavourites = emptyResolvedFavourites;
     let addedFavourites: Favourites = noFavourites;
     let removedFavourites: Favourites = noFavourites;
 
     await base.step('Setup: I am signed in with the test favourites saved', async () => {
       await navigationFlow.signIn();
-      addedFavourites = await catchRecordFlow.ensureFavourites(testFavourites);
+      const prepared = await catchRecordFlow.prepareFavourites(testFavourites, {
+        reuseExisting: reuseExistingFavourites
+      });
+      activeFavourites = prepared.active;
+      addedFavourites = prepared.added;
       removedFavourites = await catchRecordFlow.removeSavedFavourites(absentFavourites);
     });
 
-    await use(createdRecords);
+    await use({ createdRecords, favourites: activeFavourites });
 
     // Each step runs even if an earlier one fails, so one broken clean-up does not leave the rest behind
     await base.step('Teardown: Clean up created drafts and restore favourites', async () => {
@@ -208,12 +263,19 @@ export const test = base.extend<CommonFixtures>({
       if (failures.length > 0) throw failures[0];
     });
   },
+  createdRecords: async ({ catchRecordSession }, use) => {
+    await use(catchRecordSession.createdRecords);
+  },
+  accountFavourites: async ({ catchRecordSession }, use) => {
+    await use(catchRecordSession.favourites);
+  },
   navigationFlow: async (
     {
       testUser,
       testAccount,
       homePage,
       signInPage,
+      forgottenPasswordPage,
       accountPage,
       recordsPage,
       speciesSelectionPage,
@@ -239,6 +301,7 @@ export const test = base.extend<CommonFixtures>({
           {
             homePage,
             signInPage,
+            forgottenPasswordPage,
             accountPage,
             recordsPage,
             speciesSelectionPage,
@@ -302,7 +365,8 @@ export const test = base.extend<CommonFixtures>({
       checkAnswersPage,
       draftRecordPage,
       navigationFlow,
-      favouritesFlow
+      favouritesFlow,
+      i18n
     },
     use
   ) => {
@@ -327,13 +391,16 @@ export const test = base.extend<CommonFixtures>({
             draftRecordPage
           },
           navigationFlow,
-          favouritesFlow
+          favouritesFlow,
+          i18n
         )
       )
     );
   },
   speciesNotLandedPage: pageObject(SpeciesNotLandedPage),
   signInPage: pageObject(SigninPage),
+  forgottenPasswordPage: pageObject(ForgottenPasswordPage),
+  forgottenPasswordCodePage: pageObject(ForgottenPasswordCodePage),
   homePage: pageObject(HomePage),
   recordsPage: pageObject(RecordsPage),
   draftRecordPage: pageObject(DraftRecordPage),

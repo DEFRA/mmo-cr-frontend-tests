@@ -6,43 +6,23 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
-import type { FavouritesFlow } from '../helpers/favouritesFlow';
+import { type Favourites } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas } from '../../../test-data/testData';
 
+const absentFavourites: Favourites = {
+  ports: [ports.first],
+  gears: [gears.pots.name],
+  species: [catchSpecies.cod.name]
+};
+
 test.describe('Account details and selections', () => {
-  let accountReadyForCleanup = false;
-
-  const removeAccountSelections = async (favouritesFlow: FavouritesFlow): Promise<void> => {
-    await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-    await favouritesFlow.removeGearFromAccount(gears.pots.name);
-    await favouritesFlow.removePortFromAccount(ports.first);
-  };
-
-  test.beforeEach(async ({ navigationFlow, favouritesFlow }) => {
-    test.slow();
-    accountReadyForCleanup = false;
-    await navigationFlow.signInAndOpenAccount({
-      requiredCredentialsMessage: 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD are required for account UI tests'
-    });
-    accountReadyForCleanup = true;
-    await removeAccountSelections(favouritesFlow);
-  });
-
-  test.afterEach(async ({ navigationFlow, favouritesFlow, catchRecordFlow }) => {
-    if (!accountReadyForCleanup) return;
-
-    try {
-      await catchRecordFlow.deleteCreatedDrafts();
-    } finally {
-      await navigationFlow.openAccount();
-      await removeAccountSelections(favouritesFlow);
-    }
-  });
+  test.use({ absentFavourites });
 
   test(
     'Displays account details, manages selections and offers them in a catch-record journey',
     { tag: ['@ui', '@regression', '@account'] },
     async ({
+      createdRecords,
       accountPage,
       favouritesFlow,
       navigationFlow,
@@ -51,6 +31,9 @@ test.describe('Account details and selections', () => {
       gearSelectionPage,
       speciesSelectionPage
     }) => {
+      test.slow();
+      void createdRecords;
+
       const originalSpecies = await accountPage.getSpeciesCaught();
       const originalGear = await accountPage.getGearOnboardText();
       const originalPorts = await accountPage.getPortsUsed();
@@ -84,18 +67,8 @@ test.describe('Account details and selections', () => {
 
       await test.step('I add species, gear and a port to my account', async () => {
         await favouritesFlow.addSpeciesToAccount(catchSpecies.cod.name);
-        await expect(
-          accountPage.speciesCaughtValue(),
-          `Species caught includes ${catchSpecies.cod.name}`
-        ).toContainText(catchSpecies.cod.name);
-
         await favouritesFlow.addGearToAccount(gears.pots.name);
-        await expect(accountPage.gearOnboardValue(), `Gear onboard includes ${gears.pots.name}`).toContainText(
-          gears.pots.name
-        );
-
         await favouritesFlow.addPortToAccount(ports.first);
-        await expect(accountPage.portsUsedValue(), `Ports used includes ${ports.first}`).toContainText(ports.first);
       });
 
       await test.step('My account selections are available in a new catch-record journey', async () => {
@@ -128,21 +101,8 @@ test.describe('Account details and selections', () => {
         await navigationFlow.openAccount();
 
         await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-        await expect(
-          accountPage.speciesCaughtValue(),
-          `Species caught no longer includes ${catchSpecies.cod.name}`
-        ).not.toContainText(catchSpecies.cod.name);
-
         await favouritesFlow.removeGearFromAccount(gears.pots.name);
-        await expect(
-          accountPage.gearOnboardValue(),
-          `Gear onboard no longer includes ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
-
         await favouritesFlow.removePortFromAccount(ports.first);
-        await expect(accountPage.portsUsedValue(), `Ports used no longer includes ${ports.first}`).not.toContainText(
-          ports.first
-        );
 
         await expect(accountPage.getSpeciesCaught(), 'Species caught restored to original').resolves.toEqual(
           originalSpecies
