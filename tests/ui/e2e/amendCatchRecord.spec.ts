@@ -201,7 +201,7 @@ test.describe('Amend Catch Record', () => {
       await test.step('The latest changes should be shown', async () => {
         await recordsPage.openRecord(reference);
         await expect(
-          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.amendmentReturnDate),
           `Submitted return date to be ${reviewDate(secondAmendedDate)}`
         ).toHaveText(reviewDate(secondAmendedDate));
       });
@@ -242,7 +242,7 @@ test.describe('Amend Catch Record', () => {
       await test.step('The submitted record should still show the original return date', async () => {
         await recordsPage.openRecord(reference);
         await expect(
-          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.amendmentReturnDate),
           `Submitted return date to remain ${reviewDate(record.tripDates.returnDate)}`
         ).toHaveText(reviewDate(record.tripDates.returnDate));
       });
