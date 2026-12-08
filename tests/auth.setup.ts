@@ -6,10 +6,10 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { test as setup } from '../fixtures/commonfixture';
+import { expect, test as setup } from '../fixtures/commonfixture';
 import { getAuthFilePath, getConfiguredTestAccounts } from '../utils/testAccounts';
 
-const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
+const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
 const configuredAccounts = getConfiguredTestAccounts();
 
 setup.use({ storageState: { cookies: [], origins: [] } });
@@ -37,6 +37,14 @@ if (configuredAccounts.length === 0) {
 
         await navigationFlow.openSignIn();
         await signInPage.login(account.email, account.password);
+        await expect(
+          recordsPage.pageHeading().or(signInPage.errorSummary()),
+          `Expected records page or sign-in error summary for ${account.id}`
+        ).toBeVisible();
+        if (await signInPage.errorSummary().isVisible()) {
+          const errorText = (await signInPage.errorSummary().innerText()).trim();
+          throw new Error(`Authentication setup failed for "${account.id}" at ${page.url()}: ${errorText}`);
+        }
         await recordsPage.expectOnPage();
         await page.context().storageState({ path: authFile });
       }
