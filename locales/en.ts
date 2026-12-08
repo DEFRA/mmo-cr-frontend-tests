@@ -124,7 +124,10 @@ export const en = {
   draftRecord: {
     heading: 'What do you want to do with your draft record?',
     completeCatchRecord: 'Complete catch record',
-    deleteCatchRecord: 'Delete catch record'
+    deleteCatchRecord: 'Delete catch record',
+    errors: {
+      selectionRequired: 'Select what you want to do with this draft record'
+    }
   },
   submittedRecord: {
     headingPrefix: 'Catch record for',
@@ -138,7 +141,11 @@ export const en = {
     }
   },
   selectVessel: {
-    heading: 'Which vessel did you use?'
+    heading: 'Which vessel did you use?',
+    errors: {
+      vesselRequired: 'Select the vessel you used on this trip',
+      cannotChangeVessel: 'You cannot change vessel for this record'
+    }
   },
   tripDate: {
     heading: 'Did your trip start and finish today?',
@@ -180,6 +187,7 @@ export const en = {
     measurementsPrefix: 'Enter the measurements for',
     measurementsForGear: 'Enter the measurements for {{gearName}}',
     errors: {
+      selectionRequired: 'Select the gear used on this trip',
       unapproved: 'Select the gear you want to add',
       noneSelected: 'Select the gear you want to add',
       missingGearDimension: 'Enter the gear dimension by length or width of the gear',
@@ -202,6 +210,7 @@ export const en = {
     headingPrefix: 'Select the statistical sub area where the majority of your catch was caught using',
     otherOption: 'Other',
     errors: {
+      required: 'Select a statistical subrectangle',
       invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
     }
   },
@@ -225,11 +234,17 @@ export const en = {
   catchNotLanded: {
     heading: 'Is there any catch you won’t be landing straight away?',
     yes: 'Yes',
-    no: 'No'
+    no: 'No',
+    errors: {
+      selectionRequired: 'Select whether any catch from this trip will not be landed straight away'
+    }
   },
   speciesNotLanded: {
     heading: 'Which species from this trip are you not landing straight away?',
-    weightKeptOnboardLabel: 'Weight above minimum size kept onboard or in keep pots (kg)'
+    weightKeptOnboardLabel: 'Weight above minimum size kept onboard or in keep pots (kg)',
+    errors: {
+      weightRequired: 'Enter the weight above minimum size kept onboard or in keep pots in kilograms'
+    }
   },
   checkAnswers: {
     heading: 'Check your details',
@@ -237,6 +252,9 @@ export const en = {
     changeWeightPrefix: 'Change weight',
     changeWeightForConnector: 'for',
     notLandedSummaryKey: 'Catch kept onboard or in keep pots',
+    declarationText: 'By submitting this record you agree that the information you have given is complete and correct',
+    warningText:
+      'By submitting your catch record you are confirming the weight of fish you have landed. Please be aware that fishing authorities may take action in respect of inaccurate catch recording.',
     acceptAndSubmit: 'Accept and submit trip details',
     summaryKeys: {
       vessel: 'Vessel',
@@ -249,6 +267,8 @@ export const en = {
       gearType: 'Gear used',
       speciesCaught: 'Species caught',
       weightRetained: 'Weight above minimum size retained (kg)',
+      potsHauled: 'Total number of pots or traps hauled during the trip',
+      potsInWater: 'Total number of pots or traps left in the water at the end of the trip',
       notLanded: 'Catch kept onboard or in keep pots',
       notLandedSpecies: 'Species',
       weightKeptOnboard: 'Weight above minimum size kept onboard or in keep pots (kg)'
