@@ -6,7 +6,7 @@
  */
 
 import { searchTermFor } from '../utils/search';
-import { readSelection, selectionEnv } from './referenceDataSelection';
+import { readSelection, type SelectedGears, type SelectedSpecies, selectionEnv } from './referenceDataSelection';
 
 export const vessels = {
   testVessel: readSelection<string>(selectionEnv.vessel) ?? 'ACHILLES'
@@ -30,35 +30,57 @@ export const ports = {
   }
 };
 
-// Random gear for catalogue search tests only; tests that depend on a gear's measurements use the named gears below
-const searchableGear = readSelection<string>(selectionEnv.gear) ?? 'Traps (not specified)';
+// Used when the reference data API is unavailable
+const fallbackGears: SelectedGears = {
+  searchable: 'Traps (not specified)',
+  pots: 'Pots',
+  traps: 'Traps (not specified)',
+  seineNets: 'Seine nets (not specified)',
+  setLonglines: 'Set longlines',
+  trollingLines: 'Trolling lines'
+};
 
-// Display names ("<common name> (<FAO code>)") of random species whose search terms drive the species search tests
-const selectedSpecies = readSelection<[string, string]>(selectionEnv.species);
+const selectedGears: SelectedGears = {
+  ...fallbackGears,
+  ...readSelection<Partial<SelectedGears>>(selectionEnv.gears)
+};
+
+// Used when the reference data API is unavailable
+const fallbackSpecies = {
+  cod: { name: 'Atlantic cod (COD)', code: 'COD' },
+  mackerel: { name: 'Atlantic mackerel (MAC)', code: 'MAC' },
+  shads: { name: 'Allis and twaite shads (SHD)', code: 'SHD' }
+};
+
+const selectedSpecies = readSelection<Partial<SelectedSpecies>>(selectionEnv.species);
+const codSpecies = selectedSpecies?.cod ?? fallbackSpecies.cod;
+const mackerelSpecies = selectedSpecies?.mackerel ?? fallbackSpecies.mackerel;
+const shadsSpecies = selectedSpecies?.shads ?? fallbackSpecies.shads;
+const [firstSpeciesSearch, secondSpeciesSearch] = selectedSpecies?.searchTerms ?? [];
 
 export const gears = {
   searchable: {
-    name: searchableGear,
-    searchTerm: searchTermFor(searchableGear)
+    name: selectedGears.searchable,
+    searchTerm: searchTermFor(selectedGears.searchable)
   },
   pots: {
-    name: 'Pots',
+    name: selectedGears.pots,
     gearDimension: '45',
-    searchTerm: 'pot',
-    typedSearchTerm: 'Pot'
+    searchTerm: selectedGears.pots.slice(0, 3).toLowerCase(),
+    typedSearchTerm: selectedGears.pots.slice(0, 3)
   },
   traps: {
-    name: 'Traps (not specified)'
+    name: selectedGears.traps
   },
   seineNets: {
-    name: 'Seine nets (not specified)',
-    searchTerm: 'se'
+    name: selectedGears.seineNets,
+    searchTerm: searchTermFor(selectedGears.seineNets)
   },
   setLonglines: {
-    name: 'Set longlines'
+    name: selectedGears.setLonglines
   },
   trollingLines: {
-    name: 'Trolling lines'
+    name: selectedGears.trollingLines
   },
   unapproved: 'Not a catalogue gear',
   measurements: {
@@ -70,29 +92,29 @@ export const gears = {
 
 export const catchSpecies = {
   cod: {
-    name: 'Atlantic cod (COD)',
-    code: 'COD',
+    name: codSpecies.name,
+    code: codSpecies.code,
     weight: '100'
   },
   codWithTrollingLines: {
-    name: 'Atlantic cod (COD)',
-    code: 'COD',
+    name: codSpecies.name,
+    code: codSpecies.code,
     weight: '50'
   },
   mackerel: {
-    name: 'Atlantic mackerel (MAC)',
-    code: 'MAC',
+    name: mackerelSpecies.name,
+    code: mackerelSpecies.code,
     weight: '50'
   },
   shads: {
-    name: 'Allis and twaite shads (SHD)',
-    code: 'SHD',
+    name: shadsSpecies.name,
+    code: shadsSpecies.code,
     weight: '25'
   },
   unapprovedPrefix: 'Not an approved species',
   searchTerms: {
-    first: selectedSpecies ? searchTermFor(selectedSpecies[0]) : 'at',
-    second: selectedSpecies ? searchTermFor(selectedSpecies[1]) : 'ha'
+    first: firstSpeciesSearch ? searchTermFor(firstSpeciesSearch) : 'at',
+    second: secondSpeciesSearch ? searchTermFor(secondSpeciesSearch) : 'ha'
   },
   weights: {
     aboveMinimum: '5',

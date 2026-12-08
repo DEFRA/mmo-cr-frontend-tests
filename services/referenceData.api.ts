@@ -35,12 +35,29 @@ export type ReferencePort = {
 
 export type ReferencePortsResponse = ReferenceDataResponse<'ports', ReferencePort>;
 
+export type ReferenceGearMeasurement = {
+  id: string;
+  code: string;
+  name: string;
+  unit: string;
+  dataType: string;
+  minValue: number | null;
+  maxValue: number | null;
+};
+
+export type ReferenceGearCategory = {
+  id: string;
+  code: string;
+  name: string;
+};
+
 export type ReferenceGearCharacteristic = {
   id: string;
   characteristicId: string;
   fixed: boolean;
   required: boolean;
   vesselLengthApplicability: string[];
+  measurement?: ReferenceGearMeasurement;
 };
 
 export type ReferenceGear = {
@@ -52,6 +69,7 @@ export type ReferenceGear = {
   pairFishing: boolean;
   applicableCharacteristics: ReferenceGearCharacteristic[];
   active: boolean;
+  category?: ReferenceGearCategory;
 };
 
 export type ReferenceGearsResponse = ReferenceDataResponse<'gears', ReferenceGear>;

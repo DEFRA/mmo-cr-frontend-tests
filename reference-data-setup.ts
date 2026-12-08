@@ -1,7 +1,7 @@
 /**
  * Global setup that calls the reference data service and picks random test data for this run:
- * the vessel (`vessels.testVessel`), five distinct ports (`ports`), a catalogue-search gear (`gears.searchable`)
- * and the species search terms (`catchSpecies.searchTerms`) in test-data/testData.ts.
+ * the vessel (`vessels.testVessel`), five distinct ports (`ports`), the gears (`gears`)
+ * and the species (`catchSpecies`) in test-data/testData.ts.
  * Each falls back to the static values in testData.ts when the API cannot be reached.
  *
  * @author Randhir Patel
@@ -9,9 +9,13 @@
  */
 import { request } from '@playwright/test';
 import { createApiContext } from './services/apiContext';
-import { ReferenceDataApi, type ReferenceDatasetName } from './services/referenceData.api';
-import { gears } from './test-data/testData';
-import { selectedPortsCount, selectionEnv } from './test-data/referenceDataSelection';
+import { ReferenceDataApi, type ReferenceDatasetName, type ReferenceGear } from './services/referenceData.api';
+import {
+  type SelectedGears,
+  type SelectedSpecies,
+  selectedPortsCount,
+  selectionEnv
+} from './test-data/referenceDataSelection';
 import { searchTermFor } from './utils/search';
 
 type Selection = { env: string; value: unknown; log: string };
@@ -110,55 +114,112 @@ const selectPorts = async (api: ReferenceDataApi): Promise<Selection | undefined
   };
 };
 
-const selectGear = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
+const fixedMeasurementCodes = (gear: ReferenceGear): string[] =>
+  gear.applicableCharacteristics
+    .filter((characteristic) => characteristic.fixed)
+    .map((characteristic) => characteristic.measurement?.code)
+    .filter((code): code is string => Boolean(code));
+
+const hasExactFixedMeasurements = (gear: ReferenceGear, expectedCodes: string[]): boolean => {
+  const codes = fixedMeasurementCodes(gear);
+  return codes.length === expectedCodes.length && expectedCodes.every((code) => codes.includes(code));
+};
+
+const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
   const items = await fetchItems(api, 'gears');
   if (!items) return undefined;
 
-  // Named gears are kept for measurement-specific tests and may already be saved as favourites
-  const namedGears = Object.values(gears).flatMap((gear) =>
-    typeof gear === 'object' && 'name' in gear && gear !== gears.searchable ? [gear.name] : []
-  );
-  const searchable = searchableNames(items.filter((gear) => gear.active).map((gear) => gear.name)).filter(
-    (name) => !namedGears.includes(name)
-  );
-  const gear = pickRandom(searchable);
+  const activeGears = items.filter((gear) => gear.active);
+  const searchableSet = new Set(searchableNames(activeGears.map((gear) => gear.name)));
+  const searchableGears = activeGears.filter((gear) => searchableSet.has(gear.name));
+  const used = new Set<string>();
 
-  if (!gear) {
-    console.warn('No searchable gears found; using the static searchable gear from testData.ts');
+  const take = (pool: ReferenceGear[], fallbackPool: ReferenceGear[] = activeGears): ReferenceGear | undefined => {
+    const chosen =
+      pickRandom(pool.filter((gear) => !used.has(gear.name))) ??
+      pickRandom(fallbackPool.filter((gear) => !used.has(gear.name)));
+    if (chosen) used.add(chosen.name);
+    return chosen;
+  };
+
+  // Pots is used by traps trip-details and GN measurement tests; seineNets requires GM + ME fixed measurements
+  const pots = take(
+    searchableGears.filter((gear) => gear.category?.code === 'TRAPS' && hasExactFixedMeasurements(gear, ['GN'])),
+    activeGears.filter((gear) => gear.code === 'FPO')
+  );
+  const seineNets = take(
+    searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME'])),
+    activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME']))
+  );
+  const traps = take(
+    searchableGears.filter((gear) => gear.applicableCharacteristics.every((characteristic) => !characteristic.fixed)),
+    activeGears.filter((gear) => gear.applicableCharacteristics.every((characteristic) => !characteristic.fixed))
+  );
+  const setLonglines = take(searchableGears);
+  const trollingLines = take(searchableGears);
+  const searchable = take(searchableGears);
+
+  if (!pots || !traps || !seineNets || !setLonglines || !trollingLines || !searchable) {
+    console.warn('Not enough active gears found; using the static gears from testData.ts');
     return undefined;
   }
 
-  return { env: selectionEnv.gear, value: gear, log: `searchable gear (${searchable.length} searchable): ${gear}` };
+  const value: SelectedGears = {
+    searchable: searchable.name,
+    pots: pots.name,
+    traps: traps.name,
+    seineNets: seineNets.name,
+    setLonglines: setLonglines.name,
+    trollingLines: trollingLines.name
+  };
+
+  return {
+    env: selectionEnv.gears,
+    value,
+    log: `gears (${searchableGears.length} searchable): pots=${pots.name}, traps=${traps.name}, seineNets=${seineNets.name}, setLonglines=${setLonglines.name}, trollingLines=${trollingLines.name}, searchable=${searchable.name}`
+  };
 };
 
 const selectSpecies = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
   const items = await fetchItems(api, 'species');
   if (!items) return undefined;
 
-  const names = items.flatMap((species) => {
+  const entries = items.flatMap((species) => {
     const commonName = species.commonNames.find((name) => name.countryCode === 'GBR')?.name;
-    return species.active && commonName ? [`${commonName} (${species.faoCode})`] : [];
+    return species.active && commonName ? [{ name: `${commonName} (${species.faoCode})`, code: species.faoCode }] : [];
   });
+  const names = entries.map((entry) => entry.name);
   const lowerNames = names.map((name) => name.toLowerCase());
   const substringCounts = indexTwoCharSubstrings(lowerNames);
+  const searchableSet = new Set(searchableNames(names));
+  const searchableEntries = shuffle(entries.filter((entry) => searchableSet.has(entry.name)));
+
+  const [cod, mackerel, shads] = searchableEntries;
 
   // The tests pick a different species for the second search term, so it must match at least two species
-  const first = pickRandom(names);
+  const first = pickRandom(searchableEntries)?.name ?? pickRandom(names);
   const firstTerm = first ? searchTermFor(first).toLowerCase() : undefined;
   const second = shuffle(names).find((name) => {
     const term = searchTermFor(name);
     return term.toLowerCase() !== firstTerm && countTermMatches(substringCounts, lowerNames, term) >= 2;
   });
 
-  if (!first || !second) {
-    console.warn('Not enough active species found; using the static species search terms from testData.ts');
+  if (!cod || !mackerel || !shads || !first || !second) {
+    console.warn('Not enough active species found; using the static species from testData.ts');
     return undefined;
   }
 
+  const value: SelectedSpecies = {
+    cod,
+    mackerel,
+    shads,
+    searchTerms: [first, second]
+  };
+
   return {
     env: selectionEnv.species,
-    value: [first, second],
-    log: `species search terms: "${searchTermFor(first)}" (${first}), "${searchTermFor(second)}" (${second})`
+    value,
+    log: `species (${searchableEntries.length} searchable): cod=${cod.name}, mackerel=${mackerel.name}, shads=${shads.name}; search terms: "${searchTermFor(first)}" (${first}), "${searchTermFor(second)}" (${second})`
   };
 };
 
@@ -179,7 +240,7 @@ export default async function selectReferenceData(): Promise<void> {
   const api = new ReferenceDataApi(apiRequest);
 
   try {
-    const selections = await Promise.all([selectVessel(api), selectPorts(api), selectGear(api), selectSpecies(api)]);
+    const selections = await Promise.all([selectVessel(api), selectPorts(api), selectGears(api), selectSpecies(api)]);
 
     for (const selection of selections) {
       if (!selection) continue;
