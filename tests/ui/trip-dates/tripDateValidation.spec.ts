@@ -255,7 +255,7 @@ test.describe('Trip date validation', () => {
 
 test.describe('Changing same-day trip answer after entering multi-day dates', () => {
   test.use({
-    testFavourites: { ports: [ports.first], gears: [gears.pots.name], species: [catchSpecies.cod.name] },
+    testFavourites: { ports: [ports.first], gears: [gears.setLonglines.name], species: [catchSpecies.cod.name] },
     reuseExistingFavourites: true
   });
 

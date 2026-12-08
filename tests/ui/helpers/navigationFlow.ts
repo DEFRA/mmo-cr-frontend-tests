@@ -233,7 +233,7 @@ export class NavigationFlow {
   }
 
   // Selects a favourite gear on gear selection (adding it only if absent), which opens the map for that gear
-  async selectGearForMap(gearName = gears.pots.name): Promise<void> {
+  async selectGearForMap(gearName = gears.setLonglines.name): Promise<void> {
     await this.selectOrAddGear(gearName);
     await this.pages.statisticalAreaPage.expectOnPage();
   }

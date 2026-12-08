@@ -11,7 +11,7 @@ import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../
 
 const testFavourites: Favourites = {
   ports: [ports.first],
-  gears: [gears.pots.name, gears.trollingLines.name],
+  gears: [gears.setLonglines.name, gears.trollingLines.name],
   species: [catchSpecies.cod.name]
 };
 

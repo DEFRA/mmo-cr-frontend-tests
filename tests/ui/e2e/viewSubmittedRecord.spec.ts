@@ -11,7 +11,7 @@ import { areas, catchSpecies, checkAnswers, gears, ports, recordStatuses, vessel
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
 

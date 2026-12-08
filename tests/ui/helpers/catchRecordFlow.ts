@@ -237,13 +237,7 @@ export class CatchRecordFlow {
       reuseExisting,
       (gear) => this.favouritesFlow.addGearToAccount(gear),
       {
-        fallbackPool: [
-          gears.pots.name,
-          gears.trollingLines.name,
-          gears.setLonglines.name,
-          gears.seineNets.name,
-          gears.traps.name
-        ]
+        fallbackPool: [gears.setLonglines.name, gears.trollingLines.name, gears.seineNets.name, gears.traps.name]
       }
     );
     const speciesResult = await this.resolveKind(

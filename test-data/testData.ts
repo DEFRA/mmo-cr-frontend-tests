@@ -33,10 +33,10 @@ export const ports = {
 // Used when the reference data API is unavailable
 const fallbackGears: SelectedGears = {
   searchable: 'Traps (not specified)',
-  pots: 'Pots',
   traps: 'Traps (not specified)',
   seineNets: 'Seine nets (not specified)',
   setLonglines: 'Set longlines',
+  setLonglinesDimension: '45',
   trollingLines: 'Trolling lines'
 };
 
@@ -63,12 +63,6 @@ export const gears = {
     name: selectedGears.searchable,
     searchTerm: searchTermFor(selectedGears.searchable)
   },
-  pots: {
-    name: selectedGears.pots,
-    gearDimension: '45',
-    searchTerm: selectedGears.pots.slice(0, 3).toLowerCase(),
-    typedSearchTerm: selectedGears.pots.slice(0, 3)
-  },
   traps: {
     name: selectedGears.traps
   },
@@ -77,7 +71,10 @@ export const gears = {
     searchTerm: searchTermFor(selectedGears.seineNets)
   },
   setLonglines: {
-    name: selectedGears.setLonglines
+    name: selectedGears.setLonglines,
+    gearDimension: selectedGears.setLonglinesDimension,
+    searchTerm: selectedGears.setLonglines.slice(0, 3).toLowerCase(),
+    typedSearchTerm: selectedGears.setLonglines.slice(0, 3)
   },
   trollingLines: {
     name: selectedGears.trollingLines

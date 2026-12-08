@@ -14,7 +14,7 @@ import { searchTermFor } from '../../../utils/search';
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
 // Gear the journey selects to reach the map; saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name] };
+const testFavourites: Favourites = { ...noFavourites, gears: [gears.setLonglines.name] };
 
 // Approved species are discovered from the live catalogue at runtime using these search terms
 

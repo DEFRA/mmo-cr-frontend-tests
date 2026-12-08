@@ -18,7 +18,11 @@ const coordinatesPattern: RegExp = /[-\u2212]?\d+\.\d+,\s*[-\u2212]?\d+\.\d+/;
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.fifth, ports.third] };
 // Gear and species favourites saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
+const testFavourites: Favourites = {
+  ...noFavourites,
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
 test.describe('Enter statistical sub area using the Other option', () => {
   test.use({ testFavourites, absentFavourites });

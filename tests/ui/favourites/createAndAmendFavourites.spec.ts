@@ -21,7 +21,7 @@ import { type FavouritesFlow } from '../helpers/favouritesFlow';
 import { type SpeciesFlow } from '../helpers/speciesFlow';
 
 const duplicateSpeciesError = `${catchSpecies.cod.name}${errorMessages.species.duplicateSuffix}`;
-const duplicateGearError = `${gears.pots.name}${errorMessages.gears.duplicateSuffix}`;
+const duplicateGearError = `${gears.setLonglines.name}${errorMessages.gears.duplicateSuffix}`;
 
 type SaveFixtures = {
   favouritesFlow: FavouritesFlow;
@@ -41,8 +41,8 @@ const saveableFavourites = [
     kind: 'gear',
     tag: '@favouriteGear',
     searchStep: 'I search for and save approved gear with its required measurements',
-    removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removeGearFromAccount(gears.pots.name),
-    addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addGearToAccount(gears.pots.name)
+    removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removeGearFromAccount(gears.setLonglines.name),
+    addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addGearToAccount(gears.setLonglines.name)
   },
   {
     kind: 'port',
@@ -87,17 +87,17 @@ const duplicateFavouriteCases = [
     kind: 'gear',
     tag: '@favouriteGear',
     errorMatcher: duplicateGearError as string | RegExp,
-    ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureGearAdded(gears.pots.name),
+    ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
     attemptDuplicate: async ({ accountPage, addGearPage }: DuplicateFixtures) => {
       await accountPage.clickAddGear();
-      await addGearPage.gearInput().fill(gears.pots.name);
+      await addGearPage.gearInput().fill(gears.setLonglines.name);
       await addGearPage.clickSaveAndContinue();
     },
     expectOnAddPage: ({ addGearPage }: DuplicateFixtures) => addGearPage.expectOnPage(),
     errorSummary: ({ addGearPage }: DuplicateFixtures) => addGearPage.errorSummary(),
     expectSingleCopy: async ({ accountPage, removeGearPage }: DuplicateFixtures) => {
       await accountPage.clickRemoveGear();
-      await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(1);
+      await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to have count').toHaveCount(1);
     }
   },
   {
@@ -147,12 +147,12 @@ const removableFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
-    name: gears.pots.name,
+    name: gears.setLonglines.name,
     haveStep: 'I have favourite gear',
-    ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureGearAdded(gears.pots.name),
+    ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
     chooseToRemove: async ({ accountPage, removeGearPage }: RemovalFixtures) => {
       await accountPage.clickRemoveGear();
-      await removeGearPage.selectGearToRemove(gears.pots.name);
+      await removeGearPage.selectGearToRemove(gears.setLonglines.name);
     },
     confirmRemoval: ({ removeGearPage }: RemovalFixtures) => removeGearPage.clickContinue(),
     savedValue: (accountPage: AccountPage) => accountPage.gearOnboardValue()
@@ -237,7 +237,7 @@ test.describe('Create and amend favourites', () => {
     } finally {
       await navigationFlow.openAccount();
       await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      await favouritesFlow.removeGearFromAccount(gears.pots.name);
+      await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
       await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
     }
   });
@@ -429,7 +429,7 @@ test.describe('Create and amend favourites', () => {
     async ({ favouritesFlow, accountPage }) => {
       await test.step('I have saved species, gear and port favourites', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
-        await favouritesFlow.ensureGearAdded(gears.pots.name);
+        await favouritesFlow.ensureGearAdded(gears.setLonglines.name);
         await favouritesFlow.ensurePortAdded(ports.first);
       });
 
@@ -444,8 +444,8 @@ test.describe('Create and amend favourites', () => {
         ).toContainText(catchSpecies.cod.name);
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
+          `Gear onboard value to contain text ${gears.setLonglines.name}`
+        ).toContainText(gears.setLonglines.name);
         await expect(accountPage.portsUsedValue(), `Ports used value to contain text ${ports.first}`).toContainText(
           ports.first
         );

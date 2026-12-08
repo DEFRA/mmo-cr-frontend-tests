@@ -15,10 +15,10 @@ export const selectionEnv = {
 
 export type SelectedGears = {
   searchable: string;
-  pots: string;
   traps: string;
   seineNets: string;
   setLonglines: string;
+  setLonglinesDimension: string;
   trollingLines: string;
 };
 

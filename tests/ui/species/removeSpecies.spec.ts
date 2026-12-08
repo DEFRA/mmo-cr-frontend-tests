@@ -14,7 +14,7 @@ import { catchSpecies, gears, ports } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ...noFavourites,
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name, catchSpecies.mackerel.name]
 };
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved

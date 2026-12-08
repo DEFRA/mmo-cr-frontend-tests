@@ -63,7 +63,11 @@ function requireDefined<T>(value: T | undefined, message: string): T {
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
 // Gear and species favourites saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
+const testFavourites: Favourites = {
+  ...noFavourites,
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
 test.describe('ICES statistical sub-rectangle map', () => {
   test.use({ testFavourites, absentFavourites });
@@ -451,7 +455,10 @@ test.describe('ICES statistical sub-rectangle map', () => {
       await test.step('Selecting Back returns to gear selection with the chosen gear kept', async () => {
         await statisticalAreaPage.common.backLink().click();
         await gearSelectionPage.expectOnPage();
-        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Selected gear to remain checked').toBeChecked();
+        await expect(
+          gearSelectionPage.gearCheckbox(gears.setLonglines.name),
+          'Selected gear to remain checked'
+        ).toBeChecked();
       });
     }
   );

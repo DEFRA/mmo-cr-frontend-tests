@@ -53,7 +53,11 @@ const invalidOptionalWeightCases: OptionalWeightCase[] = [
 
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
+const testFavourites: Favourites = {
+  ...noFavourites,
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
 test.describe('Species catch weight entry', () => {
   test.use({ testFavourites, absentFavourites });

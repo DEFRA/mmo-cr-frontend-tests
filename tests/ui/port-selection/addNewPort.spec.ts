@@ -11,7 +11,7 @@ import { areas, catchSpecies, checkAnswers, errorMessages, gears, ports, vessels
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
 const absentFavourites: Favourites = { ports: [ports.third], gears: [], species: [] };
@@ -106,7 +106,7 @@ test.describe('Add a port that is not among my previously used ports', () => {
           }
 
           await catchRecordFlow.completeCatchToReview([
-            { gear: gears.pots, areaCode: areas.validCode, species: [catchSpecies.cod] }
+            { gear: gears.setLonglines, areaCode: areas.validCode, species: [catchSpecies.cod] }
           ]);
           await expect(
             checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),

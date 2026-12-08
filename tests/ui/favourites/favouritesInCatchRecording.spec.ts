@@ -25,7 +25,7 @@ test.describe('Favourites offered during catch recording', () => {
     } finally {
       await navigationFlow.openAccount();
       await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      await favouritesFlow.removeGearFromAccount(gears.pots.name);
+      await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
       await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
     }
   });
@@ -35,7 +35,7 @@ test.describe('Favourites offered during catch recording', () => {
     { tag: ['@ui', '@smoke', '@favouriteGear'] },
     async ({ favouritesFlow, navigationFlow, gearSelectionPage, addGearPage }) => {
       await test.step('I have previously saved favourite gear', async () => {
-        await favouritesFlow.ensureGearAdded(gears.pots.name);
+        await favouritesFlow.ensureGearAdded(gears.setLonglines.name);
       });
 
       await test.step('I open gear selection during catch recording', async () => {
@@ -44,7 +44,10 @@ test.describe('Favourites offered during catch recording', () => {
       });
 
       await test.step('My favourite is displayed before I search the wider catalogue', async () => {
-        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Gear checkbox to be visible').toBeVisible();
+        await expect(
+          gearSelectionPage.gearCheckbox(gears.setLonglines.name),
+          'Gear checkbox to be visible'
+        ).toBeVisible();
       });
 
       await test.step('I can still search the wider gear catalogue', async () => {
@@ -65,7 +68,7 @@ test.describe('Favourites offered during catch recording', () => {
       });
 
       await test.step('I open species selection during catch recording', async () => {
-        await favouritesFlow.ensureGearAdded(gears.pots.name);
+        await favouritesFlow.ensureGearAdded(gears.setLonglines.name);
         await navigationFlow.openSpeciesSelectionForNewRecord();
       });
 
@@ -94,7 +97,7 @@ test.describe('Favourites offered during catch recording', () => {
       });
 
       await test.step('I open species selection during catch recording', async () => {
-        await favouritesFlow.ensureGearAdded(gears.pots.name);
+        await favouritesFlow.ensureGearAdded(gears.setLonglines.name);
         await navigationFlow.openSpeciesSelectionForNewRecord();
       });
 

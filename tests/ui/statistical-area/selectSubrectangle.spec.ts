@@ -22,7 +22,11 @@ function requireDefined<T>(value: T | undefined, message: string): T {
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
 // Gear and species favourites saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
+const testFavourites: Favourites = {
+  ...noFavourites,
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
 test.describe('ICES statistical sub-rectangle selection', () => {
   test.use({ testFavourites, absentFavourites });

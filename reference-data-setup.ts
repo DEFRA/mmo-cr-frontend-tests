@@ -142,41 +142,44 @@ const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined
     return chosen;
   };
 
-  // Pots is used by traps trip-details and GN measurement tests; seineNets requires GM + ME fixed measurements
-  const pots = take(
-    searchableGears.filter((gear) => gear.category?.code === 'TRAPS' && hasExactFixedMeasurements(gear, ['GN'])),
-    activeGears.filter((gear) => gear.code === 'FPO')
+  // Single-GN gear for Gear dimension by number tests;
+  // seineNets requires GM + ME fixed measurements; traps prefers TRAPS category for trip traps details
+  const setLonglines = take(
+    searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GN'])),
+    activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GN']))
   );
   const seineNets = take(
     searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME'])),
     activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME']))
   );
   const traps = take(
-    searchableGears.filter((gear) => gear.applicableCharacteristics.every((characteristic) => !characteristic.fixed)),
-    activeGears.filter((gear) => gear.applicableCharacteristics.every((characteristic) => !characteristic.fixed))
+    activeGears.filter((gear) => gear.category?.code === 'TRAPS'),
+    searchableGears.filter((gear) => gear.applicableCharacteristics.every((characteristic) => !characteristic.fixed))
   );
-  const setLonglines = take(searchableGears);
   const trollingLines = take(searchableGears);
   const searchable = take(searchableGears);
 
-  if (!pots || !traps || !seineNets || !setLonglines || !trollingLines || !searchable) {
+  if (!traps || !seineNets || !setLonglines || !trollingLines || !searchable) {
     console.warn('Not enough active gears found; using the static gears from testData.ts');
     return undefined;
   }
 
+  // Random positive whole number distinct from measurements.valid ('1') and replacementDimension ('90')
+  const setLonglinesDimension = String(Math.floor(Math.random() * 80) + 10);
+
   const value: SelectedGears = {
     searchable: searchable.name,
-    pots: pots.name,
     traps: traps.name,
     seineNets: seineNets.name,
     setLonglines: setLonglines.name,
+    setLonglinesDimension,
     trollingLines: trollingLines.name
   };
 
   return {
     env: selectionEnv.gears,
     value,
-    log: `gears (${searchableGears.length} searchable): pots=${pots.name}, traps=${traps.name}, seineNets=${seineNets.name}, setLonglines=${setLonglines.name}, trollingLines=${trollingLines.name}, searchable=${searchable.name}`
+    log: `gears (${searchableGears.length} searchable): setLonglines=${setLonglines.name} (${setLonglinesDimension}), traps=${traps.name}, seineNets=${seineNets.name}, trollingLines=${trollingLines.name}, searchable=${searchable.name}`
   };
 };
 

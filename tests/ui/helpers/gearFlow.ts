@@ -52,12 +52,15 @@ export class GearFlow {
     return gearName;
   }
 
-  async savePots(gearDimension: string): Promise<void> {
+  async saveGearWithDimension(gearDimension: string): Promise<void> {
     const { addGearPage, accountPage } = this.pages;
 
-    await addGearPage.searchAndSelectGear(gears.pots.name);
+    await addGearPage.searchAndSelectGear(gears.setLonglines.name);
     await addGearPage.clickSaveAndContinue();
-    await expect(addGearPage.measurementsHeading('pots'), 'Measurements heading to be visible').toBeVisible();
+    await expect(
+      addGearPage.measurementsHeading(gears.setLonglines.name.toLowerCase()),
+      'Measurements heading to be visible'
+    ).toBeVisible();
     await addGearPage.gearDimensionInput().fill(gearDimension);
     await addGearPage.clickSaveAndContinue();
     await accountPage.expectOnPage();
