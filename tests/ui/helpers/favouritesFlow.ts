@@ -4,7 +4,7 @@
  * @author Randhir Patel
  * @since 2026-10-28
  */
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { type AccountPage } from '../../../pages/account/accountPage';
 import { type AddPortPage } from '../../../pages/ports/addPortPage';
 import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
@@ -27,24 +27,59 @@ export class FavouritesFlow {
     private readonly gearFlow: GearFlow
   ) {}
 
+  private async addFavouriteIfAbsent(
+    itemName: string,
+    getSaved: () => Promise<string[]>,
+    addAction: () => Promise<void>,
+    savedValue: Locator,
+    label: string
+  ): Promise<void> {
+    if ((await getSaved()).includes(itemName)) return;
+
+    await addAction();
+    await this.pages.accountPage.expectOnPage();
+    await expect(savedValue, `${label} includes ${itemName}`).toContainText(itemName);
+  }
+
+  private async removeFavouritesIfPresent(
+    itemNames: string[],
+    getSaved: () => Promise<string[]>,
+    removeAction: (present: string[]) => Promise<void>,
+    savedValue: Locator,
+    label: string
+  ): Promise<void> {
+    if (itemNames.length === 0) return;
+
+    const savedItems = await getSaved();
+    const present = itemNames.filter((name) => savedItems.includes(name));
+    if (present.length === 0) return;
+
+    await removeAction(present);
+    await this.pages.accountPage.expectOnPage();
+    for (const itemName of present) {
+      await expect(savedValue, `${label} no longer includes ${itemName}`).not.toContainText(itemName);
+    }
+  }
+
   async addSpeciesToAccount(speciesName: string): Promise<void> {
     const { accountPage, addSpeciesPage } = this.pages;
 
-    await accountPage.addSpeciesLink().click();
-    await addSpeciesPage.expectOnPage();
-    await addSpeciesPage.searchAndSelectSpecies(speciesName);
-    await addSpeciesPage.clickSaveAndContinue();
-    await accountPage.expectOnPage();
-    await expect(accountPage.speciesCaughtValue(), `Species caught includes ${speciesName}`).toContainText(speciesName);
+    await this.addFavouriteIfAbsent(
+      speciesName,
+      () => accountPage.getSpeciesCaught(),
+      async () => {
+        await accountPage.addSpeciesLink().click();
+        await addSpeciesPage.expectOnPage();
+        await addSpeciesPage.searchAndSelectSpecies(speciesName);
+        await addSpeciesPage.clickSaveAndContinue();
+      },
+      accountPage.speciesCaughtValue(),
+      'Species caught'
+    );
   }
 
   async ensureSpeciesAdded(speciesName: string): Promise<void> {
-    const { accountPage } = this.pages;
-
-    const savedSpecies = await accountPage.getSpeciesCaught();
-    if (!savedSpecies.includes(speciesName)) {
-      await this.addSpeciesToAccount(speciesName);
-    }
+    await this.addSpeciesToAccount(speciesName);
   }
 
   async removeSpeciesFromAccount(speciesName: string): Promise<void> {
@@ -53,40 +88,38 @@ export class FavouritesFlow {
 
   async removeSpeciesListFromAccount(speciesNames: string[]): Promise<void> {
     const { accountPage, removeSpeciesPage } = this.pages;
-    if (speciesNames.length === 0) return;
 
-    const savedSpecies = await accountPage.getSpeciesCaught();
-    const present = speciesNames.filter((name) => savedSpecies.includes(name));
-    if (present.length === 0) return;
-
-    await accountPage.removeSpeciesLink().click();
-    await removeSpeciesPage.expectOnPage();
-    await removeSpeciesPage.selectSpeciesToRemove(...present);
-    await removeSpeciesPage.clickContinue();
-    await accountPage.expectOnPage();
-    for (const speciesName of present) {
-      await expect(
-        accountPage.speciesCaughtValue(),
-        `Species caught no longer includes ${speciesName}`
-      ).not.toContainText(speciesName);
-    }
+    await this.removeFavouritesIfPresent(
+      speciesNames,
+      () => accountPage.getSpeciesCaught(),
+      async (present) => {
+        await accountPage.removeSpeciesLink().click();
+        await removeSpeciesPage.expectOnPage();
+        await removeSpeciesPage.selectSpeciesToRemove(...present);
+        await removeSpeciesPage.clickContinue();
+      },
+      accountPage.speciesCaughtValue(),
+      'Species caught'
+    );
   }
 
   async addGearToAccount(gearName: string): Promise<void> {
     const { accountPage } = this.pages;
 
-    await accountPage.clickAddGear();
-    await this.gearFlow.saveGearFromAddPage(gearName);
-    await accountPage.expectOnPage();
-    await expect(accountPage.gearOnboardValue(), `Gear onboard includes ${gearName}`).toContainText(gearName);
+    await this.addFavouriteIfAbsent(
+      gearName,
+      () => accountPage.getGearsOnboard(),
+      async () => {
+        await accountPage.clickAddGear();
+        await this.gearFlow.saveGearFromAddPage(gearName);
+      },
+      accountPage.gearOnboardValue(),
+      'Gear onboard'
+    );
   }
 
   async ensureGearAdded(gearName: string): Promise<void> {
-    const { accountPage } = this.pages;
-
-    if (!(await accountPage.getGearsOnboard()).includes(gearName)) {
-      await this.addGearToAccount(gearName);
-    }
+    await this.addGearToAccount(gearName);
   }
 
   async removeGearFromAccount(gearName: string): Promise<void> {
@@ -95,22 +128,19 @@ export class FavouritesFlow {
 
   async removeGearsFromAccount(gearNames: string[]): Promise<void> {
     const { accountPage, removeGearPage } = this.pages;
-    if (gearNames.length === 0) return;
 
-    const savedGears = await accountPage.getGearsOnboard();
-    const present = gearNames.filter((name) => savedGears.includes(name));
-    if (present.length === 0) return;
-
-    await accountPage.clickRemoveGear();
-    await removeGearPage.expectOnPage();
-    await removeGearPage.selectGearToRemove(...present);
-    await removeGearPage.clickContinue();
-    await accountPage.expectOnPage();
-    for (const gearName of present) {
-      await expect(accountPage.gearOnboardValue(), `Gear onboard no longer includes ${gearName}`).not.toContainText(
-        gearName
-      );
-    }
+    await this.removeFavouritesIfPresent(
+      gearNames,
+      () => accountPage.getGearsOnboard(),
+      async (present) => {
+        await accountPage.clickRemoveGear();
+        await removeGearPage.expectOnPage();
+        await removeGearPage.selectGearToRemove(...present);
+        await removeGearPage.clickContinue();
+      },
+      accountPage.gearOnboardValue(),
+      'Gear onboard'
+    );
   }
 
   async setupFavouriteGears(gears: string[]): Promise<void> {
@@ -130,21 +160,22 @@ export class FavouritesFlow {
   async addPortToAccount(portName: string): Promise<void> {
     const { accountPage, addPortPage } = this.pages;
 
-    await accountPage.addPortLink().click();
-    await expect(addPortPage.favouritesHeading(), 'Add port heading to be visible').toBeVisible();
-    await addPortPage.searchAndSelectPort(portName);
-    await addPortPage.clickSaveAndContinue();
-    await accountPage.expectOnPage();
-    await expect(accountPage.portsUsedValue(), `Ports used includes ${portName}`).toContainText(portName);
+    await this.addFavouriteIfAbsent(
+      portName,
+      () => accountPage.getPortsUsed(),
+      async () => {
+        await accountPage.addPortLink().click();
+        await expect(addPortPage.favouritesHeading(), 'Add port heading to be visible').toBeVisible();
+        await addPortPage.searchAndSelectPort(portName);
+        await addPortPage.clickSaveAndContinue();
+      },
+      accountPage.portsUsedValue(),
+      'Ports used'
+    );
   }
 
   async ensurePortAdded(portName: string): Promise<void> {
-    const { accountPage } = this.pages;
-
-    const savedPorts = await accountPage.getPortsUsed();
-    if (!savedPorts.includes(portName)) {
-      await this.addPortToAccount(portName);
-    }
+    await this.addPortToAccount(portName);
   }
 
   async removePortFromAccount(portName: string): Promise<void> {
@@ -153,21 +184,18 @@ export class FavouritesFlow {
 
   async removePortsFromAccount(portNames: string[]): Promise<void> {
     const { accountPage, removePortPage } = this.pages;
-    if (portNames.length === 0) return;
 
-    const savedPorts = await accountPage.getPortsUsed();
-    const present = portNames.filter((name) => savedPorts.includes(name));
-    if (present.length === 0) return;
-
-    await accountPage.removePortLink().click();
-    await removePortPage.expectOnPage();
-    await removePortPage.removePorts(...present);
-    await accountPage.expectOnPage();
-    for (const portName of present) {
-      await expect(accountPage.portsUsedValue(), `Ports used no longer includes ${portName}`).not.toContainText(
-        portName
-      );
-    }
+    await this.removeFavouritesIfPresent(
+      portNames,
+      () => accountPage.getPortsUsed(),
+      async (present) => {
+        await accountPage.removePortLink().click();
+        await removePortPage.expectOnPage();
+        await removePortPage.removePorts(...present);
+      },
+      accountPage.portsUsedValue(),
+      'Ports used'
+    );
   }
 
   private async removeAllItemsOfKind(
