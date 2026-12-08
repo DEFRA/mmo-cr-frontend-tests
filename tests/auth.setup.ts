@@ -13,6 +13,7 @@ const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONME
 const configuredAccounts = getConfiguredTestAccounts();
 
 setup.use({ storageState: { cookies: [], origins: [] } });
+setup.describe.configure({ mode: 'serial' });
 
 if (configuredAccounts.length === 0) {
   setup('Authenticate test user and save storageState', { tag: ['@smoke', '@regression', '@e2e'] }, async () => {
@@ -30,7 +31,7 @@ if (configuredAccounts.length === 0) {
     setup(
       title,
       { tag: ['@smoke', '@regression', '@e2e'] },
-      async ({ page, navigationFlow, signInPage, recordsPage }) => {
+      async ({ page, navigationFlow, favouritesFlow, signInPage, recordsPage }) => {
         setup.slow();
         const authFile = getAuthFilePath(environmentName, account.id);
         mkdirSync(dirname(authFile), { recursive: true });
@@ -46,6 +47,8 @@ if (configuredAccounts.length === 0) {
           throw new Error(`Authentication setup failed for "${account.id}" at ${page.url()}: ${errorText}`);
         }
         await recordsPage.expectOnPage();
+        await navigationFlow.openAccount();
+        await favouritesFlow.removeAllFavourites();
         await page.context().storageState({ path: authFile });
       }
     );
