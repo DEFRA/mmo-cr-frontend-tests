@@ -244,4 +244,65 @@ test.describe('Change Answers', () => {
       });
     }
   );
+
+  test(
+    'Change departure date and species selection from review, and Back keeps original answer',
+    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    async ({
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      tripDepartureDatePage,
+      tripReturnDatePage,
+      speciesSelectionPage
+    }) => {
+      const gear = accountFavourites.gear(0);
+      const firstSpecies = accountFavourites.speciesCatch(0);
+      const secondSpecies = { ...accountFavourites.speciesCatch(1), weight: catchSpecies.mackerel.weight };
+      const updatedDepartureDate = daysAgo(3, referenceDate);
+
+      await test.step('Clicking Back after choosing Change Date returned keeps the original return date', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnDate).click();
+        await tripReturnDatePage.expectOnPage();
+        await tripReturnDatePage.common.backLink().click();
+        await checkAnswersPage.expectOnPage();
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          'Return date remains unchanged after Back'
+        ).toHaveText(reviewDate(baseRecord.tripDates.returnDate));
+      });
+
+      await test.step('I change Date left from Check your details', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.departureDate).click();
+        await tripDepartureDatePage.expectOnPage();
+        await tripDepartureDatePage.enterDateFrom(updatedDepartureDate);
+        await tripDepartureDatePage.clickSaveAndContinue();
+        if (await tripReturnDatePage.pageHeading().isVisible()) {
+          await tripReturnDatePage.clickSaveAndContinue();
+        }
+        await checkAnswersPage.expectOnPage();
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departureDate),
+          `Departure date updated to ${reviewDate(updatedDepartureDate)}`
+        ).toHaveText(reviewDate(updatedDepartureDate));
+      });
+
+      await test.step('I change Species caught for the gear from Check your details', async () => {
+        await checkAnswersPage.gearSummaryChangeLink(gear.name, checkAnswers.summaryKeys.speciesCaught).click();
+        await speciesSelectionPage.expectOnPage();
+        await speciesSelectionPage.selectSpecies(secondSpecies.name);
+        await speciesSelectionPage.enterSpeciesWeights(secondSpecies.code, secondSpecies.weight);
+        await speciesSelectionPage.clickSaveAndContinue();
+        await catchRecordFlow.continueSavedAnswersToReview();
+        await expect(
+          checkAnswersPage.gearSummaryValue(gear.name, checkAnswers.summaryKeys.speciesCaught),
+          `Gear summary includes ${secondSpecies.name}`
+        ).toContainText(secondSpecies.name);
+        await expect(
+          checkAnswersPage.speciesSection(firstSpecies.name, gear.name),
+          'Original species remains shown'
+        ).toBeVisible();
+      });
+    }
+  );
 });

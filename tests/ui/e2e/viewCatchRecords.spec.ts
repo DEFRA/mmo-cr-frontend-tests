@@ -50,6 +50,10 @@ test.describe('View Catch Records', () => {
 
       await test.step('I should identify records requiring action', async () => {
         await expect(
+          recordsPage.recordRow(draftReference),
+          `Draft row to display vessel ${vessels.testVessel}`
+        ).toContainText(vessels.testVessel);
+        await expect(
           recordsPage.recordStatus(draftReference),
           `Record status to have text ${recordStatuses.draft}`
         ).toHaveText(recordStatuses.draft);
@@ -59,6 +63,63 @@ test.describe('View Catch Records', () => {
             expect(draftLink, 'Draft link to have attribute').toHaveAttribute('href', draftRecordHref)
           )
         );
+      });
+    }
+  );
+
+  test(
+    'Displays dashboard navigation links, help sections and pagination controls',
+    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    async ({ recordsPage, accountPage, navigationFlow }) => {
+      await test.step('I open my catch records', async () => {
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('Help with catch recording and status sections expand when selected', async () => {
+        const detailSummaries = recordsPage.howToRecordSummary();
+        const summaryCount = await detailSummaries.count();
+        expect(summaryCount, 'Expected at least one expandable help section on dashboard').toBeGreaterThan(0);
+        for (let i = 0; i < summaryCount; i++) {
+          await detailSummaries.nth(i).click();
+          await expect(recordsPage.howToRecordDetails().nth(i), 'Details section to be open').toHaveAttribute(
+            'open',
+            ''
+          );
+        }
+      });
+
+      await test.step('Pagination navigates cleanly when multiple pages of records exist', async () => {
+        if (await recordsPage.pagination().isVisible()) {
+          await expect(recordsPage.recordRows(), 'Dashboard displays at most 10 records per page').toHaveCount(10);
+          if (await recordsPage.nextPaginationLink().isVisible()) {
+            await recordsPage.nextPaginationLink().click();
+            await recordsPage.expectOnPage();
+          }
+        }
+      });
+
+      await test.step('Header links navigate to Home and Your account', async () => {
+        await expect(recordsPage.topMenu.signOutButton(), 'Sign out button to be visible').toBeVisible();
+        await recordsPage.topMenu.home().click();
+        await recordsPage.expectOnPage();
+        await recordsPage.topMenu.yourAccount().click();
+        await accountPage.expectOnPage();
+      });
+    }
+  );
+
+  test(
+    'Displays catch records dashboard cleanly on a 320px mobile screen',
+    { tag: ['@ui', '@regression', '@catchRecords', '@accessibility', '@e2e'] },
+    async ({ recordsPage, navigationFlow }) => {
+      await test.step('I open my catch records at 320px width', async () => {
+        await recordsPage.page.setViewportSize({ width: 320, height: 568 });
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('The dashboard meets WCAG 2.2 AA and renders the records table', async () => {
+        await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+        await recordsPage.expectNoAccessibilityViolations();
       });
     }
   );

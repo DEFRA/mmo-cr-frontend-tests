@@ -22,6 +22,8 @@ export class CheckAnswersPage extends BasePage {
 
   public readonly changeLink = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__actions a');
 
+  public readonly mainContent = (): Locator => this.page.locator('main');
+
   // Accessible names add hidden context, e.g. "Change Change Date returned"; getByRole matches substrings
   public readonly changeLinkNamed = (accessibleName: string): Locator =>
     this.page.getByRole('link', { name: accessibleName });

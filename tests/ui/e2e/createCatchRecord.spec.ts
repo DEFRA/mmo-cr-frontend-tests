@@ -14,7 +14,7 @@ import {
   recordReferencePattern,
   recordsListDate
 } from '../helpers/catchRecordFlow';
-import { vessels, ports, gears, catchSpecies, recordStatuses } from '../../../test-data/testData';
+import { vessels, ports, gears, catchSpecies, recordStatuses, errorMessages } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.third, ports.fourth],
@@ -191,6 +191,73 @@ test.describe('Create Catch Record', () => {
             submittedRecordPage.pageHeading(),
             `Submitted record heading to include ${selectedVessel}`
           ).toContainText(selectedVessel);
+        });
+      }
+    );
+  });
+
+  test.describe('Select vessel validation and navigation', () => {
+    test(
+      'Vessel selection is required and leaving via Back creates no draft',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
+        void createdRecords;
+        let initialRowCount = 0;
+
+        await test.step('I open Create a new catch record from the dashboard', async () => {
+          await navigationFlow.openRecords();
+          initialRowCount = await recordsPage.recordRows().count();
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+        });
+
+        await test.step('I continue without selecting a vessel', async () => {
+          await selectVesselPage.clickSaveAndContinue();
+          await selectVesselPage.expectOnPage();
+          await expect(
+            selectVesselPage.errorSummary(),
+            `Error summary to contain ${errorMessages.selectVessel.vesselRequired}`
+          ).toContainText(errorMessages.selectVessel.vesselRequired);
+        });
+
+        await test.step('I select Back without choosing a vessel and no draft is created', async () => {
+          await selectVesselPage.common.backLink().click();
+          await recordsPage.expectOnPage();
+          await expect(recordsPage.recordRows(), 'No new draft record should be created').toHaveCount(initialRowCount);
+        });
+      }
+    );
+
+    test(
+      'Cannot change vessel after a draft has been created',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({ createdRecords, catchRecordFlow, selectVesselPage, tripDatePage }) => {
+        await test.step('I select a vessel to create a draft', async () => {
+          createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+          await tripDatePage.expectOnPage();
+        });
+
+        await test.step('I go back to Select vessel', async () => {
+          await tripDatePage.common.backLink().click();
+          await selectVesselPage.expectOnPage();
+        });
+
+        await test.step('Attempting to choose a different vessel is blocked', async () => {
+          const radios = selectVesselPage.vesselRadios();
+          const count = await radios.count();
+          test.skip(count < 2, 'Test account must be linked to at least two vessels to verify vessel switching');
+          for (let i = 0; i < count; i++) {
+            const radio = radios.nth(i);
+            if (!(await radio.isChecked())) {
+              await radio.check();
+              break;
+            }
+          }
+          await selectVesselPage.clickSaveAndContinue();
+          await expect(
+            selectVesselPage.errorSummary(),
+            `Error summary to contain ${errorMessages.selectVessel.cannotChangeVessel}`
+          ).toContainText(errorMessages.selectVessel.cannotChangeVessel);
         });
       }
     );

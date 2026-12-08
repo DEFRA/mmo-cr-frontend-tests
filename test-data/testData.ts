@@ -134,6 +134,8 @@ export const checkAnswers = {
     gearType: 'Gear used',
     speciesCaught: 'Species caught',
     weightRetained: 'Weight above minimum size retained (kg)',
+    potsHauled: 'Total number of pots or traps hauled during the trip',
+    potsInWater: 'Total number of pots or traps left in the water at the end of the trip',
     notLanded: 'Catch kept onboard or in keep pots',
     notLandedSpecies: 'Species',
     weightKeptOnboard: 'Weight above minimum size kept onboard or in keep pots (kg)'
@@ -143,8 +145,13 @@ export const checkAnswers = {
     returnDate: 'Change Date returned',
     amendmentReturnDate: 'Change Return date',
     departurePort: 'Change Port left from',
-    returnPort: 'Change Port returned to'
+    returnPort: 'Change Port returned to',
+    gearUsed: 'Change Gear used',
+    catchNotLanded: 'Change Catch kept onboard or in keep pots'
   },
+  declarationText: 'By submitting this record you agree that the information you have given is complete and correct',
+  warningText:
+    'By submitting your catch record you are confirming the weight of fish you have landed. Please be aware that fishing authorities may take action in respect of inaccurate catch recording.',
   answers: {
     yes: 'Yes',
     no: 'No'
@@ -168,9 +175,22 @@ export const errorMessages = {
   tripDates: {
     sameDayRequired: 'Select whether your trip started and finished today',
     futureDeparture: 'Date you left for your trip must be today or in the past',
-    returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left'
+    returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left',
+    departureRequired: 'Enter the date you left for your trip',
+    departureMissingDay: 'Date you left for your trip must include a day',
+    departureMissingMonth: 'Date you left for your trip must include a month',
+    departureMissingYear: 'Date you left for your trip must include a year',
+    invalidFormat: 'Enter a date in the correct format'
+  },
+  draftRecord: {
+    selectionRequired: 'Select what you want to do with this draft record'
+  },
+  selectVessel: {
+    vesselRequired: 'Select the vessel you used on this trip',
+    cannotChangeVessel: 'You cannot change vessel for this record'
   },
   gears: {
+    selectionRequired: 'Select the gear used on this trip',
     unapproved: 'Select the gear you want to add',
     noneSelected: 'Select the gear you want to add',
     missingGearDimension: 'Enter the gear dimension by length or width of the gear',
@@ -185,7 +205,14 @@ export const errorMessages = {
     duplicateSuffix: ' has already been added.'
   },
   areas: {
+    required: 'Select a statistical subrectangle',
     invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
+  },
+  catchNotLanded: {
+    selectionRequired: 'Select whether any catch from this trip will not be landed straight away',
+    weightRequired: 'Enter the weight above minimum size kept onboard or in keep pots in kilograms',
+    moreThanZero: 'must be more than 0kg',
+    oneDecimalPlace: 'must be a number with up to 1 decimal place'
   },
   signIn: {
     emailRequired: 'Enter your email address',
@@ -219,7 +246,7 @@ export const signInData = {
     password: 'IncorrectPassword1!'
   },
   invalidEmailFormat: 'invalid-email-format',
-  protectedRoutes: ['/records', '/account', '/select-vessel'],
+  protectedRoutes: ['/records', '/account', '/select-vessel', '/check-answers'],
   signInHeading: 'Sign in',
   recordsPageTitle: 'Your catch records | Record your catch',
   createAccountGuidance: {

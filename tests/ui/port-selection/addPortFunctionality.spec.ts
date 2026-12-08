@@ -133,32 +133,33 @@ test.describe('Select a previously used port or add another port', () => {
     }
 
     test(
-      'Only one previously used port can be selected at a time',
+      'Only one previously used port can be selected at a time on departure and return port screens',
       { tag: ['@ui', '@regression', '@favouritePorts'] },
-      async ({ catchRecordFlow, departurePortPage }) => {
+      async ({ catchRecordFlow, departurePortPage, returnPortPage }) => {
         await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
           await catchRecordFlow.enterSameDayTrip();
         });
 
-        await test.step(`I select "${ports.first}" as the port I set off from`, async () => {
+        await test.step(`I select "${ports.first}" then "${ports.second}" on departure port`, async () => {
           await departurePortPage.selectPort(ports.first);
-        });
-
-        await test.step(`"${ports.first}" is selected`, async () => {
-          await expect(departurePortPage.portRadio(ports.first), 'Port radio to be checked').toBeChecked();
-        });
-
-        await test.step(`I select "${ports.second}" as the port I set off from`, async () => {
+          await expect(departurePortPage.portRadio(ports.first), 'First departure radio to be checked').toBeChecked();
           await departurePortPage.selectPort(ports.second);
+          await expect(departurePortPage.portRadio(ports.second), 'Second departure radio to be checked').toBeChecked();
+          await expect(
+            departurePortPage.portRadio(ports.first),
+            'First departure radio not to be checked'
+          ).not.toBeChecked();
+          await departurePortPage.clickSaveAndContinue();
         });
 
-        await test.step(`"${ports.second}" is selected`, async () => {
-          await expect(departurePortPage.portRadio(ports.second), 'Port radio to be checked').toBeChecked();
-        });
-
-        await test.step(`"${ports.first}" is no longer selected`, async () => {
-          await expect(departurePortPage.portRadio(ports.first), 'Port radio not to be checked').not.toBeChecked();
+        await test.step(`I select "${ports.first}" then "${ports.second}" on return port`, async () => {
+          await returnPortPage.expectOnPage();
+          await returnPortPage.selectPort(ports.first);
+          await expect(returnPortPage.portRadio(ports.first), 'First return radio to be checked').toBeChecked();
+          await returnPortPage.selectPort(ports.second);
+          await expect(returnPortPage.portRadio(ports.second), 'Second return radio to be checked').toBeChecked();
+          await expect(returnPortPage.portRadio(ports.first), 'First return radio not to be checked').not.toBeChecked();
         });
       }
     );
@@ -207,8 +208,12 @@ test.describe('Select a previously used port or add another port', () => {
           await returnPortPage.common.backLink().click();
         });
 
-        await test.step('The "Select the port you set off from" screen is displayed', async () => {
+        await test.step('The "Select the port you set off from" screen is displayed with my selection kept', async () => {
           await departurePortPage.expectOnPage();
+          await expect(
+            departurePortPage.portRadio(ports.first),
+            `Departure port ${ports.first} to remain selected`
+          ).toBeChecked();
         });
       }
     );

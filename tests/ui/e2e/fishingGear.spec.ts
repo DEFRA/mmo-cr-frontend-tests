@@ -7,7 +7,7 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
-import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../../test-data/testData';
+import { vessels, ports, gears, catchSpecies, areas, checkAnswers, errorMessages } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first],
@@ -78,6 +78,146 @@ test.describe('Fishing Gear', () => {
             ).toHaveText(caught.weight);
           }
         }
+      });
+    }
+  );
+
+  test(
+    'Requires at least one gear and Back returns to return port with selection preserved',
+    { tag: ['@ui', '@regression', '@fishingGear', '@e2e'] },
+    async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, returnPortPage }) => {
+      const port = accountFavourites.port(0);
+
+      await test.step('I reach gear selection after selecting ports', async () => {
+        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+      });
+
+      await test.step('Submitting without choosing any gear displays an error', async () => {
+        await gearSelectionPage.clickSaveAndContinue();
+        await gearSelectionPage.expectOnPage();
+        await expect(
+          gearSelectionPage.errorSummary(),
+          `Error summary to contain ${errorMessages.gears.selectionRequired}`
+        ).toContainText(errorMessages.gears.selectionRequired);
+      });
+
+      await test.step('Selecting Back returns to return port with the return port kept', async () => {
+        await gearSelectionPage.common.backLink().click();
+        await returnPortPage.expectOnPage();
+        await expect(returnPortPage.portRadio(port), `Return port ${port} to remain selected`).toBeChecked();
+      });
+    }
+  );
+
+  test(
+    'Pots hauled and left in water are retained on return and displayed on review',
+    { tag: ['@ui', '@regression', '@fishingGear', '@e2e'] },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      gearSelectionPage,
+      statisticalAreaPage,
+      checkAnswersPage
+    }) => {
+      const port = accountFavourites.port(0);
+      const potsGear = accountFavourites.gear(0);
+      const species = accountFavourites.speciesCatch(0);
+
+      await test.step('I reach gear selection and enter Pots hauled and left in water', async () => {
+        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+        await gearSelectionPage.gearCheckbox(potsGear.name).check();
+        await gearSelectionPage.enterTrapsDetails('5', '4');
+        await gearSelectionPage.clickSaveAndContinue();
+        await statisticalAreaPage.expectOnPage();
+      });
+
+      await test.step('Returning to gear selection preserves the Pots numbers', async () => {
+        await statisticalAreaPage.common.backLink().click();
+        await gearSelectionPage.expectOnPage();
+        await expect(gearSelectionPage.gearCheckbox(potsGear.name), 'Pots checkbox to remain checked').toBeChecked();
+        await expect(gearSelectionPage.gearInputs.traps.hauled(), 'Pots hauled value to remain 5').toHaveValue('5');
+        await expect(gearSelectionPage.gearInputs.traps.inWater(), 'Pots in water value to remain 4').toHaveValue('4');
+      });
+
+      await test.step('Continuing to review displays both Pots counts', async () => {
+        await gearSelectionPage.clickSaveAndContinue();
+        await catchRecordFlow.enterCatchDetailsForEachGear([
+          { gear: potsGear, areaCode: areas.validCode, species: [species] }
+        ]);
+        await catchRecordFlow.confirmAllCatchLanded();
+        await expect(
+          checkAnswersPage.gearSummaryValue(potsGear.name, checkAnswers.summaryKeys.potsHauled),
+          'Review shows 5 pots hauled'
+        ).toHaveText('5');
+        await expect(
+          checkAnswersPage.gearSummaryValue(potsGear.name, checkAnswers.summaryKeys.potsInWater),
+          'Review shows 4 pots left in water'
+        ).toHaveText('4');
+      });
+    }
+  );
+
+  test(
+    'Two gears keep distinct catch areas and unticking a gear removes its catch from review',
+    { tag: ['@ui', '@regression', '@fishingGear', '@catchLocation', '@e2e'] },
+    async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, checkAnswersPage }) => {
+      const port = accountFavourites.port(0);
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const firstSpecies = accountFavourites.speciesCatch(0);
+      const secondSpecies = { ...accountFavourites.speciesCatch(1), weight: catchSpecies.mackerel.weight };
+      let mapAreaCode = '';
+
+      await test.step('I select two gears and record different catch areas for each', async () => {
+        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([firstGear, secondGear]);
+
+        // First gear via map, second gear via Other (46D86)
+        mapAreaCode = await catchRecordFlow.selectAreaFromMapForCurrentGear();
+        await catchRecordFlow.enterSpeciesForCurrentGear([firstSpecies]);
+        await catchRecordFlow.selectAreaForCurrentGear(areas.validCode);
+        await catchRecordFlow.enterSpeciesForCurrentGear([secondSpecies]);
+        await catchRecordFlow.confirmAllCatchLanded();
+      });
+
+      await test.step('Check your details shows each gear with its own area', async () => {
+        await expect(
+          checkAnswersPage.gearSummaryValue(firstGear.name, checkAnswers.summaryKeys.areaMajorityCaught),
+          `First gear area to be ${mapAreaCode}`
+        ).toHaveText(mapAreaCode);
+        await expect(
+          checkAnswersPage.gearSummaryValue(secondGear.name, checkAnswers.summaryKeys.areaMajorityCaught),
+          `Second gear area to be ${areas.validCode}`
+        ).toHaveText(areas.validCode);
+      });
+
+      await test.step('I go back and untick the second gear', async () => {
+        await checkAnswersPage.clickChangeLinkFor(checkAnswers.summaryKeys.gearType);
+        await gearSelectionPage.expectOnPage();
+        await gearSelectionPage.gearCheckbox(secondGear.name).uncheck();
+        await gearSelectionPage.clickSaveAndContinue();
+        await catchRecordFlow.continueSavedAnswersToReview();
+      });
+
+      await test.step('Check your details no longer shows the unticked gear or its catch', async () => {
+        await expect(
+          checkAnswersPage.gearSection(firstGear.name),
+          'First gear section to remain visible'
+        ).toBeVisible();
+        await expect(checkAnswersPage.gearSection(secondGear.name), 'Unticked gear section to be removed').toHaveCount(
+          0
+        );
+        await expect(
+          checkAnswersPage.speciesSection(secondSpecies.name, secondGear.name),
+          'Unticked gear species section to be removed'
+        ).toHaveCount(0);
       });
     }
   );

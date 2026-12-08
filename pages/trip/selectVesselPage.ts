@@ -13,6 +13,8 @@ export class SelectVesselPage extends BasePage {
   public readonly vesselRadio = (vesselName: string): Locator =>
     this.page.getByRole('radio', { name: vesselName, exact: true });
 
+  public readonly vesselRadios = (): Locator => this.page.getByRole('radio');
+
   async selectVessel(vesselName: string) {
     await this.vesselRadio(vesselName).check();
   }

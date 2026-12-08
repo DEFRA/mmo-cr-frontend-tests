@@ -260,6 +260,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       });
 
       await test.step('The user is given an option to retry', async () => {
+        await expect(statisticalAreaPage.otherButton(), 'Other button remains available on map failure').toBeEnabled();
         await statisticalAreaPage.retryButton().click();
         await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
         await expect(statisticalAreaPage.mapError(), 'Map error to be hidden').toBeHidden();
@@ -429,6 +430,31 @@ test.describe('ICES statistical sub-rectangle map', () => {
 
       await test.step('The visible map area is updated', async () => {
         await expect.poll(() => statisticalAreaPage.canvasFingerprint()).not.toBe(initialImage);
+      });
+    }
+  );
+
+  test(
+    'Back from catch area map returns to gear selection with gear selected and works at 320px width',
+    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
+    async ({ mapFlow, statisticalAreaPage, gearSelectionPage }) => {
+      await test.step('The map opens at 320px mobile width without horizontal overflow', async () => {
+        await statisticalAreaPage.page.setViewportSize({ width: 320, height: 568 });
+        await mapFlow.openMap();
+        await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
+        await expect(statisticalAreaPage.zoomInButton(), 'Zoom in button to be visible').toBeVisible();
+        await expect(statisticalAreaPage.zoomOutButton(), 'Zoom out button to be visible').toBeVisible();
+        await expect(statisticalAreaPage.otherButton(), 'Other button to be visible').toBeVisible();
+        const hasHorizontalOverflow = await statisticalAreaPage.page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+        );
+        expect(hasHorizontalOverflow, 'Catch area map should not overflow horizontally at 320px').toBe(false);
+      });
+
+      await test.step('Selecting Back returns to gear selection with the chosen gear kept', async () => {
+        await statisticalAreaPage.common.backLink().click();
+        await gearSelectionPage.expectOnPage();
+        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Selected gear to remain checked').toBeChecked();
       });
     }
   );

@@ -195,28 +195,33 @@ test.describe('Enter statistical sub area using the Other option', () => {
   );
 
   test(
-    'Displays an error when the statistical sub area code is invalid',
+    'Displays an error when the statistical sub area code is invalid or empty',
     { tag: ['@ui', '@regression', '@statisticalAreaManualEntry'] },
     async ({ statisticalAreaOtherPage }) => {
-      await test.step('The fisher has entered a statistical sub area code', async () => {
-        await statisticalAreaOtherPage.typeInAlternativeArea(areas.invalidCode);
-      });
-
-      await test.step('The code does not exist in the reference dataset', async () => {
+      await test.step('Submitting Other without entering a code shows required error', async () => {
+        await statisticalAreaOtherPage.selectAreaRadio(areas.otherOption);
         await statisticalAreaOtherPage.clickSaveAndContinue();
-      });
-
-      await test.step(`An error message is displayed stating: "${errorMessages.areas.invalidFormat}"`, async () => {
-        await expect(statisticalAreaOtherPage.errorSummary(), 'Error summary to be visible').toBeVisible();
         await expect(
           statisticalAreaOtherPage.errorSummary(),
-          `Error summary to contain text ${errorMessages.areas.invalidFormat}`
-        ).toContainText(errorMessages.areas.invalidFormat);
-        await expect(
-          statisticalAreaOtherPage.fieldErrorMessage(),
-          `Field error message to contain text ${errorMessages.areas.invalidFormat}`
-        ).toContainText(errorMessages.areas.invalidFormat);
+          `Error summary to contain ${errorMessages.areas.required}`
+        ).toContainText(errorMessages.areas.required);
       });
+
+      for (const invalidCode of [areas.invalidCode, '46D8']) {
+        await test.step(`Submitting invalid code "${invalidCode}" shows format error`, async () => {
+          await statisticalAreaOtherPage.typeInAlternativeArea(invalidCode);
+          await statisticalAreaOtherPage.clickSaveAndContinue();
+          await expect(statisticalAreaOtherPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+          await expect(
+            statisticalAreaOtherPage.errorSummary(),
+            `Error summary to contain text ${errorMessages.areas.invalidFormat}`
+          ).toContainText(errorMessages.areas.invalidFormat);
+          await expect(
+            statisticalAreaOtherPage.fieldErrorMessage(),
+            `Field error message to contain text ${errorMessages.areas.invalidFormat}`
+          ).toContainText(errorMessages.areas.invalidFormat);
+        });
+      }
     }
   );
 });

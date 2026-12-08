@@ -106,6 +106,30 @@ test.describe('Welsh Language', () => {
         });
       }
     );
+
+    test(
+      'Reset password page and validation error are displayed in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'] },
+      async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
+        await test.step('I switch to Welsh on Sign in and open Forgotten your password', async () => {
+          await navigationFlow.openSignIn();
+          await signInPage.switchToWelsh();
+          await signInPage.forgotPasswordLink().click();
+        });
+
+        await test.step('Submitting without an email shows the Welsh validation error', async () => {
+          await forgottenPasswordPage.sendResetCodeButton().click();
+          await expect(forgottenPasswordPage.htmlRoot(), 'HTML lang attribute to remain cy').toHaveAttribute(
+            'lang',
+            'cy'
+          );
+          await expect(
+            forgottenPasswordPage.errorSummary(),
+            'Welsh reset-password email error to be displayed'
+          ).toContainText('Rhowch eich cyfeiriad e-bost');
+        });
+      }
+    );
   });
 
   test.describe('Authenticated catch-recording journey in Welsh', () => {
@@ -267,6 +291,7 @@ test.describe('Welsh Language', () => {
         await test.step('I open the Unsent record', async () => {
           await recordsPage.openRecord(reference);
           await draftRecordPage.expectOnPage();
+          await expect(draftRecordPage.deleteCatchRecordRadio(), 'Welsh delete radio to be visible').toBeVisible();
           await draftRecordPage.completeCatchRecordRadio().check();
           await draftRecordPage.clickSaveAndContinue();
         });

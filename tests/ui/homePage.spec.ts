@@ -71,6 +71,45 @@ test.describe('Home page', () => {
           'href',
           '/privacy-notice'
         );
+        await expect(homePage.govukLogoLink(), 'GOV.UK header logo link to be visible').toBeVisible();
+        await expect(homePage.govukLogoLink(), 'GOV.UK header logo link to point to GOV.UK').toHaveAttribute(
+          'href',
+          /gov\.uk/
+        );
+        await expect(homePage.serviceNameLink(), 'Service name link to point to homepage').toHaveAttribute('href', '/');
+
+        // HOME-09, HOME-12, HOME-14: key guidance and helpline copy
+        await expect(homePage.mainContent(), 'Guidance explains trip details and live weight').toContainText(
+          'We need your trip details and the estimated live weight of your catch.'
+        );
+        await expect(homePage.mainContent(), 'Guidance explains ICES areas 4c, 7d or 7e and offline app').toContainText(
+          /4c,\s*7d\s*or\s*7e/i
+        );
+        await expect(
+          homePage.mainContent(),
+          'Guidance states mobile app is required for offline recording'
+        ).toContainText('You must use the mobile app for offline recording.');
+        await expect(homePage.mainContent(), 'Help section displays phone number and opening hours').toContainText(
+          '0300 020 3788'
+        );
+        await expect(homePage.mainContent(), 'Help section displays Monday to Friday 9am to 5pm').toContainText(
+          'Monday to Friday, 9am to 5pm'
+        );
+        await expect(homePage.mainContent(), 'Help section explains call cost and automated line').toContainText(
+          'Calls to 03 numbers cost the same as 01 or 02 calls.'
+        );
+        await expect(homePage.mainContent(), 'Help section mentions automated line').toContainText(
+          'Outside these hours, leave a catch record on our automated line.'
+        );
+
+        // HOME-20: footer links
+        await expect(homePage.footer.licenceLink(), 'Open Government Licence link to be visible').toBeVisible();
+        await expect(homePage.footer.copyrightLink(), 'Crown copyright link to be visible').toBeVisible();
+        await expect(homePage.footer.feedbackLink(), 'Footer feedback link to be visible').toBeVisible();
+        await expect(
+          homePage.footer.accessibilityStatementLink(),
+          'Accessibility statement link to be visible'
+        ).toBeVisible();
       });
 
       await test.step('Meets WCAG 2.2 AA accessibility standards', async () => {
@@ -130,6 +169,64 @@ test.describe('Home page', () => {
         await navigationFlow.openHomePage();
         await homePage.startNowButton().click();
         await signInPage.expectOnPage();
+      });
+    }
+  );
+
+  test(
+    'Supports skip link and keyboard navigation across homepage controls',
+    { tag: ['@ui', '@regression', '@homePage', '@accessibility'] },
+    async ({ navigationFlow, homePage }) => {
+      await test.step('I open the homepage and press Tab to reach Skip to main content', async () => {
+        await navigationFlow.openHomePage();
+        await homePage.tabUntilFocused(homePage.skipLink(), 5);
+        await expect(homePage.skipLink(), 'Skip link to target main content').toHaveAttribute('href', '#main-content');
+      });
+
+      await test.step('I can reach contents links, Print this page and Start now using the keyboard', async () => {
+        await homePage.tabUntilFocused(homePage.guidanceContents.whatWeNeedFromYouLink(), 20);
+        await homePage.tabUntilFocused(homePage.printButton(), 15);
+        await homePage.tabUntilFocused(homePage.startNowButton(), 15);
+      });
+    }
+  );
+
+  test(
+    'Displays homepage without horizontal overflow on a 320px mobile screen',
+    { tag: ['@ui', '@regression', '@homePage'] },
+    async ({ navigationFlow, homePage }) => {
+      await test.step('I open the homepage at 320px width', async () => {
+        await homePage.page.setViewportSize({ width: 320, height: 568 });
+        await navigationFlow.openHomePage();
+      });
+
+      await test.step('The guidance, language switcher and Start now are usable without sideways scrolling', async () => {
+        await expect(homePage.languageSwitcher.container(), 'Language switcher to be visible').toBeVisible();
+        await expect(homePage.startNowButton(), 'Start now button to be visible').toBeVisible();
+        const hasHorizontalOverflow = await homePage.page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+        );
+        expect(hasHorizontalOverflow, 'Homepage should not overflow horizontally at 320px').toBe(false);
+      });
+    }
+  );
+});
+
+test.describe('Home page header when signed in', () => {
+  test(
+    'Displays Home, Your account and Sign out navigation links when signed in',
+    { tag: ['@ui', '@regression', '@homePage'] },
+    async ({ createdRecords, navigationFlow, homePage }) => {
+      void createdRecords;
+
+      await test.step('I am signed in and open the homepage', async () => {
+        await navigationFlow.openHomePage();
+      });
+
+      await test.step('Header displays Home, Your account and Sign out links', async () => {
+        await expect(homePage.header.homeLink(), 'Home header link to be visible').toBeVisible();
+        await expect(homePage.header.accountLink(), 'Your account header link to be visible').toBeVisible();
+        await expect(homePage.header.signOutButton(), 'Sign out button to be visible').toBeVisible();
       });
     }
   );

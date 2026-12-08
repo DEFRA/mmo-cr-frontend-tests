@@ -39,6 +39,14 @@ test.describe('Add species to a catch record', () => {
 
       await test.step('The user wants to record a species they have caught', async () => {
         await speciesSelectionPage.expectOnPage();
+        await expect(
+          speciesSelectionPage.page.locator('main'),
+          'Species page mentions estimated live weights'
+        ).toContainText(/live weight/i);
+        await expect(
+          speciesSelectionPage.page.getByRole('link', { name: /conversion factor/i }),
+          'Conversion factor link to be visible'
+        ).toBeVisible();
       });
 
       await test.step('The user selects Add a species', async () => {
@@ -323,6 +331,25 @@ test.describe('Add species to a catch record', () => {
           speciesSelectionPage.speciesCheckbox(unapprovedSpecies),
           'Species checkbox to have count'
         ).toHaveCount(0);
+      });
+    }
+  );
+
+  test(
+    'Displays an error when Add species is submitted with an empty search box',
+    { tag: ['@ui', '@regression', '@addSpecies'] },
+    async ({ navigationFlow, addSpeciesPage }) => {
+      await test.step('I open Add species and submit without entering a species', async () => {
+        await navigationFlow.openAddSpecies();
+        await addSpeciesPage.clickSaveAndContinue();
+      });
+
+      await test.step(`An error message is displayed: "${errorMessages.species.unapproved}"`, async () => {
+        await addSpeciesPage.expectOnPage();
+        await expect(
+          addSpeciesPage.errorSummary(),
+          `Error summary to contain text ${errorMessages.species.unapproved}`
+        ).toContainText(errorMessages.species.unapproved);
       });
     }
   );

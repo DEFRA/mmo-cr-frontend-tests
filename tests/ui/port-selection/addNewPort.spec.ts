@@ -7,7 +7,7 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites } from '../helpers/catchRecordFlow';
-import { areas, catchSpecies, checkAnswers, gears, ports, vessels } from '../../../test-data/testData';
+import { areas, catchSpecies, checkAnswers, errorMessages, gears, ports, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
@@ -122,4 +122,87 @@ test.describe('Add a port that is not among my previously used ports', () => {
       }
     );
   }
+
+  for (const portType of ['departure', 'return'] as const) {
+    const isDeparture = portType === 'departure';
+
+    test(
+      `Port search on ${portType} port rejects empty and unapproved input`,
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({ catchRecordFlow, departurePortPage, returnPortPage, addPortPage }) => {
+        await test.step(`I open Add port for ${portType} port`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          if (isDeparture) {
+            await departurePortPage.clickAddPort();
+            await addPortPage.expectOnPage();
+          } else {
+            await catchRecordFlow.selectDeparturePort(ports.first);
+            await returnPortPage.clickAddPort();
+            await expect(addPortPage.returnPortHeading(), 'Return Add port heading to be visible').toBeVisible();
+          }
+        });
+
+        await test.step('Submitting an empty search shows "Select a port from the list"', async () => {
+          await addPortPage.clickSaveAndContinue();
+          await expect(
+            addPortPage.errorSummary(),
+            `Error summary to contain ${errorMessages.ports.unapproved}`
+          ).toContainText(errorMessages.ports.unapproved);
+        });
+
+        await test.step('Submitting free text outside the approved list shows "Select a port from the list"', async () => {
+          await addPortPage.portInput().fill(`${ports.unapprovedPrefix} XYZ`);
+          await addPortPage.clickSaveAndContinue();
+          await expect(
+            addPortPage.errorSummary(),
+            `Error summary to contain ${errorMessages.ports.unapproved}`
+          ).toContainText(errorMessages.ports.unapproved);
+        });
+      }
+    );
+  }
+
+  test(
+    'Selecting No on Confirm same port opens the return port search and newly added return port is offered on the next record',
+    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    async ({
+      catchRecordFlow,
+      departurePortPage,
+      returnPortPage,
+      confirmSamePortPage,
+      addPortPage,
+      gearSelectionPage
+    }) => {
+      await test.step('I add a departure port and reach Confirm same port', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await departurePortPage.clickAddPort();
+        await addPortPage.searchAndSelectPort(ports.third);
+        await addPortPage.clickSaveAndContinue();
+      });
+
+      await test.step('If prompted for same port, selecting No opens return port search', async () => {
+        if (await confirmSamePortPage.pageHeading().isVisible()) {
+          await confirmSamePortPage.selectSamePort(false);
+          await confirmSamePortPage.clickSaveAndContinue();
+          await expect(addPortPage.returnPortHeading(), 'Return port search heading to be visible').toBeVisible();
+          await addPortPage.searchAndSelectPort(ports.second);
+          await addPortPage.clickSaveAndContinue();
+        } else {
+          await returnPortPage.expectOnPage();
+          await returnPortPage.clickAddPort();
+          await addPortPage.searchAndSelectPort(ports.third);
+          await addPortPage.clickSaveAndContinue();
+        }
+        await gearSelectionPage.expectOnPage();
+      });
+
+      await test.step('The newly added port is offered in previously used ports on my next catch record', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await expect(departurePortPage.portRadio(ports.third), `Port ${ports.third} to be offered`).toBeVisible();
+      });
+    }
+  );
 });

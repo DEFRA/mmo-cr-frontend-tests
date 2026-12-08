@@ -10,6 +10,10 @@ import { BasePage } from '../shared/basePage';
  */
 export class HomePage extends BasePage {
   public readonly mainContent = (): Locator => this.page.getByRole('main');
+  public readonly skipLink = (): Locator => this.page.locator('.govuk-skip-link');
+  public readonly govukLogoLink = (): Locator => this.header.govukHeader().locator('.govuk-header__link--homepage');
+  public readonly serviceNameLink = (): Locator => this.header.govukHeader().locator('.govuk-header__service-name');
+  public readonly printButton = (): Locator => this.page.getByRole('button', { name: 'Print this page' });
   public readonly startNowButton = (): Locator => this.page.getByRole('button', { name: this.t('home.startNow') });
   public readonly privacyPolicyLink = (): Locator =>
     this.page.getByRole('link', { name: this.t('home.privacyPolicy') });

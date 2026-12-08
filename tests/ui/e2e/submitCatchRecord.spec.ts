@@ -178,4 +178,98 @@ test.describe('Submit Catch Record', () => {
       });
     }
   );
+
+  test(
+    'Double-clicking Accept and submit trip details submits only one record',
+    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage
+    }) => {
+      void createdRecords;
+      let reference = '';
+
+      await test.step('I have reviewed my completed catch record', async () => {
+        reference = await catchRecordFlow.completeRecordToReview({
+          vesselName: vessels.testVessel,
+          departurePort: accountFavourites.port(0),
+          returnPort: accountFavourites.port(0),
+          gearCatches: [
+            {
+              gear: accountFavourites.gear(0),
+              areaCode: areas.validCode,
+              species: [accountFavourites.speciesCatch(0)]
+            }
+          ]
+        });
+        await checkAnswersPage.expectOnPage();
+      });
+
+      await test.step('I double-click Accept and submit trip details', async () => {
+        await checkAnswersPage.submitButton().dblclick();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('Only one record appears in my catch records', async () => {
+        await navigationFlow.openRecords();
+        await expect(recordsPage.recordRow(reference), `Record ${reference} to appear once`).toHaveCount(1);
+      });
+    }
+  );
+
+  test(
+    'Submission failure preserves the catch record as a draft',
+    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage
+    }) => {
+      let reference = '';
+
+      await test.step('I have reviewed my completed catch record', async () => {
+        reference = await catchRecordFlow.completeRecordToReview({
+          vesselName: vessels.testVessel,
+          departurePort: accountFavourites.port(0),
+          returnPort: accountFavourites.port(0),
+          gearCatches: [
+            {
+              gear: accountFavourites.gear(0),
+              areaCode: areas.validCode,
+              species: [accountFavourites.speciesCatch(0)]
+            }
+          ]
+        });
+        createdRecords.push(reference);
+      });
+
+      await test.step('The submission request fails', async () => {
+        await checkAnswersPage.page.route('**/check-answers*', async (route) => {
+          if (route.request().method() === 'POST') {
+            await route.fulfill({ status: 500, body: 'Service unavailable' });
+            return;
+          }
+          await route.continue();
+        });
+        await checkAnswersPage.clickAcceptAndSubmit();
+      });
+
+      await test.step('The confirmation page is not reached and the record remains a draft', async () => {
+        await expect(confirmationPage.pageHeading(), 'Confirmation heading should not appear').toBeHidden();
+        await navigationFlow.openRecords();
+        await expect(recordsPage.recordStatus(reference), `Record ${reference} should remain a Draft`).toHaveText(
+          recordStatuses.draft
+        );
+      });
+    }
+  );
 });
