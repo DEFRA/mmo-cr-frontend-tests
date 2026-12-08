@@ -21,7 +21,7 @@ const absentFavourites: Favourites = {
 };
 
 const invalidMeasurements: InvalidMeasurement[] = [
-  { description: 'fractional', value: '1.5' },
+  { description: 'fractional', value: gears.measurements.invalid },
   { description: 'negative', value: '-1' },
   { description: 'zero', value: '0' },
   { description: 'non-numeric', value: 'abc' }

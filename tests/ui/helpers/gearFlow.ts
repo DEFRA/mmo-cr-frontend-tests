@@ -45,7 +45,7 @@ export class GearFlow {
 
     const gearName = await this.selectGearWithMeasurements(searchTerm, matches);
     for (const input of await addGearPage.measurementInputs().all()) {
-      await input.fill('1');
+      await input.fill(gears.measurements.valid);
     }
     await addGearPage.clickSaveAndContinue();
     await accountPage.expectOnPage();

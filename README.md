@@ -198,12 +198,14 @@ Alongside the browser journey tests, this suite supports pure API tests using Pl
   - a random active vessel (the only one if just one is returned) as `vessels.testVessel`;
   - five distinct random active GB ports as `ports.first` … `ports.fifth`. Only ports the add-port search can list are
     chosen: the search types the first 2 characters (`searchTermFor`) and shows at most 10 matches;
-  - a random active gear as `gears.searchable`, used only by the gear catalogue search tests (tests that depend on a
-    gear's measurements keep the named gears);
-  - two random active species whose 2-character prefixes become `catchSpecies.searchTerms.first` / `.second`.
+  - active gears for `gears.setLonglines` (single `GN` fixed measurement with a random `gearDimension`),
+    `gears.seineNets` (`GM` + `ME` fixed measurements), `gears.traps` (`TRAPS` category), `gears.trollingLines`, and
+    `gears.searchable`;
+  - distinct active species for `catchSpecies.cod`, `catchSpecies.mackerel`, `catchSpecies.shads`, and two random
+    active species whose 2-character prefixes become `catchSpecies.searchTerms.first` / `.second`.
 
   All are exposed in [test-data/testData.ts](test-data/testData.ts). If the API cannot be reached, the static fallbacks
-  there are used (`ACHILLES`; Plymouth, Falmouth, Fleetwood, Felixstowe, Pwllheli; Traps (not specified); `at` / `ha`).
+  there are used.
 
 Run only the API tests with:
 

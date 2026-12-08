@@ -73,8 +73,8 @@ export const gears = {
   setLonglines: {
     name: selectedGears.setLonglines,
     gearDimension: selectedGears.setLonglinesDimension,
-    searchTerm: selectedGears.setLonglines.slice(0, 3).toLowerCase(),
-    typedSearchTerm: selectedGears.setLonglines.slice(0, 3)
+    searchTerm: searchTermFor(selectedGears.setLonglines),
+    typedSearchTerm: selectedGears.setLonglines.slice(0, 2)
   },
   trollingLines: {
     name: selectedGears.trollingLines

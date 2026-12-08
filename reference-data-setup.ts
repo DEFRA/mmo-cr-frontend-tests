@@ -58,12 +58,21 @@ const countTermMatches = (counts: Map<string, number>, lowerNames: string[], sea
   return lowerNames.filter((name) => name.includes(lowerTerm)).length;
 };
 
-// Names no other name contains (result rows are matched by text) and that their search term can list
-const searchableNames = (names: string[]): string[] => {
+type SearchIndex = {
+  lowerNames: string[];
+  substringCounts: Map<string, number>;
+};
+
+const createSearchIndex = (names: string[]): SearchIndex => {
   const lowerNames = names.map((name) => name.toLowerCase());
-  const substringCounts = indexTwoCharSubstrings(lowerNames);
-  return names.filter((name, index) => {
-    const lowerName = lowerNames[index] as string;
+  return { lowerNames, substringCounts: indexTwoCharSubstrings(lowerNames) };
+};
+
+// Names no other name contains (result rows are matched by text) and that their search term can list
+const searchableNames = (names: string[], index: SearchIndex = createSearchIndex(names)): string[] => {
+  const { lowerNames, substringCounts } = index;
+  return names.filter((name, itemIndex) => {
+    const lowerName = lowerNames[itemIndex] as string;
     const isUniqueText = !lowerNames.some((other) => other !== lowerName && other.includes(lowerName));
     return isUniqueText && countTermMatches(substringCounts, lowerNames, searchTermFor(name)) <= searchResultLimit;
   });
@@ -192,9 +201,8 @@ const selectSpecies = async (api: ReferenceDataApi): Promise<Selection | undefin
     return species.active && commonName ? [{ name: `${commonName} (${species.faoCode})`, code: species.faoCode }] : [];
   });
   const names = entries.map((entry) => entry.name);
-  const lowerNames = names.map((name) => name.toLowerCase());
-  const substringCounts = indexTwoCharSubstrings(lowerNames);
-  const searchableSet = new Set(searchableNames(names));
+  const searchIndex = createSearchIndex(names);
+  const searchableSet = new Set(searchableNames(names, searchIndex));
   const searchableEntries = shuffle(entries.filter((entry) => searchableSet.has(entry.name)));
 
   const [cod, mackerel, shads] = searchableEntries;
@@ -202,10 +210,16 @@ const selectSpecies = async (api: ReferenceDataApi): Promise<Selection | undefin
   // The tests pick a different species for the second search term, so it must match at least two species
   const first = pickRandom(searchableEntries)?.name ?? pickRandom(names);
   const firstTerm = first ? searchTermFor(first).toLowerCase() : undefined;
-  const second = shuffle(names).find((name) => {
+  const matchesSecondSearch = (name: string): boolean => {
     const term = searchTermFor(name);
-    return term.toLowerCase() !== firstTerm && countTermMatches(substringCounts, lowerNames, term) >= 2;
-  });
+    return (
+      term.toLowerCase() !== firstTerm &&
+      countTermMatches(searchIndex.substringCounts, searchIndex.lowerNames, term) >= 2
+    );
+  };
+  const second =
+    searchableEntries.find((entry) => matchesSecondSearch(entry.name))?.name ??
+    shuffle(names).find(matchesSecondSearch);
 
   if (!cod || !mackerel || !shads || !first || !second) {
     console.warn('Not enough active species found; using the static species from testData.ts');
