@@ -151,8 +151,13 @@ const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined
     return chosen;
   };
 
-  // Single-GN gear for Gear dimension by number tests;
-  // seineNets requires GM + ME fixed measurements; traps prefers TRAPS category for trip traps details
+  // traps prefers searchable TRAPS category for trip traps details;
+  // setLonglines picks a single-GN gear for Gear dimension by number tests;
+  // seineNets requires GM + ME fixed measurements
+  const traps = take(
+    searchableGears.filter((gear) => gear.category?.code === 'TRAPS'),
+    activeGears.filter((gear) => gear.category?.code === 'TRAPS')
+  );
   const setLonglines = take(
     searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GN'])),
     activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GN']))
@@ -160,10 +165,6 @@ const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined
   const seineNets = take(
     searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME'])),
     activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME']))
-  );
-  const traps = take(
-    activeGears.filter((gear) => gear.category?.code === 'TRAPS'),
-    searchableGears.filter((gear) => gear.applicableCharacteristics.every((characteristic) => !characteristic.fixed))
   );
   const trollingLines = take(searchableGears);
   const searchable = take(searchableGears);
