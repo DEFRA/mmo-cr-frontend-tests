@@ -77,7 +77,7 @@ test.describe('Account details and selections', () => {
           departurePortPage.portRadio(ports.first),
           `Departure port ${ports.first} is offered`
         ).toBeVisible();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
+        await navigationFlow.selectDepartureAndReturnPorts(ports.first, ports.first);
 
         await expect(gearSelectionPage.pageHeading(), 'Gear selection page is shown').toBeVisible();
         await expect(

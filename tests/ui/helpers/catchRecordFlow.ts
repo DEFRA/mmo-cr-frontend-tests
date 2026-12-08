@@ -343,14 +343,8 @@ export class CatchRecordFlow {
     await returnPortPage.expectOnPage();
   }
 
-  // Both ports must be favourites so the radio lists are shown instead of the port search
   async selectPorts(departurePort: string, returnPort: string): Promise<void> {
-    const { returnPortPage, gearSelectionPage } = this.pages;
-
-    await this.selectDeparturePort(departurePort);
-    await returnPortPage.selectPort(returnPort);
-    await returnPortPage.clickSaveAndContinue();
-    await gearSelectionPage.expectOnPage();
+    await this.navigationFlow.selectDepartureAndReturnPorts(departurePort, returnPort);
   }
 
   async selectGears(gears: GearData[]): Promise<void> {
