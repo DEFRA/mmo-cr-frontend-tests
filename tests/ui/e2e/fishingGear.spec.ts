@@ -112,57 +112,6 @@ test.describe('Fishing Gear', () => {
   );
 
   test(
-    'Pots hauled and left in water are retained on return and displayed on review',
-    { tag: ['@ui', '@regression', '@fishingGear', '@e2e'] },
-    async ({
-      createdRecords,
-      accountFavourites,
-      catchRecordFlow,
-      gearSelectionPage,
-      statisticalAreaPage,
-      checkAnswersPage
-    }) => {
-      const port = accountFavourites.port(0);
-      const potsGear = accountFavourites.gear(0);
-      const species = accountFavourites.speciesCatch(0);
-
-      await test.step('I reach gear selection and enter Pots hauled and left in water', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
-        await catchRecordFlow.enterSameDayTrip();
-        await catchRecordFlow.selectPorts(port, port);
-        await gearSelectionPage.gearCheckbox(potsGear.name).check();
-        await gearSelectionPage.enterTrapsDetails('5', '4');
-        await gearSelectionPage.clickSaveAndContinue();
-        await statisticalAreaPage.expectOnPage();
-      });
-
-      await test.step('Returning to gear selection preserves the Pots numbers', async () => {
-        await statisticalAreaPage.common.backLink().click();
-        await gearSelectionPage.expectOnPage();
-        await expect(gearSelectionPage.gearCheckbox(potsGear.name), 'Pots checkbox to remain checked').toBeChecked();
-        await expect(gearSelectionPage.gearInputs.traps.hauled(), 'Pots hauled value to remain 5').toHaveValue('5');
-        await expect(gearSelectionPage.gearInputs.traps.inWater(), 'Pots in water value to remain 4').toHaveValue('4');
-      });
-
-      await test.step('Continuing to review displays both Pots counts', async () => {
-        await gearSelectionPage.clickSaveAndContinue();
-        await catchRecordFlow.enterCatchDetailsForEachGear([
-          { gear: potsGear, areaCode: areas.validCode, species: [species] }
-        ]);
-        await catchRecordFlow.confirmAllCatchLanded();
-        await expect(
-          checkAnswersPage.gearSummaryValue(potsGear.name, checkAnswers.summaryKeys.potsHauled),
-          'Review shows 5 pots hauled'
-        ).toHaveText('5');
-        await expect(
-          checkAnswersPage.gearSummaryValue(potsGear.name, checkAnswers.summaryKeys.potsInWater),
-          'Review shows 4 pots left in water'
-        ).toHaveText('4');
-      });
-    }
-  );
-
-  test(
     'Two gears keep distinct catch areas and unticking a gear removes its catch from review',
     { tag: ['@ui', '@regression', '@fishingGear', '@catchLocation', '@e2e'] },
     async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, checkAnswersPage }) => {
@@ -218,6 +167,56 @@ test.describe('Fishing Gear', () => {
           checkAnswersPage.speciesSection(secondSpecies.name, secondGear.name),
           'Unticked gear species section to be removed'
         ).toHaveCount(0);
+      });
+    }
+  );
+});
+
+test.describe('Pots trip gear details', () => {
+  // Ensure Pots itself is saved so #traps-totalHauled and #traps-totalInWater are always rendered
+  test.use({
+    testFavourites: { ports: [ports.first], gears: [gears.pots.name], species: [catchSpecies.cod.name] },
+    reuseExistingFavourites: false
+  });
+
+  test(
+    'Pots hauled and left in water are retained on return and displayed on review',
+    { tag: ['@ui', '@regression', '@fishingGear', '@e2e'] },
+    async ({ createdRecords, catchRecordFlow, gearSelectionPage, statisticalAreaPage, checkAnswersPage }) => {
+      test.slow();
+
+      await test.step('I reach gear selection and enter Pots hauled and left in water', async () => {
+        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(ports.first, ports.first);
+        await gearSelectionPage.gearCheckbox(gears.pots.name).check();
+        await gearSelectionPage.enterTrapsDetails('5', '4');
+        await gearSelectionPage.clickSaveAndContinue();
+        await statisticalAreaPage.expectOnPage();
+      });
+
+      await test.step('Returning to gear selection preserves the Pots numbers', async () => {
+        await statisticalAreaPage.common.backLink().click();
+        await gearSelectionPage.expectOnPage();
+        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Pots checkbox to remain checked').toBeChecked();
+        await expect(gearSelectionPage.gearInputs.traps.hauled(), 'Pots hauled value to remain 5').toHaveValue('5');
+        await expect(gearSelectionPage.gearInputs.traps.inWater(), 'Pots in water value to remain 4').toHaveValue('4');
+      });
+
+      await test.step('Continuing to review displays both Pots counts', async () => {
+        await gearSelectionPage.clickSaveAndContinue();
+        await catchRecordFlow.enterCatchDetailsForEachGear([
+          { gear: { name: gears.pots.name }, areaCode: areas.validCode, species: [catchSpecies.cod] }
+        ]);
+        await catchRecordFlow.confirmAllCatchLanded();
+        await expect(
+          checkAnswersPage.gearSummaryValue(gears.pots.name, checkAnswers.summaryKeys.potsHauled),
+          'Review shows 5 pots hauled'
+        ).toHaveText('5');
+        await expect(
+          checkAnswersPage.gearSummaryValue(gears.pots.name, checkAnswers.summaryKeys.potsInWater),
+          'Review shows 4 pots left in water'
+        ).toHaveText('4');
       });
     }
   );

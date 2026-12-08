@@ -183,6 +183,10 @@ test.describe('Add a port that is not among my previously used ports', () => {
       });
 
       await test.step('If prompted for same port, selecting No opens return port search', async () => {
+        await expect(
+          confirmSamePortPage.pageHeading().or(returnPortPage.pageHeading()),
+          'Confirm same port or Return port page to be visible'
+        ).toBeVisible();
         if (await confirmSamePortPage.pageHeading().isVisible()) {
           await confirmSamePortPage.selectSamePort(false);
           await confirmSamePortPage.clickSaveAndContinue();

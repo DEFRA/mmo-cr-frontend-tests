@@ -14,22 +14,20 @@ const recordStatusPattern = /^\s*(Draft|Unsent|Submitted|Amended|Late)\s*$/;
 const draftRecordHref = /\/draft\?recordId=/;
 
 test.describe('View Catch Records', () => {
-  let draftReference = '';
-
-  test.beforeEach(async ({ createdRecords, catchRecordFlow }) => {
-    void createdRecords;
-    await test.step('I have existing catch records', async () => {
-      draftReference = await catchRecordFlow.startRecord(vessels.testVessel);
-    });
-  });
-
   test(
     'View existing catch records',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: { type: 'UAT', description: 'UAT-03' }
     },
-    async ({ recordsPage, navigationFlow }) => {
+    async ({ createdRecords, catchRecordFlow, recordsPage, navigationFlow }) => {
+      void createdRecords;
+      let draftReference = '';
+
+      await test.step('I have existing catch records', async () => {
+        draftReference = await catchRecordFlow.startRecord(vessels.testVessel);
+      });
+
       await test.step('I open my catch records', async () => {
         await navigationFlow.openRecords();
       });
@@ -70,7 +68,9 @@ test.describe('View Catch Records', () => {
   test(
     'Displays dashboard navigation links, help sections and pagination controls',
     { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
-    async ({ recordsPage, accountPage, navigationFlow }) => {
+    async ({ createdRecords, recordsPage, accountPage, navigationFlow }) => {
+      void createdRecords;
+
       await test.step('I open my catch records', async () => {
         await navigationFlow.openRecords();
       });
@@ -111,14 +111,17 @@ test.describe('View Catch Records', () => {
   test(
     'Displays catch records dashboard cleanly on a 320px mobile screen',
     { tag: ['@ui', '@regression', '@catchRecords', '@accessibility', '@e2e'] },
-    async ({ recordsPage, navigationFlow }) => {
+    async ({ createdRecords, recordsPage, navigationFlow }) => {
+      void createdRecords;
+
       await test.step('I open my catch records at 320px width', async () => {
-        await recordsPage.page.setViewportSize({ width: 320, height: 568 });
+        await recordsPage.setMobileViewport();
         await navigationFlow.openRecords();
       });
 
       await test.step('The dashboard meets WCAG 2.2 AA and renders the records table', async () => {
         await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+        await recordsPage.expectNoHorizontalOverflow();
         await recordsPage.expectNoAccessibilityViolations();
       });
     }

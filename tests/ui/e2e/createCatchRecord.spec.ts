@@ -206,7 +206,8 @@ test.describe('Create Catch Record', () => {
 
         await test.step('I open Create a new catch record from the dashboard', async () => {
           await navigationFlow.openRecords();
-          initialRowCount = await recordsPage.recordRows().count();
+          initialRowCount =
+            (await recordsPage.catchRecordsTable().count()) > 0 ? await recordsPage.recordRows().count() : 0;
           await recordsPage.createNewRecordButton().click();
           await selectVesselPage.expectOnPage();
         });
@@ -223,7 +224,9 @@ test.describe('Create Catch Record', () => {
         await test.step('I select Back without choosing a vessel and no draft is created', async () => {
           await selectVesselPage.common.backLink().click();
           await recordsPage.expectOnPage();
-          await expect(recordsPage.recordRows(), 'No new draft record should be created').toHaveCount(initialRowCount);
+          const currentRowCount =
+            (await recordsPage.catchRecordsTable().count()) > 0 ? await recordsPage.recordRows().count() : 0;
+          expect(currentRowCount, 'No new draft record should be created').toBe(initialRowCount);
         });
       }
     );

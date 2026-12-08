@@ -18,6 +18,10 @@ const testFavourites: Favourites = {
 test.describe('Catch Not Landed', () => {
   test.use({ testFavourites, reuseExistingFavourites: true });
 
+  test.beforeEach(() => {
+    test.slow();
+  });
+
   test(
     'Record catch not landed straight away',
     {

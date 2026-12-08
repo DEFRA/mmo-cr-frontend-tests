@@ -196,17 +196,14 @@ test.describe('Home page', () => {
     { tag: ['@ui', '@regression', '@homePage'] },
     async ({ navigationFlow, homePage }) => {
       await test.step('I open the homepage at 320px width', async () => {
-        await homePage.page.setViewportSize({ width: 320, height: 568 });
+        await homePage.setMobileViewport();
         await navigationFlow.openHomePage();
       });
 
       await test.step('The guidance, language switcher and Start now are usable without sideways scrolling', async () => {
         await expect(homePage.languageSwitcher.container(), 'Language switcher to be visible').toBeVisible();
         await expect(homePage.startNowButton(), 'Start now button to be visible').toBeVisible();
-        const hasHorizontalOverflow = await homePage.page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-        );
-        expect(hasHorizontalOverflow, 'Homepage should not overflow horizontally at 320px').toBe(false);
+        await homePage.expectNoHorizontalOverflow();
       });
     }
   );

@@ -96,6 +96,17 @@ export abstract class BasePage {
     await this.page.reload();
   }
 
+  async setMobileViewport(width = 320, height = 568) {
+    await this.page.setViewportSize({ width, height });
+  }
+
+  async expectNoHorizontalOverflow() {
+    const hasHorizontalOverflow = await this.page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasHorizontalOverflow, 'Page should not overflow horizontally').toBe(false);
+  }
+
   public readonly htmlRoot = (): Locator => this.page.locator('html');
   public readonly mainHeading = (): Locator => this.page.getByRole('heading', { level: 1 });
 

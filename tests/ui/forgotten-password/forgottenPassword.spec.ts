@@ -120,21 +120,15 @@ test.describe('Forgotten password', () => {
     { tag: ['@ui', '@regression', '@forgottenPassword'] },
     async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
       await test.step('I open Reset your password at 320px width', async () => {
-        await forgottenPasswordPage.page.setViewportSize({ width: 320, height: 568 });
+        await forgottenPasswordPage.setMobileViewport();
         await forgottenPasswordPage.expectOnPage();
-        const resetOverflow = await forgottenPasswordPage.page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-        );
-        expect(resetOverflow, 'Reset password page should not overflow horizontally at 320px').toBe(false);
+        await forgottenPasswordPage.expectNoHorizontalOverflow();
       });
 
       await test.step('I proceed to Enter your reset code at 320px width', async () => {
         await forgottenPasswordPage.requestPasswordReset(signInData.unregisteredCredentials.email);
         await forgottenPasswordCodePage.expectOnPage();
-        const codeOverflow = await forgottenPasswordCodePage.page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-        );
-        expect(codeOverflow, 'Enter reset code page should not overflow horizontally at 320px').toBe(false);
+        await forgottenPasswordCodePage.expectNoHorizontalOverflow();
       });
     }
   );

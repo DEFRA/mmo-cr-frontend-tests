@@ -106,14 +106,13 @@ test.describe('Review Catch Record', () => {
           checkAnswersPage.changeLink(checkAnswers.summaryKeys.vessel),
           'Vessel row should not have a Change link'
         ).toHaveCount(0);
-        for (const changeLink of Object.values(checkAnswers.changeLinks)) {
-          if (
-            changeLink === checkAnswers.changeLinks.amendmentReturnDate ||
-            changeLink === checkAnswers.changeLinks.gearUsed ||
-            changeLink === checkAnswers.changeLinks.catchNotLanded
-          ) {
-            continue;
-          }
+        const creationChangeLinks = [
+          checkAnswers.changeLinks.departureDate,
+          checkAnswers.changeLinks.returnDate,
+          checkAnswers.changeLinks.departurePort,
+          checkAnswers.changeLinks.returnPort
+        ];
+        for (const changeLink of creationChangeLinks) {
           await expect(checkAnswersPage.changeLinkNamed(changeLink), 'Change link named to be visible').toBeVisible();
         }
       });

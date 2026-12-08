@@ -6,7 +6,12 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
-import { type CatchRecordData, type Favourites, recordReferencePattern } from '../helpers/catchRecordFlow';
+import {
+  type CatchRecordData,
+  type Favourites,
+  recordReferencePattern,
+  type ResolvedFavourites
+} from '../helpers/catchRecordFlow';
 import { areas, catchSpecies, gears, ports, recordStatuses, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
@@ -14,6 +19,19 @@ const testFavourites: Favourites = {
   gears: [gears.pots.name],
   species: [catchSpecies.cod.name]
 };
+
+const buildReviewRecord = (accountFavourites: ResolvedFavourites): CatchRecordData => ({
+  vesselName: vessels.testVessel,
+  departurePort: accountFavourites.port(0),
+  returnPort: accountFavourites.port(0),
+  gearCatches: [
+    {
+      gear: accountFavourites.gear(0),
+      areaCode: areas.validCode,
+      species: [accountFavourites.speciesCatch(0)]
+    }
+  ]
+});
 
 test.describe('Submit Catch Record', () => {
   test.use({ testFavourites, reuseExistingFavourites: true });
@@ -35,18 +53,7 @@ test.describe('Submit Catch Record', () => {
       submittedRecordPage
     }) => {
       void createdRecords;
-      const reviewRecord: CatchRecordData = {
-        vesselName: vessels.testVessel,
-        departurePort: accountFavourites.port(0),
-        returnPort: accountFavourites.port(0),
-        gearCatches: [
-          {
-            gear: accountFavourites.gear(0),
-            areaCode: areas.validCode,
-            species: [accountFavourites.speciesCatch(0)]
-          }
-        ]
-      };
+      const reviewRecord = buildReviewRecord(accountFavourites);
       let reference = '';
 
       await test.step('I have reviewed my completed catch record', async () => {
@@ -93,18 +100,7 @@ test.describe('Submit Catch Record', () => {
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage }) => {
       void createdRecords;
-      const reviewRecord: CatchRecordData = {
-        vesselName: vessels.testVessel,
-        departurePort: accountFavourites.port(0),
-        returnPort: accountFavourites.port(0),
-        gearCatches: [
-          {
-            gear: accountFavourites.gear(0),
-            areaCode: areas.validCode,
-            species: [accountFavourites.speciesCatch(0)]
-          }
-        ]
-      };
+      const reviewRecord = buildReviewRecord(accountFavourites);
 
       await test.step('I have reviewed my completed catch record', async () => {
         await catchRecordFlow.completeRecordToReview(reviewRecord);
@@ -139,18 +135,7 @@ test.describe('Submit Catch Record', () => {
       recordsPage
     }) => {
       void createdRecords;
-      const reviewRecord: CatchRecordData = {
-        vesselName: vessels.testVessel,
-        departurePort: accountFavourites.port(0),
-        returnPort: accountFavourites.port(0),
-        gearCatches: [
-          {
-            gear: accountFavourites.gear(0),
-            areaCode: areas.validCode,
-            species: [accountFavourites.speciesCatch(0)]
-          }
-        ]
-      };
+      const reviewRecord = buildReviewRecord(accountFavourites);
       let reference = '';
 
       await test.step('I have submitted a catch record', async () => {
@@ -195,18 +180,7 @@ test.describe('Submit Catch Record', () => {
       let reference = '';
 
       await test.step('I have reviewed my completed catch record', async () => {
-        reference = await catchRecordFlow.completeRecordToReview({
-          vesselName: vessels.testVessel,
-          departurePort: accountFavourites.port(0),
-          returnPort: accountFavourites.port(0),
-          gearCatches: [
-            {
-              gear: accountFavourites.gear(0),
-              areaCode: areas.validCode,
-              species: [accountFavourites.speciesCatch(0)]
-            }
-          ]
-        });
+        reference = await catchRecordFlow.completeRecordToReview(buildReviewRecord(accountFavourites));
         await checkAnswersPage.expectOnPage();
       });
 
@@ -237,18 +211,7 @@ test.describe('Submit Catch Record', () => {
       let reference = '';
 
       await test.step('I have reviewed my completed catch record', async () => {
-        reference = await catchRecordFlow.completeRecordToReview({
-          vesselName: vessels.testVessel,
-          departurePort: accountFavourites.port(0),
-          returnPort: accountFavourites.port(0),
-          gearCatches: [
-            {
-              gear: accountFavourites.gear(0),
-              areaCode: areas.validCode,
-              species: [accountFavourites.speciesCatch(0)]
-            }
-          ]
-        });
+        reference = await catchRecordFlow.completeRecordToReview(buildReviewRecord(accountFavourites));
         createdRecords.push(reference);
       });
 

@@ -439,16 +439,13 @@ test.describe('ICES statistical sub-rectangle map', () => {
     { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
     async ({ mapFlow, statisticalAreaPage, gearSelectionPage }) => {
       await test.step('The map opens at 320px mobile width without horizontal overflow', async () => {
-        await statisticalAreaPage.page.setViewportSize({ width: 320, height: 568 });
+        await statisticalAreaPage.setMobileViewport();
         await mapFlow.openMap();
         await expect(statisticalAreaPage.mapCanvas(), 'Map canvas to be visible').toBeVisible();
         await expect(statisticalAreaPage.zoomInButton(), 'Zoom in button to be visible').toBeVisible();
         await expect(statisticalAreaPage.zoomOutButton(), 'Zoom out button to be visible').toBeVisible();
         await expect(statisticalAreaPage.otherButton(), 'Other button to be visible').toBeVisible();
-        const hasHorizontalOverflow = await statisticalAreaPage.page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-        );
-        expect(hasHorizontalOverflow, 'Catch area map should not overflow horizontally at 320px').toBe(false);
+        await statisticalAreaPage.expectNoHorizontalOverflow();
       });
 
       await test.step('Selecting Back returns to gear selection with the chosen gear kept', async () => {
