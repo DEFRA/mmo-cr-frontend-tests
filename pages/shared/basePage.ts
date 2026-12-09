@@ -58,12 +58,16 @@ export abstract class BasePage {
 
   public readonly footer = {
     footerMeta: (): Locator => this.page.locator('.govuk-footer__meta'),
-    licenceLink: (): Locator => this.page.getByRole('link', { name: this.t('footer.licence') }),
-    copyrightLink: (): Locator => this.page.getByRole('link', { name: this.t('footer.copyright') }),
-    feedbackLink: (): Locator => this.page.getByRole('link', { name: this.t('footer.feedback') }),
-    privacyPolicyLink: (): Locator => this.page.getByRole('link', { name: this.t('footer.privacyPolicy') }),
+    licenceLink: (): Locator =>
+      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.licence') }),
+    copyrightLink: (): Locator =>
+      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.copyright') }),
+    feedbackLink: (): Locator =>
+      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.feedback') }),
+    privacyPolicyLink: (): Locator =>
+      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.privacyPolicy') }),
     accessibilityStatementLink: (): Locator =>
-      this.page.getByRole('link', { name: this.t('footer.accessibilityStatement') })
+      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.accessibilityStatement') })
   };
 
   async goto(url: string) {

@@ -13,7 +13,12 @@ export class HomePage extends BasePage {
   public readonly skipLink = (): Locator => this.page.locator('.govuk-skip-link');
   public readonly govukLogoLink = (): Locator =>
     this.header.govukHeader().locator('.govuk-header__homepage-link, .govuk-header__link--homepage');
-  public readonly serviceNameLink = (): Locator => this.header.govukHeader().locator('.govuk-header__service-name');
+  public readonly serviceNameLink = (): Locator =>
+    this.header
+      .serviceNavigation()
+      .locator('.govuk-service-navigation__link')
+      .first()
+      .or(this.header.govukHeader().locator('.govuk-header__service-name'));
   public readonly printButton = (): Locator => this.page.getByRole('button', { name: 'Print this page' });
   public readonly startNowButton = (): Locator => this.page.getByRole('button', { name: this.t('home.startNow') });
   public readonly privacyPolicyLink = (): Locator =>

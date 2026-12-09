@@ -51,15 +51,15 @@ export class StatisticalAreaOtherPage extends BasePage {
     }
 
     await expect(async () => {
-      if (!(await this.alternativeAreaInput().isVisible())) {
-        if (await radio.isChecked()) {
-          // Re-selecting after toggling a suggested radio fires a real change event once page JS has initialized
-          const suggested = this.suggestedAreaRadios().first();
-          if ((await suggested.count()) > 0) {
-            await suggested.check();
-          } else {
-            await radio.dispatchEvent('change');
-          }
+      if (!(await radio.isChecked())) {
+        await radio.check();
+      } else if (!(await this.alternativeAreaInput().isVisible())) {
+        // Re-selecting after toggling a suggested radio fires a real change event once page JS has initialized
+        const suggested = this.suggestedAreaRadios().first();
+        if ((await suggested.count()) > 0) {
+          await suggested.check();
+        } else {
+          await radio.dispatchEvent('change');
         }
         await radio.check();
       }
