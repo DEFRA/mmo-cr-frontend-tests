@@ -7,7 +7,6 @@
  */
 
 export const selectionEnv = {
-  vessel: 'REFERENCE_DATA_SELECTED_VESSEL',
   ports: 'REFERENCE_DATA_SELECTED_PORTS',
   gears: 'REFERENCE_DATA_SELECTED_GEARS',
   species: 'REFERENCE_DATA_SELECTED_SPECIES'

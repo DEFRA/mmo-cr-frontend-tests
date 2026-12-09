@@ -1,7 +1,7 @@
 /**
  * Global setup that calls the reference data service and picks random test data for this run:
- * the vessel (`vessels.testVessel`), five distinct ports (`ports`), the gears (`gears`)
- * and the species (`catchSpecies`) in test-data/testData.ts.
+ * five distinct ports (`ports`), the gears (`gears`) and the species (`catchSpecies`)
+ * in test-data/testData.ts (`vessels.testVessel` is fixed to `'ACHILLES'`).
  * Each falls back to the static values in testData.ts when the API cannot be reached.
  *
  * @author Randhir Patel
@@ -85,21 +85,6 @@ const fetchItems = async <Dataset extends ReferenceDatasetName>(api: ReferenceDa
     console.warn(`Could not load ${dataset} (${String(error)}); using the static ${dataset} from testData.ts`);
     return undefined;
   }
-};
-
-const selectVessel = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
-  const items = await fetchItems(api, 'vessels');
-  if (!items) return undefined;
-
-  const names = items.filter((vessel) => vessel.status === 'active').map((vessel) => vessel.name);
-  const vessel = pickRandom(names);
-
-  if (!vessel) {
-    console.warn('No active vessels found; using the static vessel from testData.ts');
-    return undefined;
-  }
-
-  return { env: selectionEnv.vessel, value: vessel, log: `vessel (${names.length} active): ${vessel}` };
 };
 
 const selectPorts = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
@@ -258,7 +243,7 @@ export default async function selectReferenceData(): Promise<void> {
   const api = new ReferenceDataApi(apiRequest);
 
   try {
-    const selections = await Promise.all([selectVessel(api), selectPorts(api), selectGears(api), selectSpecies(api)]);
+    const selections = await Promise.all([selectPorts(api), selectGears(api), selectSpecies(api)]);
 
     for (const selection of selections) {
       if (!selection) continue;

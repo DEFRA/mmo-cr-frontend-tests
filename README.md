@@ -87,7 +87,7 @@ test through `navigationFlow.openNewRecord()` (also returned and tracked automat
 `catchRecordFlow.startRecord()`, so specs using `createdRecords` do not need to push references manually). Pre-existing
 and submitted records are preserved during test teardown. Before any UI test project starts,
 [tests/auth.setup.ts](tests/auth.setup.ts) also runs `favouritesFlow.removeAllFavourites()` for each configured
-account to remove all saved favourites across every vessel via the UI. The `createdRecords` session fixture applies
+account to remove all saved favourites for `vessels.testVessel` via the UI. The `createdRecords` session fixture applies
 per-test cleanup, including drafts created before a journey fails, and batches favourite removals in teardown via
 `favouritesFlow`. Cleanup errors remain test failures; the account-wide `draftCleanup: 'all'` option is no longer
 supported.
@@ -195,7 +195,6 @@ Alongside the browser journey tests, this suite supports pure API tests using Pl
   `https://mmo-cr-catch-recording-service.api.test.cdp-int.defra.cloud`). It uses its own request context built from
   `CATCH_RECORDING_API_BASE_URL` and `CATCH_RECORDING_API_TOKEN`, so it can be used from UI specs as well as API specs.
 - Before the tests run, [reference-data-setup.ts](reference-data-setup.ts) calls the reference data service and picks:
-  - a random active vessel (the only one if just one is returned) as `vessels.testVessel`;
   - five distinct random active GB ports as `ports.first` … `ports.fifth`. Only ports the add-port search can list are
     chosen: the search types the first 2 characters (`searchTermFor`) and shows at most 10 matches;
   - active gears for `gears.setLonglines` (single `GN` fixed measurement with a random `gearDimension`),
@@ -204,7 +203,7 @@ Alongside the browser journey tests, this suite supports pure API tests using Pl
   - distinct active species for `catchSpecies.cod`, `catchSpecies.mackerel`, `catchSpecies.shads`, and two random
     active species whose 2-character prefixes become `catchSpecies.searchTerms.first` / `.second`.
 
-  All are exposed in [test-data/testData.ts](test-data/testData.ts). If the API cannot be reached, the static fallbacks
+  All are exposed in [test-data/testData.ts](test-data/testData.ts) (alongside `vessels.testVessel`, which is fixed to `'ACHILLES'`). If the API cannot be reached, the static fallbacks
   there are used.
 
 Run only the API tests with:

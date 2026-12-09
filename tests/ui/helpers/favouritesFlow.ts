@@ -12,6 +12,7 @@ import { type RemoveGearPage } from '../../../pages/gears/removeGearPage';
 import { type RemovePortPage } from '../../../pages/ports/removePortPage';
 import { type RemoveSpeciesPage } from '../../../pages/species/removeSpeciesPage';
 import { type RemoveSelectionPage } from '../../../pages/shared/basePage';
+import { vessels } from '../../../test-data/testData';
 import { type GearFlow } from './gearFlow';
 
 export class FavouritesFlow {
@@ -198,43 +199,29 @@ export class FavouritesFlow {
     );
   }
 
-  private async removeAllItemsOfKind(
-    kind: 'port' | 'gear' | 'species',
-    removePage: RemoveSelectionPage
-  ): Promise<void> {
+  private async removeAllItemsOfKind(removeLink: Locator, removePage: RemoveSelectionPage): Promise<void> {
     const { accountPage } = this.pages;
-    const links = accountPage.removeLinks(kind);
+    if ((await removeLink.count()) === 0) return;
 
-    for (let index = 0; ;) {
-      const count = await links.count();
-      if (index >= count) break;
-
-      await links.nth(index).click();
-      await removePage.expectOnPage();
-      const itemCount = await removePage.checkAllItems();
-      if (itemCount === 0) {
-        await removePage.common.backLink().click();
-      } else {
-        await removePage.clickContinue();
-      }
-      await accountPage.expectOnPage();
-
-      // If removing all items hides this Remove link, remaining links shift left
-      const remainingCount = await links.count();
-      if (remainingCount >= count) {
-        index++;
-      }
+    await removeLink.click();
+    await removePage.expectOnPage();
+    const itemCount = await removePage.checkAllItems();
+    if (itemCount === 0) {
+      await removePage.common.backLink().click();
+    } else {
+      await removePage.clickContinue();
     }
+    await accountPage.expectOnPage();
   }
 
   /**
-   * Remove all saved ports, gear and species across every vessel on the account page.
+   * Remove all saved ports, gear and species for the given vessel (defaults to `vessels.testVessel`).
    */
-  async removeAllFavourites(): Promise<void> {
-    const { removePortPage, removeGearPage, removeSpeciesPage } = this.pages;
+  async removeAllFavourites(vesselName: string = vessels.testVessel): Promise<void> {
+    const { accountPage, removePortPage, removeGearPage, removeSpeciesPage } = this.pages;
 
-    await this.removeAllItemsOfKind('port', removePortPage);
-    await this.removeAllItemsOfKind('gear', removeGearPage);
-    await this.removeAllItemsOfKind('species', removeSpeciesPage);
+    await this.removeAllItemsOfKind(accountPage.removePortLink(vesselName), removePortPage);
+    await this.removeAllItemsOfKind(accountPage.removeGearLink(vesselName), removeGearPage);
+    await this.removeAllItemsOfKind(accountPage.removeSpeciesLink(vesselName), removeSpeciesPage);
   }
 }

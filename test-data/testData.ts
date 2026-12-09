@@ -9,7 +9,7 @@ import { searchTermFor } from '../utils/search';
 import { readSelection, type SelectedGears, type SelectedSpecies, selectionEnv } from './referenceDataSelection';
 
 export const vessels = {
-  testVessel: readSelection<string>(selectionEnv.vessel) ?? 'ACHILLES'
+  testVessel: 'ACHILLES'
 };
 
 // Used when the reference data API is unavailable; each name is listed by its 2-character search term
