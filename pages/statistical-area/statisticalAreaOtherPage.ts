@@ -12,7 +12,8 @@ import { searchTermFor } from '../../utils/search';
 export class StatisticalAreaOtherPage extends BasePage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', {
-      name: new RegExp(`${escapeRegExp(this.t('statisticalAreaOther.headingPrefix'))} .*\\?`)
+      level: 1,
+      name: new RegExp(`${escapeRegExp(this.t('statisticalAreaOther.headingPrefix'))} .+`)
     });
 
   public readonly areaRadio = (areaName: string): Locator => this.page.getByLabel(areaName, { exact: true });
@@ -50,7 +51,18 @@ export class StatisticalAreaOtherPage extends BasePage {
     }
 
     await expect(async () => {
-      await radio.click();
+      if (!(await this.alternativeAreaInput().isVisible())) {
+        if (await radio.isChecked()) {
+          // Re-selecting after toggling a suggested radio fires a real change event once page JS has initialized
+          const suggested = this.suggestedAreaRadios().first();
+          if ((await suggested.count()) > 0) {
+            await suggested.check();
+          } else {
+            await radio.dispatchEvent('change');
+          }
+        }
+        await radio.check();
+      }
       await expect(this.alternativeAreaInput()).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 10_000 });
   }
@@ -58,9 +70,14 @@ export class StatisticalAreaOtherPage extends BasePage {
   async searchAndSelectAlternativeArea(areaName: string) {
     await this.selectAreaRadio(this.t('statisticalAreaOther.otherOption'));
 
-    await this.alternativeAreaInput().fill(searchTermFor(areaName));
+    const targetItem = this.alternativeAreaResultItem(areaName);
+    await expect(async () => {
+      await this.alternativeAreaInput().fill('');
+      await this.alternativeAreaInput().fill(searchTermFor(areaName));
+      await expect(targetItem, `Area option ${areaName} to be visible`).toBeVisible({ timeout: 2500 });
+    }).toPass({ timeout: 15_000 });
 
-    await this.alternativeAreaResultItem(areaName).click();
+    await targetItem.click();
   }
 
   async typeInAlternativeArea(text: string) {

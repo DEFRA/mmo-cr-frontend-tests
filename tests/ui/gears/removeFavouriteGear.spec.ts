@@ -242,6 +242,9 @@ test.describe('Remove favourite gear', () => {
       });
 
       await test.step('I save a new measurement', async () => {
+        for (const input of await addGearPage.measurementInputs().all()) {
+          await input.fill(gears.measurements.valid);
+        }
         await addGearPage.gearDimensionInput().fill(gears.measurements.replacementDimension);
         await addGearPage.clickSaveAndContinue();
       });

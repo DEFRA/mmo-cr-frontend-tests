@@ -61,6 +61,9 @@ export class GearFlow {
       addGearPage.measurementsHeading(gears.setLonglines.name.toLowerCase()),
       'Measurements heading to be visible'
     ).toBeVisible();
+    for (const input of await addGearPage.measurementInputs().all()) {
+      await input.fill(gears.measurements.valid);
+    }
     await addGearPage.gearDimensionInput().fill(gearDimension);
     await addGearPage.clickSaveAndContinue();
     await accountPage.expectOnPage();

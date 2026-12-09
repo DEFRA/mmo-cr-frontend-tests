@@ -44,6 +44,9 @@ test.describe('Add favourite gear', () => {
 
       await test.step('I provide any required measurements', async () => {
         await addGearPage.clickSaveAndContinue();
+        for (const input of await addGearPage.measurementInputs().all()) {
+          await input.fill(gears.measurements.valid);
+        }
         await addGearPage.gearDimensionInput().fill(gears.setLonglines.gearDimension);
       });
 

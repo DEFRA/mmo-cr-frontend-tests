@@ -80,11 +80,14 @@ test.describe('View Catch Records', () => {
         const summaryCount = await detailSummaries.count();
         expect(summaryCount, 'Expected at least one expandable help section on dashboard').toBeGreaterThan(0);
         for (let i = 0; i < summaryCount; i++) {
-          await detailSummaries.nth(i).click();
-          await expect(recordsPage.howToRecordDetails().nth(i), 'Details section to be open').toHaveAttribute(
-            'open',
-            ''
-          );
+          const details = recordsPage.howToRecordDetails().nth(i);
+          const summary = detailSummaries.nth(i);
+          if ((await details.getAttribute('open')) !== null) {
+            await summary.click();
+            await expect(details, 'Details section to collapse').not.toHaveAttribute('open', '');
+          }
+          await summary.click();
+          await expect(details, 'Details section to be open').toHaveAttribute('open', '');
         }
       });
 

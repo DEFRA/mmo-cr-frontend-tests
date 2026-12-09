@@ -224,7 +224,7 @@ export const errorMessages = {
     duplicateSuffix: ' has already been added.'
   },
   areas: {
-    required: 'Select a statistical subrectangle',
+    required: 'Enter a valid statistical sub area code.',
     invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
   },
   catchNotLanded: {

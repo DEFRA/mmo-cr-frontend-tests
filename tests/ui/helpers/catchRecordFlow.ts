@@ -366,6 +366,7 @@ export class CatchRecordFlow {
     const { statisticalAreaPage, statisticalAreaOtherPage, speciesSelectionPage } = this.pages;
 
     await statisticalAreaPage.clickOther();
+    await statisticalAreaOtherPage.expectOnPage();
     await statisticalAreaOtherPage.searchAndSelectAlternativeArea(areaCode);
     await statisticalAreaOtherPage.clickSaveAndContinue();
     await speciesSelectionPage.expectOnPage();

@@ -63,17 +63,25 @@ test.describe('ICES statistical sub-rectangle selection', () => {
         await test.step(seaCoverage.stepLabel, async () => {
           await mapFlow.openMap();
           const [subrectangles, land] = await Promise.all([mapFlow.fetchSubrectangles(), mapFlow.fetchLandFeatures()]);
-          const visibleLabels = await statisticalAreaPage.filterClickableLabels(
-            await statisticalAreaPage.readMapLabels()
-          );
-          const visibleByCode = new Map(visibleLabels.map((entry) => [entry.code, entry]));
-          const match = subrectangles.find(
-            (subrectangle) =>
-              subrectangle.overlapsSea &&
-              visibleByCode.has(subrectangle.subCode) &&
-              seaCoverage.matchesCoverage(subrectangle, land)
-          );
-          label = match ? visibleByCode.get(match.subCode) : undefined;
+          const maxZoomOutAttempts = 3;
+          for (let attempt = 0; attempt <= maxZoomOutAttempts; attempt++) {
+            const visibleLabels = await statisticalAreaPage.filterClickableLabels(
+              await statisticalAreaPage.readMapLabels()
+            );
+            const visibleByCode = new Map(visibleLabels.map((entry) => [entry.code, entry]));
+            const match = subrectangles.find(
+              (subrectangle) =>
+                subrectangle.overlapsSea &&
+                visibleByCode.has(subrectangle.subCode) &&
+                seaCoverage.matchesCoverage(subrectangle, land)
+            );
+            label = match ? visibleByCode.get(match.subCode) : undefined;
+            if (label || attempt === maxZoomOutAttempts) break;
+
+            const beforeZoom = await statisticalAreaPage.canvasFingerprint();
+            await statisticalAreaPage.zoomOutButton().click();
+            await expect.poll(() => statisticalAreaPage.canvasFingerprint()).not.toBe(beforeZoom);
+          }
         });
 
         await test.step('The sub-rectangle is displayed', async () => {
