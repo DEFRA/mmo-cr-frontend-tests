@@ -199,7 +199,8 @@ export const errorMessages = {
     departureMissingDay: 'Date you left for your trip must include a day',
     departureMissingMonth: 'Date you left for your trip must include a month',
     departureMissingYear: 'Date you left for your trip must include a year',
-    invalidFormat: 'Enter a date in the correct format'
+    invalidFormat: 'Enter a date in the correct format',
+    returnInvalidFormat: 'Date you returned from your trip must be in the format 31 3 2019'
   },
   draftRecord: {
     selectionRequired: 'Select what you want to do with this draft record'
@@ -221,7 +222,12 @@ export const errorMessages = {
     noneSelected: 'Select at least one species',
     unapproved: 'Enter the species caught on this trip',
     unapprovedFavourite: 'Enter the species you want to add',
-    duplicateSuffix: ' has already been added.'
+    duplicateSuffix: ' has already been added.',
+    weightRequired: 'Enter the weight above minimum size retained',
+    weightMoreThanZero: 'must be more than 0kg',
+    weightOneDecimalPlace: 'must be a number with up to 1 decimal place',
+    weightWholeNumber: 'must be a whole number',
+    weightHigherThanDiscarded: 'Weight above minimum size retained must be higher than weight legally discarded'
   },
   areas: {
     required: 'Enter a valid statistical sub area code.',

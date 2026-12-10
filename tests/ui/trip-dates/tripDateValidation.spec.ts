@@ -4,6 +4,7 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { type DateInputPage } from '../../../pages/shared/basePage';
 import { daysAgo, reviewDate } from '../helpers/catchRecordFlow';
 import { vessels, ports, gears, catchSpecies, areas, checkAnswers, errorMessages } from '../../../test-data/testData';
 
@@ -63,6 +64,54 @@ const validationCases: TripDateCase[] = [
   }
 ];
 
+const tripDateFieldAnchor = '#tripSameDate';
+
+const expectDateValidationError = async (datePage: DateInputPage, expected: RegExp | string): Promise<void> => {
+  await datePage.expectOnPage();
+  await expect(datePage.errorSummary(), 'Error summary to be visible').toBeVisible();
+  await expect(datePage.errorSummaryLink(), `Error summary link to contain "${expected}"`).toContainText(expected);
+  await expect(datePage.errorMessage(), `Inline error message to contain "${expected}"`).toContainText(expected);
+};
+
+test.describe('Same-day trip question validation', () => {
+  test(
+    'Same-day trip question requires an answer before continuing',
+    { tag: ['@ui', '@regression', '@tripDateValidation'] },
+    async ({ createdRecords, catchRecordFlow, tripDatePage, departurePortPage, addPortPage }) => {
+      await test.step('I start a new catch record and reach the same-day trip question', async () => {
+        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await tripDatePage.expectOnPage();
+      });
+
+      await test.step('I continue without selecting Yes or No', async () => {
+        await tripDatePage.clickSaveAndContinue();
+        await tripDatePage.expectOnPage();
+        await expect(
+          tripDatePage.errorSummary(),
+          `Error summary to contain ${errorMessages.tripDates.sameDayRequired}`
+        ).toContainText(errorMessages.tripDates.sameDayRequired);
+        await expect(
+          tripDatePage.errorSummary().getByRole('link', { name: errorMessages.tripDates.sameDayRequired }),
+          'Error summary link to target tripSameDate field'
+        ).toHaveAttribute('href', tripDateFieldAnchor);
+        await expect(
+          tripDatePage.errorMessage(),
+          `Inline error message to contain ${errorMessages.tripDates.sameDayRequired}`
+        ).toContainText(errorMessages.tripDates.sameDayRequired);
+      });
+
+      await test.step('Selecting Yes after the error continues to departure port', async () => {
+        await tripDatePage.selectSameDate(true);
+        await tripDatePage.clickSaveAndContinue();
+        await expect(
+          departurePortPage.pageHeading().or(addPortPage.pageHeading()),
+          'Departure port heading to be visible'
+        ).toBeVisible();
+      });
+    }
+  );
+});
+
 test.describe('Trip date validation', () => {
   let referenceDate: Date;
 
@@ -92,11 +141,7 @@ test.describe('Trip date validation', () => {
 
         if (outcome === 'departureError') {
           await test.step('Progression is prevented with a departure date validation error', async () => {
-            await tripDepartureDatePage.expectOnPage();
-            await expect(tripDepartureDatePage.errorSummary(), 'Error summary to be visible').toBeVisible();
-            await expect(tripDepartureDatePage.errorSummaryLink(), 'Error summary link to match').toContainText(
-              expectedError!
-            );
+            await expectDateValidationError(tripDepartureDatePage, expectedError!);
           });
           return;
         }
@@ -108,11 +153,7 @@ test.describe('Trip date validation', () => {
 
         if (outcome === 'returnError') {
           await test.step('Progression is prevented with a return date validation error', async () => {
-            await tripReturnDatePage.expectOnPage();
-            await expect(tripReturnDatePage.errorSummary(), 'Error summary to be visible').toBeVisible();
-            await expect(tripReturnDatePage.errorSummaryLink(), 'Error summary link to match').toContainText(
-              expectedError!
-            );
+            await expectDateValidationError(tripReturnDatePage, expectedError!);
           });
           return;
         }
@@ -188,22 +229,19 @@ test.describe('Trip date validation', () => {
         const { day, month, year } = parts(valid);
         await tripDepartureDatePage.enterDate(day, month, year);
         await tripDepartureDatePage.clickSaveAndContinue();
-        await tripDepartureDatePage.expectOnPage();
-        await expect(tripDepartureDatePage.errorSummary(), `Error summary to contain "${expected}"`).toContainText(
-          expected
-        );
+        await expectDateValidationError(tripDepartureDatePage, expected);
       }
     );
   }
 
-  const invalidDepartureFormats = [
+  const invalidDateFormats = [
     { name: 'impossible calendar date', parts: (valid: DateParts) => ({ day: '31', month: '02', year: valid.year }) },
     { name: 'month out of range', parts: (valid: DateParts) => ({ day: '10', month: '13', year: valid.year }) },
     { name: 'non-numeric characters', parts: () => ({ day: 'aa', month: 'bb', year: 'cccc' }) },
     { name: 'two-digit year', parts: (valid: DateParts) => ({ day: '10', month: '11', year: valid.year.slice(-2) }) }
   ];
 
-  for (const { name, parts } of invalidDepartureFormats) {
+  for (const { name, parts } of invalidDateFormats) {
     test(
       `Rejects invalid departure date format (${name})`,
       { tag: ['@ui', '@regression', '@tripDateValidation'] },
@@ -212,11 +250,25 @@ test.describe('Trip date validation', () => {
         const { day, month, year } = parts(valid);
         await tripDepartureDatePage.enterDate(day, month, year);
         await tripDepartureDatePage.clickSaveAndContinue();
-        await tripDepartureDatePage.expectOnPage();
-        await expect(
-          tripDepartureDatePage.errorSummary(),
-          `Error summary to contain ${errorMessages.tripDates.invalidFormat}`
-        ).toContainText(errorMessages.tripDates.invalidFormat);
+        await expectDateValidationError(tripDepartureDatePage, errorMessages.tripDates.invalidFormat);
+      }
+    );
+  }
+
+  for (const { name, parts } of invalidDateFormats) {
+    test(
+      `Rejects invalid return date format (${name})`,
+      { tag: ['@ui', '@regression', '@tripDateValidation'] },
+      async ({ tripDepartureDatePage, tripReturnDatePage }) => {
+        const validStart = datePartsAtOffset(-5, referenceDate);
+        await tripDepartureDatePage.enterDate(validStart.day, validStart.month, validStart.year);
+        await tripDepartureDatePage.clickSaveAndContinue();
+        await tripReturnDatePage.expectOnPage();
+
+        const { day, month, year } = parts(validStart);
+        await tripReturnDatePage.enterDate(day, month, year);
+        await tripReturnDatePage.clickSaveAndContinue();
+        await expectDateValidationError(tripReturnDatePage, errorMessages.tripDates.returnInvalidFormat);
       }
     );
   }
@@ -245,9 +297,8 @@ test.describe('Trip date validation', () => {
         const { day, month, year } = parts(validStart);
         await tripReturnDatePage.enterDate(day, month, year);
         await tripReturnDatePage.clickSaveAndContinue();
-        await tripReturnDatePage.expectOnPage();
         // Matches both departure and return wording while GAP-T01 is open
-        await expect(tripReturnDatePage.errorSummary(), `Error summary to match ${pattern}`).toContainText(pattern);
+        await expectDateValidationError(tripReturnDatePage, pattern);
       }
     );
   }

@@ -6,12 +6,13 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
-import { catchSpecies, gears, ports } from '../../../test-data/testData';
+import { catchSpecies, errorMessages, gears, ports } from '../../../test-data/testData';
 
 type WeightValidationCase = {
   name: string;
   value: string;
   valid: boolean;
+  expectedError?: string;
 };
 
 type WeightComparisonCase = {
@@ -23,7 +24,9 @@ type WeightComparisonCase = {
 
 type OptionalWeightCase = {
   name: string;
+  reason: string;
   value: string;
+  expectedError: string;
   field: 'belowMinimum' | 'discarded';
 };
 
@@ -31,13 +34,19 @@ const weightCases: WeightValidationCase[] = [
   { name: 'a whole number', value: '1', valid: true },
   { name: 'one decimal place', value: '10.5', valid: true },
   { name: 'the value just above zero', value: '0.1', valid: true },
-  { name: 'the maximum value', value: '10000', valid: true },
-  { name: 'one decimal place below the maximum', value: '9999.9', valid: true },
-  { name: 'two decimal places', value: '10.55', valid: false },
-  { name: 'zero', value: '0', valid: false },
-  { name: 'a value over 10000', value: '10001', valid: false },
-  { name: 'a negative value', value: '-5', valid: false },
-  { name: 'nonnumeric input', value: 'abc', valid: false }
+  { name: 'a large whole number', value: '10000', valid: true },
+  { name: 'a large decimal value', value: '9999.9', valid: true },
+  // 10,000kg upper cap removed in updated weight validation rules
+  { name: 'a value over 10000', value: '10001', valid: true },
+  {
+    name: 'two decimal places',
+    value: '10.55',
+    valid: false,
+    expectedError: errorMessages.species.weightOneDecimalPlace
+  },
+  { name: 'zero', value: '0', valid: false, expectedError: errorMessages.species.weightMoreThanZero },
+  { name: 'a negative value', value: '-5', valid: false, expectedError: errorMessages.species.weightMoreThanZero },
+  { name: 'nonnumeric input', value: 'abc', valid: false, expectedError: errorMessages.species.weightWholeNumber }
 ];
 
 const weightComparisonCases: WeightComparisonCase[] = [
@@ -47,8 +56,34 @@ const weightComparisonCases: WeightComparisonCase[] = [
 ];
 
 const invalidOptionalWeightCases: OptionalWeightCase[] = [
-  { name: 'below-minimum weight', value: '5.55', field: 'belowMinimum' },
-  { name: 'discarded weight', value: '5.55', field: 'discarded' }
+  {
+    name: 'below-minimum weight',
+    reason: 'two decimal places',
+    value: '5.55',
+    expectedError: errorMessages.species.weightOneDecimalPlace,
+    field: 'belowMinimum'
+  },
+  {
+    name: 'below-minimum weight',
+    reason: 'zero',
+    value: '0',
+    expectedError: errorMessages.species.weightMoreThanZero,
+    field: 'belowMinimum'
+  },
+  {
+    name: 'discarded weight',
+    reason: 'two decimal places',
+    value: '5.55',
+    expectedError: errorMessages.species.weightOneDecimalPlace,
+    field: 'discarded'
+  },
+  {
+    name: 'discarded weight',
+    reason: 'nonnumeric input',
+    value: 'abc',
+    expectedError: errorMessages.species.weightWholeNumber,
+    field: 'discarded'
+  }
 ];
 
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
@@ -242,11 +277,14 @@ test.describe('Species catch weight entry', () => {
       });
 
       await test.step('The page shows the validation error for the required weight', async () => {
-        await expect(speciesSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+        await expect(
+          speciesSelectionPage.errorSummary(),
+          `Error summary to contain ${errorMessages.species.weightRequired}`
+        ).toContainText(errorMessages.species.weightRequired);
         await expect(
           speciesSelectionPage.weightAboveMinimumError(catchSpecies.cod.code),
-          'Weight above minimum error to be visible'
-        ).toBeVisible();
+          `Weight above minimum inline error to contain ${errorMessages.species.weightRequired}`
+        ).toContainText(errorMessages.species.weightRequired);
       });
     }
   );
@@ -255,7 +293,7 @@ test.describe('Species catch weight entry', () => {
     test(
       `${comparison.valid ? 'Accepts' : 'Rejects'} above-minimum weight when it is ${comparison.name}`,
       { tag: ['@ui', '@regression', '@catchWeightRecording'] },
-      async ({ speciesSelectionPage }) => {
+      async ({ speciesSelectionPage, catchNotLandedPage }) => {
         await test.step('The user enters above-minimum and discarded weights', async () => {
           await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
           await speciesSelectionPage.enterSpeciesWeights(
@@ -269,9 +307,17 @@ test.describe('Species catch weight entry', () => {
 
         await test.step('The page shows whether the weights satisfy the comparison rule', async () => {
           if (comparison.valid) {
+            await catchNotLandedPage.expectOnPage();
             await expect(speciesSelectionPage.errorSummary(), 'Error summary to be hidden').toBeHidden();
           } else {
-            await expect(speciesSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+            await expect(
+              speciesSelectionPage.errorSummary(),
+              `Error summary to contain ${errorMessages.species.weightHigherThanDiscarded}`
+            ).toContainText(errorMessages.species.weightHigherThanDiscarded);
+            await expect(
+              speciesSelectionPage.weightAboveMinimumError(catchSpecies.cod.code),
+              `Weight above minimum inline error to contain ${errorMessages.species.weightHigherThanDiscarded}`
+            ).toContainText(errorMessages.species.weightHigherThanDiscarded);
           }
         });
       }
@@ -282,7 +328,7 @@ test.describe('Species catch weight entry', () => {
     test(
       `${weightCase.valid ? 'Accepts' : 'Rejects'} above-minimum weight with ${weightCase.name}`,
       { tag: ['@ui', '@regression', '@catchWeightRecording'] },
-      async ({ speciesSelectionPage }) => {
+      async ({ speciesSelectionPage, catchNotLandedPage }) => {
         await test.step('The user enters the weight and saves', async () => {
           await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
           await speciesSelectionPage.enterSpeciesWeights(catchSpecies.cod.code, weightCase.value);
@@ -293,13 +339,17 @@ test.describe('Species catch weight entry', () => {
           weightCase.valid ? 'The page has no validation errors' : 'The page shows a validation error',
           async () => {
             if (weightCase.valid) {
+              await catchNotLandedPage.expectOnPage();
               await expect(speciesSelectionPage.errorSummary(), 'Error summary to be hidden').toBeHidden();
             } else {
-              await expect(speciesSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+              await expect(
+                speciesSelectionPage.errorSummary(),
+                `Error summary to contain ${weightCase.expectedError}`
+              ).toContainText(weightCase.expectedError!);
               await expect(
                 speciesSelectionPage.weightAboveMinimumError(catchSpecies.cod.code),
-                'Weight above minimum error to be visible'
-              ).toBeVisible();
+                `Weight above minimum inline error to contain ${weightCase.expectedError}`
+              ).toContainText(weightCase.expectedError!);
             }
           }
         );
@@ -309,7 +359,7 @@ test.describe('Species catch weight entry', () => {
 
   for (const optionalWeightCase of invalidOptionalWeightCases) {
     test(
-      `Rejects optional ${optionalWeightCase.name} when it has two decimal places`,
+      `Rejects optional ${optionalWeightCase.name} with ${optionalWeightCase.reason}`,
       { tag: ['@ui', '@regression', '@catchWeightRecording'] },
       async ({ speciesSelectionPage }) => {
         await test.step('The user enters the optional weight and saves', async () => {
@@ -334,19 +384,20 @@ test.describe('Species catch weight entry', () => {
         });
 
         await test.step('The page shows a validation error for the optional weight', async () => {
-          await expect(speciesSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+          await expect(
+            speciesSelectionPage.errorSummary(),
+            `Error summary to contain ${optionalWeightCase.expectedError}`
+          ).toContainText(optionalWeightCase.expectedError);
 
-          if (optionalWeightCase.field === 'belowMinimum') {
-            await expect(
-              speciesSelectionPage.weightBelowMinimumError(catchSpecies.cod.code),
-              'Weight below minimum error to be visible'
-            ).toBeVisible();
-          } else {
-            await expect(
-              speciesSelectionPage.weightDiscardedError(catchSpecies.cod.code),
-              'Weight discarded error to be visible'
-            ).toBeVisible();
-          }
+          const inlineError =
+            optionalWeightCase.field === 'belowMinimum'
+              ? speciesSelectionPage.weightBelowMinimumError(catchSpecies.cod.code)
+              : speciesSelectionPage.weightDiscardedError(catchSpecies.cod.code);
+
+          await expect(
+            inlineError,
+            `Optional weight inline error to contain ${optionalWeightCase.expectedError}`
+          ).toContainText(optionalWeightCase.expectedError);
         });
       }
     );

@@ -219,6 +219,14 @@ test.describe('Create Catch Record', () => {
             selectVesselPage.errorSummary(),
             `Error summary to contain ${errorMessages.selectVessel.vesselRequired}`
           ).toContainText(errorMessages.selectVessel.vesselRequired);
+          await expect(
+            selectVesselPage.errorSummary().getByRole('link', { name: errorMessages.selectVessel.vesselRequired }),
+            'Error summary link to target vessel field'
+          ).toHaveAttribute('href', '#vesselId');
+          await expect(
+            selectVesselPage.errorMessage(),
+            `Inline error message to contain ${errorMessages.selectVessel.vesselRequired}`
+          ).toContainText(errorMessages.selectVessel.vesselRequired);
         });
 
         await test.step('I select Back without choosing a vessel and no draft is created', async () => {
@@ -227,6 +235,30 @@ test.describe('Create Catch Record', () => {
           const currentRowCount =
             (await recordsPage.catchRecordsTable().count()) > 0 ? await recordsPage.recordRows().count() : 0;
           expect(currentRowCount, 'No new draft record should be created').toBe(initialRowCount);
+        });
+      }
+    );
+
+    test(
+      'Selecting a vessel after the inline validation error continues to trip date',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage, tripDatePage }) => {
+        await test.step('I attempt to continue from Select vessel without choosing a vessel', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+          await selectVesselPage.clickSaveAndContinue();
+          await expect(
+            selectVesselPage.errorMessage(),
+            `Inline error message to contain ${errorMessages.selectVessel.vesselRequired}`
+          ).toContainText(errorMessages.selectVessel.vesselRequired);
+        });
+
+        await test.step(`I select "${vessels.testVessel}" and continue to trip date`, async () => {
+          await selectVesselPage.selectVessel(vessels.testVessel);
+          await selectVesselPage.clickSaveAndContinue();
+          await tripDatePage.expectOnPage();
+          createdRecords.push(await tripDatePage.getRecordReference());
         });
       }
     );

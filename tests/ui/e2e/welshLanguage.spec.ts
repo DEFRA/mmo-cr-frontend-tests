@@ -214,6 +214,10 @@ test.describe('Welsh Language', () => {
             tripDatePage.errorSummary(),
             `Error summary to contain text ${i18n.t('tripDate.errors.sameDayRequired')}`
           ).toContainText(i18n.t('tripDate.errors.sameDayRequired'));
+          await expect(
+            tripDatePage.errorMessage(),
+            `Error message to contain text ${i18n.t('tripDate.errors.sameDayRequired')}`
+          ).toContainText(i18n.t('tripDate.errors.sameDayRequired'));
         });
       }
     );
