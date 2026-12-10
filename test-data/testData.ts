@@ -5,6 +5,7 @@
  * @since 2026-11-25
  */
 
+import { en } from '../locales/en';
 import { searchTermFor } from '../utils/search';
 import { readSelection, type SelectedGears, type SelectedSpecies, selectionEnv } from './referenceDataSelection';
 
@@ -186,79 +187,27 @@ export const recordStatuses = {
 export const amendReason = 'Correcting the return date as requested by the office';
 
 export const errorMessages = {
-  ports: {
-    unapproved: 'Select a port from the list',
-    departureRequired: 'Select the port you left from',
-    returnRequired: 'Select the port you returned to'
-  },
-  tripDates: {
-    sameDayRequired: 'Select whether your trip started and finished today',
-    futureDeparture: 'Date you left for your trip must be today or in the past',
-    returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left',
-    departureRequired: 'Enter the date you left for your trip',
-    departureMissingDay: 'Date you left for your trip must include a day',
-    departureMissingMonth: 'Date you left for your trip must include a month',
-    departureMissingYear: 'Date you left for your trip must include a year',
-    invalidFormat: 'Enter a date in the correct format',
-    returnInvalidFormat: 'Date you returned from your trip must be in the format 31 3 2019'
-  },
-  draftRecord: {
-    selectionRequired: 'Select what you want to do with this draft record'
-  },
-  selectVessel: {
-    vesselRequired: 'Select the vessel you used on this trip',
-    cannotChangeVessel: 'You cannot change vessel for this record'
-  },
-  gears: {
-    selectionRequired: 'Select the gear used on this trip',
-    unapproved: 'Select the gear you want to add',
-    noneSelected: 'Select the gear you want to add',
-    missingGearDimension: 'Enter the gear dimension by length or width of the gear',
-    missingMeshSize: 'Enter the mesh size',
-    invalidMeasurement: 'Enter a whole number',
-    duplicateSuffix: ' has already been added to your gear'
-  },
-  species: {
-    noneSelected: 'Select at least one species',
-    unapproved: 'Enter the species caught on this trip',
-    unapprovedFavourite: 'Enter the species you want to add',
-    duplicateSuffix: ' has already been added.',
-    weightRequired: 'Enter the weight above minimum size retained',
-    weightMoreThanZero: 'must be more than 0kg',
-    weightOneDecimalPlace: 'must be a number with up to 1 decimal place',
-    weightWholeNumber: 'must be a whole number',
-    weightHigherThanDiscarded: 'Weight above minimum size retained must be higher than weight legally discarded'
-  },
+  ports: en.ports.errors,
+  tripDates: en.tripDate.errors,
+  draftRecord: en.draftRecord.errors,
+  selectVessel: en.selectVessel.errors,
+  gears: en.gears.errors,
+  species: en.species.errors,
   areas: {
-    required: 'Enter a valid statistical sub area code.',
-    invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
+    required: en.statisticalAreaOther.errors.alternativeRequired,
+    invalidFormat: en.statisticalAreaOther.errors.invalidFormat
   },
   catchNotLanded: {
-    selectionRequired: 'Select whether any catch from this trip will not be landed straight away',
-    weightRequired: 'Enter the weight above minimum size kept onboard or in keep pots in kilograms',
-    moreThanZero: 'must be more than 0kg',
-    oneDecimalPlace: 'must be a number with up to 1 decimal place'
+    ...en.catchNotLanded.errors,
+    ...en.speciesNotLanded.errors
   },
-  signIn: {
-    emailRequired: 'Enter your email address',
-    emailInvalid: 'The email address or password you entered is incorrect',
-    passwordRequired: 'Enter your password',
-    invalidCredentials: 'The email address or password you entered is incorrect'
-  },
-  forgottenPassword: {
-    emailRequired: 'Enter your email address',
-    emailInvalid: 'Enter an email address in the correct format, like name@example.com'
-  },
-  forgottenPasswordCode: {
-    codeRequired: 'Enter your reset code',
-    codeIncorrect: 'The reset code you entered is incorrect'
-  },
+  signIn: en.signIn.errors,
+  forgottenPassword: en.forgottenPassword.errors,
+  forgottenPasswordCode: en.forgottenPasswordCode.errors,
   map: {
-    loadFailed: 'The map could not be loaded'
+    loadFailed: en.statisticalArea.mapLoadFailed
   },
-  editReason: {
-    required: 'Enter a reason for editing this catch record (2000 characters or fewer)'
-  }
+  editReason: en.editReason.errors
 };
 
 export const forgottenPasswordData = {

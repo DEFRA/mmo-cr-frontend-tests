@@ -278,7 +278,7 @@ test.describe('Welsh Language', () => {
     test(
       'Resume an unfinished record in Welsh',
       { tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'] },
-      async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage }) => {
+      async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage, i18n }) => {
         void createdRecords;
         let reference = '';
 
@@ -292,10 +292,22 @@ test.describe('Welsh Language', () => {
           await recordsPage.switchToWelsh();
         });
 
-        await test.step('I open the Unsent record', async () => {
+        await test.step('I open the Unsent record and submit without choosing an option', async () => {
           await recordsPage.openRecord(reference);
           await draftRecordPage.expectOnPage();
           await expect(draftRecordPage.deleteCatchRecordRadio(), 'Welsh delete radio to be visible').toBeVisible();
+          await draftRecordPage.clickSaveAndContinue();
+          await expect(
+            draftRecordPage.errorSummary(),
+            `Error summary to contain text ${i18n.t('draftRecord.errors.selectionRequired')}`
+          ).toContainText(i18n.t('draftRecord.errors.selectionRequired'));
+          await expect(
+            draftRecordPage.errorMessage(),
+            `Inline error message to contain text ${i18n.t('draftRecord.errors.selectionRequired')}`
+          ).toContainText(i18n.t('draftRecord.errors.selectionRequired'));
+        });
+
+        await test.step('I choose to complete the Unsent record', async () => {
           await draftRecordPage.completeCatchRecordRadio().check();
           await draftRecordPage.clickSaveAndContinue();
         });

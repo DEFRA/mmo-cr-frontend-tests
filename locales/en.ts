@@ -156,7 +156,13 @@ export const en = {
     errors: {
       sameDayRequired: 'Select whether your trip started and finished today',
       futureDeparture: 'Date you left for your trip must be today or in the past',
-      returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left'
+      returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left',
+      departureRequired: 'Enter the date you left for your trip',
+      departureMissingDay: 'Date you left for your trip must include a day',
+      departureMissingMonth: 'Date you left for your trip must include a month',
+      departureMissingYear: 'Date you left for your trip must include a year',
+      invalidFormat: 'Enter a date in the correct format',
+      returnInvalidFormat: 'Date you returned from your trip must be in the format 31 3 2019'
     }
   },
   ports: {
@@ -211,6 +217,7 @@ export const en = {
     otherOption: 'Other',
     errors: {
       required: 'Select a statistical subrectangle',
+      alternativeRequired: 'Enter a valid statistical sub area code.',
       invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
     }
   },
@@ -228,7 +235,12 @@ export const en = {
       noneSelected: 'Select at least one species',
       unapproved: 'Enter the species caught on this trip',
       unapprovedFavourite: 'Enter the species you want to add',
-      duplicateSuffix: ' has already been added.'
+      duplicateSuffix: ' has already been added.',
+      weightRequired: 'Enter the weight above minimum size retained',
+      weightMoreThanZero: 'must be more than 0kg',
+      weightOneDecimalPlace: 'must be a number with up to 1 decimal place',
+      weightWholeNumber: 'must be a whole number',
+      weightHigherThanDiscarded: 'Weight above minimum size retained must be higher than weight legally discarded'
     }
   },
   catchNotLanded: {
@@ -243,7 +255,9 @@ export const en = {
     heading: 'Which species from this trip are you not landing straight away?',
     weightKeptOnboardLabel: 'Weight above minimum size kept onboard or in keep pots (kg)',
     errors: {
-      weightRequired: 'Enter the weight above minimum size kept onboard or in keep pots in kilograms'
+      weightRequired: 'Enter the weight above minimum size kept onboard or in keep pots in kilograms',
+      moreThanZero: 'must be more than 0kg',
+      oneDecimalPlace: 'must be a number with up to 1 decimal place'
     }
   },
   checkAnswers: {

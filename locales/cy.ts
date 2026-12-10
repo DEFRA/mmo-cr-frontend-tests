@@ -60,6 +60,12 @@ export const cy: DeepPartialStrings<typeof en> = {
     cymraegLink: 'Cymraeg',
     feedbackLink: 'adborth'
   },
+  forgottenPassword: {
+    errors: {
+      emailRequired: 'Rhowch eich cyfeiriad e-bost',
+      emailInvalid: 'Rhowch gyfeiriad e-bost yn y fformat cywir, fel enw@enghraifft.com'
+    }
+  },
   account: {
     heading: 'Eich cyfrif',
     personalDetailsHeading: 'Manylion personol',
@@ -91,7 +97,10 @@ export const cy: DeepPartialStrings<typeof en> = {
   draftRecord: {
     heading: "Beth hoffech chi ei wneud gyda'ch cofnod drafft?",
     completeCatchRecord: 'Cwblhau’r cofnod dalfa',
-    deleteCatchRecord: 'Dileu’r cofnod dalfa'
+    deleteCatchRecord: 'Dileu’r cofnod dalfa',
+    errors: {
+      selectionRequired: "Dewiswch beth hoffech ei wneud gyda'r cofnod drafft hwn"
+    }
   },
   submittedRecord: {
     headingPrefix: 'Cofnod dalfa ar gyfer',
@@ -102,7 +111,10 @@ export const cy: DeepPartialStrings<typeof en> = {
     heading: 'Pam ydych chi’n golygu’r cofnod dalfa hwn?'
   },
   selectVessel: {
-    heading: 'Pa long wnaethoch chi ei defnyddio?'
+    heading: 'Pa long wnaethoch chi ei defnyddio?',
+    errors: {
+      vesselRequired: 'Dewiswch y llong a ddefnyddiwyd gennych ar y daith hon'
+    }
   },
   tripDate: {
     heading: 'Wnaeth eich taith ddechrau a gorffen heddiw?',
@@ -111,7 +123,16 @@ export const cy: DeepPartialStrings<typeof en> = {
     departureHeading: 'Ar ba ddyddiad wnaethoch chi gychwyn ar eich taith?',
     returnHeading: "Ar ba ddyddiad wnaethoch chi ddychwelyd o'ch taith?",
     errors: {
-      sameDayRequired: 'Dewiswch a ddechreuodd ac a orffennodd eich taith heddiw'
+      sameDayRequired: 'Dewiswch a ddechreuodd ac a orffennodd eich taith heddiw',
+      futureDeparture: 'Rhaid i’r dyddiad y gwnaethoch adael ar gyfer eich taith fod heddiw neu yn y gorffennol',
+      returnBeforeDeparture:
+        'Rhaid i’r dyddiad y gwnaethoch ddychwelyd o’ch taith fod yr un fath â’r dyddiad y gwnaethoch adael neu ar ei ôl',
+      departureRequired: 'Rhowch y dyddiad y gwnaethoch adael ar gyfer eich taith',
+      departureMissingDay: 'Rhaid i’r dyddiad y gwnaethoch adael ar gyfer eich taith gynnwys diwrnod',
+      departureMissingMonth: 'Rhaid i’r dyddiad y gwnaethoch adael ar gyfer eich taith gynnwys mis',
+      departureMissingYear: 'Rhaid i’r dyddiad y gwnaethoch adael ar gyfer eich taith gynnwys flwyddyn',
+      invalidFormat: 'Rhowch ddyddiad yn y fformat cywir, er enghraifft 31 3 2019',
+      returnInvalidFormat: 'Rhaid i’r dyddiad y gwnaethoch ddychwelyd o’ch taith fod yn y fformat 31 3 2019'
     }
   },
   ports: {
@@ -122,7 +143,9 @@ export const cy: DeepPartialStrings<typeof en> = {
     favouritesAddHeading: 'Ychwanegu porthladd at eich ffefrynnau',
     removeHeadingPrefix: 'Dileu porthladdoedd o’ch ffefrynnau',
     errors: {
-      departureRequired: 'Dewiswch y porthladd y gwnaethoch adael ohono'
+      unapproved: "Dewiswch borthladd o'r rhestr",
+      departureRequired: 'Dewiswch y porthladd y gwnaethoch adael ohono',
+      returnRequired: 'Dewiswch y porthladd y gwnaethoch ddychwelyd iddo'
     }
   },
   gears: {
@@ -130,7 +153,12 @@ export const cy: DeepPartialStrings<typeof en> = {
     addHeading: 'Ychwanegu offer at eich ffefrynnau',
     addGear: 'Ychwanegu offer',
     removeGear: 'Dileu offer',
-    removeHeadingPrefix: 'Dileu offer o’r llong'
+    removeHeadingPrefix: 'Dileu offer o’r llong',
+    errors: {
+      selectionRequired: 'Dewiswch y gêr a ddefnyddiwyd ar y daith hon',
+      unapproved: 'Dewiswch yr offer rydych am eu hychwanegu',
+      noneSelected: 'Dewiswch yr offer rydych am eu hychwanegu'
+    }
   },
   statisticalArea: {
     headingBase: 'Ble cafodd y rhan fwyaf o’ch dalfa ei dal',
@@ -143,7 +171,12 @@ export const cy: DeepPartialStrings<typeof en> = {
   },
   statisticalAreaOther: {
     headingPrefix: 'Dewiswch yr is-ardal ystadegol lle cafodd y rhan fwyaf o’ch dalfa ei dal gan ddefnyddio',
-    otherOption: 'Arall'
+    otherOption: 'Arall',
+    errors: {
+      required: 'Dewiswch is-betryal ystadegol',
+      alternativeRequired: 'Rhowch god is-ardal ystadegol dilys.',
+      invalidFormat: 'Rhowch is-betryal ystadegol yn y fformat cywir, er enghraifft 38E84'
+    }
   },
   species: {
     selectionHeadingAlt1: 'Pa rywogaethau wnaethoch chi eu dal',
@@ -153,16 +186,35 @@ export const cy: DeepPartialStrings<typeof en> = {
     addSpecies: 'Ychwanegu rhywogaethau',
     removeSpecies: 'Dileu rhywogaethau',
     addHeadingPrefix: 'Ychwanegu rhywogaethau at eich llong',
-    removeHeadingPrefix: 'Dileu rhywogaethau o’r llong'
+    removeHeadingPrefix: 'Dileu rhywogaethau o’r llong',
+    errors: {
+      noneSelected: 'Dewiswch o leiaf un rhywogaeth',
+      unapproved: 'Rhowch y rhywogaeth a ddaliwyd ar y daith hon',
+      unapprovedFavourite: 'Rhowch y rhywogaeth rydych am ei hychwanegu',
+      weightRequired: 'Rhowch weight above minimum size retained',
+      weightMoreThanZero: 'fod yn fwy na 0kg',
+      weightOneDecimalPlace: 'fod yn rhif gydag 1 lle degol ar y mwyaf',
+      weightWholeNumber: 'fod yn rhif cyfan',
+      weightHigherThanDiscarded:
+        'Rhaid i’r pwysau a gedwir uwchlaw’r maint lleiaf fod yn fwy na’r pwysau a daflwyd yn gyfreithlon'
+    }
   },
   catchNotLanded: {
     heading: 'Oes unrhyw ddalfa na fyddwch yn ei glanio’n syth?',
     yes: 'Oes',
-    no: 'Nac oes'
+    no: 'Nac oes',
+    errors: {
+      selectionRequired: 'Dewiswch a fydd unrhyw ddalfa o’r daith hon ddim yn cael ei glanio’n syth'
+    }
   },
   speciesNotLanded: {
     heading: "Pa rywogaethau o'r daith hon nad ydych yn eu glanio ar unwaith?",
-    weightKeptOnboardLabel: "Pwysau uwchlaw'r maint lleiaf a gedwir ar y bwrdd neu mewn cewyll cadw (kg)"
+    weightKeptOnboardLabel: "Pwysau uwchlaw'r maint lleiaf a gedwir ar y bwrdd neu mewn cewyll cadw (kg)",
+    errors: {
+      weightRequired: 'Rhowch y pwysau uwch na’r maint lleiaf a gedwir ar fwrdd neu mewn potiau cadw mewn cilogramau',
+      moreThanZero: 'fod yn fwy na 0kg',
+      oneDecimalPlace: 'fod yn rhif gydag 1 lle degol ar y mwyaf'
+    }
   },
   checkAnswers: {
     heading: 'Gwiriwch eich manylion',

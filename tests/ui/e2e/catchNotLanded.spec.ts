@@ -113,6 +113,10 @@ test.describe('Catch Not Landed', () => {
           catchNotLandedPage.errorSummary(),
           `Error summary to contain ${errorMessages.catchNotLanded.selectionRequired}`
         ).toContainText(errorMessages.catchNotLanded.selectionRequired);
+        await expect(
+          catchNotLandedPage.errorMessage(),
+          `Inline error message to contain ${errorMessages.catchNotLanded.selectionRequired}`
+        ).toContainText(errorMessages.catchNotLanded.selectionRequired);
       });
 
       await test.step('Selecting Yes opens Species not landed and Back preserves Yes', async () => {
@@ -133,6 +137,10 @@ test.describe('Catch Not Landed', () => {
           speciesNotLandedPage.errorSummary(),
           `Error summary to contain ${errorMessages.catchNotLanded.weightRequired}`
         ).toContainText(errorMessages.catchNotLanded.weightRequired);
+        await expect(
+          speciesNotLandedPage.errorMessage(),
+          `Inline error message to contain ${errorMessages.catchNotLanded.weightRequired}`
+        ).toContainText(errorMessages.catchNotLanded.weightRequired);
 
         for (const invalid of [
           { value: '0', expected: errorMessages.catchNotLanded.moreThanZero },
@@ -145,6 +153,10 @@ test.describe('Catch Not Landed', () => {
           await expect(speciesNotLandedPage.errorSummary(), `Rejects kept weight ${invalid.value}`).toContainText(
             invalid.expected
           );
+          await expect(
+            speciesNotLandedPage.errorMessage(),
+            `Inline error rejects kept weight ${invalid.value}`
+          ).toContainText(invalid.expected);
         }
       });
 

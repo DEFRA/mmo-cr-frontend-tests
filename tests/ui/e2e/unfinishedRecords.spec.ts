@@ -261,6 +261,14 @@ test.describe('Unfinished Records', () => {
           draftRecordPage.errorSummary(),
           `Error summary to contain ${errorMessages.draftRecord.selectionRequired}`
         ).toContainText(errorMessages.draftRecord.selectionRequired);
+        await expect(
+          draftRecordPage.errorSummary().getByRole('link', { name: errorMessages.draftRecord.selectionRequired }),
+          'Error summary link to target draftAction field'
+        ).toHaveAttribute('href', '#draftAction');
+        await expect(
+          draftRecordPage.errorMessage(),
+          `Inline error message to contain ${errorMessages.draftRecord.selectionRequired}`
+        ).toContainText(errorMessages.draftRecord.selectionRequired);
       });
 
       await test.step('Selecting Back returns to catch records with the draft unchanged', async () => {
@@ -270,6 +278,37 @@ test.describe('Unfinished Records', () => {
           recordsPage.recordStatus(reference),
           `Draft ${reference} status to remain ${recordStatuses.draft}`
         ).toHaveText(recordStatuses.draft);
+      });
+    }
+  );
+
+  test(
+    'Selecting an option after the inline validation error resumes the draft',
+    { tag: ['@ui', '@regression', '@draftRecords', '@e2e'] },
+    async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, tripDatePage, navigationFlow }) => {
+      let reference = '';
+
+      await test.step('I have a draft catch record', async () => {
+        reference = await catchRecordFlow.startRecord(vessels.testVessel);
+        createdRecords.push(reference);
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('I open the draft and submit without choosing an option', async () => {
+        await recordsPage.openRecord(reference);
+        await draftRecordPage.expectOnPage();
+        await draftRecordPage.clickSaveAndContinue();
+        await expect(
+          draftRecordPage.errorMessage(),
+          `Inline error message to contain ${errorMessages.draftRecord.selectionRequired}`
+        ).toContainText(errorMessages.draftRecord.selectionRequired);
+      });
+
+      await test.step('I select Complete catch record and continue to trip date', async () => {
+        await draftRecordPage.completeCatchRecordRadio().check();
+        await draftRecordPage.clickSaveAndContinue();
+        await tripDatePage.expectOnPage();
+        await expect(tripDatePage.pageHeading(), `Page heading to contain ${reference}`).toContainText(reference);
       });
     }
   );
