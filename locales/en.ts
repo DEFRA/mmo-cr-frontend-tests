@@ -110,7 +110,6 @@ export const en = {
   records: {
     heading: 'Your catch records',
     title: 'Your catch records | Record your catch',
-    catchRecordsTable: 'Catch records',
     createNewRecord: 'Create a new catch record',
     home: 'Home',
     yourAccount: 'Your account',
@@ -118,7 +117,7 @@ export const en = {
   },
   recordStatuses: {
     draft: 'Draft',
-    submitted: 'Submitted',
+    submitted: 'Received',
     amended: 'Amended'
   },
   draftRecord: {

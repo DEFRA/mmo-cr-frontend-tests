@@ -10,7 +10,7 @@ import { vessels, recordStatuses } from '../../../test-data/testData';
 
 // Table statuses seen in the test environment plus those listed in the status guidance (OQ-5)
 // The tag text is wrapped in line breaks, so surrounding whitespace is allowed
-const recordStatusPattern = /^\s*(Draft|Unsent|Submitted|Amended|Late)\s*$/;
+const recordStatusPattern = /^\s*(Draft|Unsent|Received|Amended|Late)\s*$/;
 const draftRecordHref = /\/draft\?recordId=/;
 
 test.describe('View Catch Records', () => {

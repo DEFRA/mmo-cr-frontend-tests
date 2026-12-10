@@ -33,7 +33,7 @@ export abstract class BasePage {
     homeLink: (): Locator => this.page.getByRole('link', { name: this.t('header.home'), exact: true }),
     accountLink: (): Locator => this.page.getByRole('link', { name: this.t('header.yourAccount'), exact: true }),
     serviceNavigation: (): Locator => this.page.getByRole('region', { name: this.t('header.serviceInformation') }),
-    // Shown on journey pages such as /select-vessel; not shown on /records or /check-answers (OQ-7)
+    // Shown on journey pages such as /select-vessel and on /records; not shown on /check-answers (OQ-7)
     signOutButton: (): Locator =>
       this.page
         .getByRole('region', { name: this.t('header.serviceInformation') })

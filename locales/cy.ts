@@ -84,7 +84,6 @@ export const cy: DeepPartialStrings<typeof en> = {
   records: {
     heading: 'Eich cofnodion dalfa',
     title: 'Eich cofnodion dalfa | Cofnodi eich dalfa',
-    catchRecordsTable: 'Cofnodion dalfa',
     createNewRecord: 'Creu cofnod dalfa newydd',
     home: 'Hafan',
     yourAccount: 'Eich cyfrif',
