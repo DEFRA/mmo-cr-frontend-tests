@@ -33,11 +33,7 @@ export class AddPortPage extends BasePage {
 
   async searchPorts(searchTerm: string): Promise<void> {
     const firstOption = this.portResultsList().getByRole('option').first();
-    await expect(async () => {
-      await this.portInput().fill('');
-      await this.portInput().fill(searchTerm);
-      await expect(firstOption, 'Port results list to be visible').toBeVisible({ timeout: 2500 });
-    }).toPass({ timeout: 15_000 });
+    await this.fillAndWaitForOption(this.portInput(), searchTerm, firstOption, 'Port results list to be visible');
   }
 
   async searchAndSelectPort(portName: string) {

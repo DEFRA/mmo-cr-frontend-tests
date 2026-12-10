@@ -5,11 +5,12 @@
  * @since 2026-11-25
  */
 
+import { en } from '../locales/en';
 import { searchTermFor } from '../utils/search';
-import { readSelection, selectionEnv } from './referenceDataSelection';
+import { readSelection, type SelectedGears, type SelectedSpecies, selectionEnv } from './referenceDataSelection';
 
 export const vessels = {
-  testVessel: readSelection<string>(selectionEnv.vessel) ?? 'ACHILLES'
+  testVessel: 'ACHILLES'
 };
 
 // Used when the reference data API is unavailable; each name is listed by its 2-character search term
@@ -30,35 +31,53 @@ export const ports = {
   }
 };
 
-// Random gear for catalogue search tests only; tests that depend on a gear's measurements use the named gears below
-const searchableGear = readSelection<string>(selectionEnv.gear) ?? 'Traps (not specified)';
+// Used when the reference data API is unavailable
+const fallbackGears: SelectedGears = {
+  searchable: 'Traps (not specified)',
+  traps: 'Traps (not specified)',
+  seineNets: 'Seine nets (not specified)',
+  setLonglines: 'Set longlines',
+  setLonglinesDimension: '45',
+  trollingLines: 'Trolling lines'
+};
 
-// Display names ("<common name> (<FAO code>)") of random species whose search terms drive the species search tests
-const selectedSpecies = readSelection<[string, string]>(selectionEnv.species);
+const selectedGears: SelectedGears = {
+  ...fallbackGears,
+  ...readSelection<Partial<SelectedGears>>(selectionEnv.gears)
+};
+
+// Used when the reference data API is unavailable
+const fallbackSpecies = {
+  cod: { name: 'Atlantic cod (COD)', code: 'COD' },
+  mackerel: { name: 'Atlantic mackerel (MAC)', code: 'MAC' },
+  shads: { name: 'Allis and twaite shads (SHD)', code: 'SHD' }
+};
+
+const selectedSpecies = readSelection<Partial<SelectedSpecies>>(selectionEnv.species);
+const codSpecies = selectedSpecies?.cod ?? fallbackSpecies.cod;
+const mackerelSpecies = selectedSpecies?.mackerel ?? fallbackSpecies.mackerel;
+const shadsSpecies = selectedSpecies?.shads ?? fallbackSpecies.shads;
+const [firstSpeciesSearch, secondSpeciesSearch] = selectedSpecies?.searchTerms ?? [];
 
 export const gears = {
   searchable: {
-    name: searchableGear,
-    searchTerm: searchTermFor(searchableGear)
-  },
-  pots: {
-    name: 'Pots',
-    gearDimension: '45',
-    searchTerm: 'pot',
-    typedSearchTerm: 'Pot'
+    name: selectedGears.searchable,
+    searchTerm: searchTermFor(selectedGears.searchable)
   },
   traps: {
-    name: 'Traps (not specified)'
+    name: selectedGears.traps
   },
   seineNets: {
-    name: 'Seine nets (not specified)',
-    searchTerm: 'se'
+    name: selectedGears.seineNets,
+    searchTerm: searchTermFor(selectedGears.seineNets)
   },
   setLonglines: {
-    name: 'Set longlines'
+    name: selectedGears.setLonglines,
+    gearDimension: selectedGears.setLonglinesDimension,
+    searchTerm: searchTermFor(selectedGears.setLonglines)
   },
   trollingLines: {
-    name: 'Trolling lines'
+    name: selectedGears.trollingLines
   },
   unapproved: 'Not a catalogue gear',
   measurements: {
@@ -70,29 +89,29 @@ export const gears = {
 
 export const catchSpecies = {
   cod: {
-    name: 'Atlantic cod (COD)',
-    code: 'COD',
+    name: codSpecies.name,
+    code: codSpecies.code,
     weight: '100'
   },
   codWithTrollingLines: {
-    name: 'Atlantic cod (COD)',
-    code: 'COD',
+    name: codSpecies.name,
+    code: codSpecies.code,
     weight: '50'
   },
   mackerel: {
-    name: 'Atlantic mackerel (MAC)',
-    code: 'MAC',
+    name: mackerelSpecies.name,
+    code: mackerelSpecies.code,
     weight: '50'
   },
   shads: {
-    name: 'Allis and twaite shads (SHD)',
-    code: 'SHD',
+    name: shadsSpecies.name,
+    code: shadsSpecies.code,
     weight: '25'
   },
   unapprovedPrefix: 'Not an approved species',
   searchTerms: {
-    first: selectedSpecies ? searchTermFor(selectedSpecies[0]) : 'at',
-    second: selectedSpecies ? searchTermFor(selectedSpecies[1]) : 'ha'
+    first: firstSpeciesSearch ? searchTermFor(firstSpeciesSearch) : 'at',
+    second: secondSpeciesSearch ? searchTermFor(secondSpeciesSearch) : 'ha'
   },
   weights: {
     aboveMinimum: '5',
@@ -114,99 +133,58 @@ export const catchSpecies = {
 export const areas = {
   validCode: '46D86',
   invalidCode: 'ZZZZZ',
-  otherOption: 'Other',
+  otherOption: en.statisticalArea.other,
   mapControls: {
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out'
+    zoomIn: en.statisticalArea.zoomIn,
+    zoomOut: en.statisticalArea.zoomOut
   }
 };
 
 export const checkAnswers = {
   summaryKeys: {
-    vessel: 'Vessel',
-    departureDate: 'Date left',
-    returnDate: 'Date returned',
-    amendmentReturnDate: 'Return date',
-    departurePort: 'Port left from',
-    returnPort: 'Port returned to',
-    statisticalSubArea: 'Area majority catch caught',
-    areaMajorityCaught: 'Area majority catch caught',
-    gearType: 'Gear used',
-    speciesCaught: 'Species caught',
-    weightRetained: 'Weight above minimum size retained (kg)',
-    notLanded: 'Catch kept onboard or in keep pots',
-    notLandedSpecies: 'Species',
-    weightKeptOnboard: 'Weight above minimum size kept onboard or in keep pots (kg)'
+    ...en.checkAnswers.summaryKeys,
+    amendmentReturnDate: 'Return date'
   },
   changeLinks: {
-    departureDate: 'Change Date left',
-    returnDate: 'Change Date returned',
+    ...en.checkAnswers.changeLinks,
     amendmentReturnDate: 'Change Return date',
-    departurePort: 'Change Port left from',
-    returnPort: 'Change Port returned to'
+    gearUsed: 'Change Gear used',
+    catchNotLanded: 'Change Catch kept onboard or in keep pots'
   },
+  declarationText: en.checkAnswers.declarationText,
+  warningText: en.checkAnswers.warningText,
   answers: {
-    yes: 'Yes',
-    no: 'No'
+    yes: en.common.yes,
+    no: en.common.no
   }
 };
 
-export const recordStatuses = {
-  draft: 'Draft',
-  submitted: 'Submitted',
-  amended: 'Amended'
-};
+export const recordStatuses = en.recordStatuses;
 
 export const amendReason = 'Correcting the return date as requested by the office';
 
 export const errorMessages = {
-  ports: {
-    unapproved: 'Select a port from the list',
-    departureRequired: 'Select the port you left from',
-    returnRequired: 'Select the port you returned to'
-  },
-  tripDates: {
-    sameDayRequired: 'Select whether your trip started and finished today',
-    futureDeparture: 'Date you left for your trip must be today or in the past',
-    returnBeforeDeparture: 'Date you returned from your trip must be the same as or after the date you left'
-  },
-  gears: {
-    unapproved: 'Select the gear you want to add',
-    noneSelected: 'Select the gear you want to add',
-    missingGearDimension: 'Enter the gear dimension by length or width of the gear',
-    missingMeshSize: 'Enter the mesh size',
-    invalidMeasurement: 'Enter a whole number',
-    duplicateSuffix: ' has already been added to your gear'
-  },
-  species: {
-    noneSelected: 'Select at least one species',
-    unapproved: 'Enter the species caught on this trip',
-    unapprovedFavourite: 'Enter the species you want to add',
-    duplicateSuffix: ' has already been added.'
-  },
+  ports: en.ports.errors,
+  tripDates: en.tripDate.errors,
+  draftRecord: en.draftRecord.errors,
+  selectVessel: en.selectVessel.errors,
+  gears: en.gears.errors,
+  species: en.species.errors,
   areas: {
-    invalidFormat: 'Enter a statistical subrectangle in the correct format, for example 38E84'
+    required: en.statisticalAreaOther.errors.alternativeRequired,
+    invalidFormat: en.statisticalAreaOther.errors.invalidFormat
   },
-  signIn: {
-    emailRequired: 'Enter your email address',
-    emailInvalid: 'The email address or password you entered is incorrect',
-    passwordRequired: 'Enter your password',
-    invalidCredentials: 'The email address or password you entered is incorrect'
+  catchNotLanded: {
+    ...en.catchNotLanded.errors,
+    ...en.speciesNotLanded.errors
   },
-  forgottenPassword: {
-    emailRequired: 'Enter your email address',
-    emailInvalid: 'Enter an email address in the correct format, like name@example.com'
-  },
-  forgottenPasswordCode: {
-    codeRequired: 'Enter your reset code',
-    codeIncorrect: 'The reset code you entered is incorrect'
-  },
+  signIn: en.signIn.errors,
+  forgottenPassword: en.forgottenPassword.errors,
+  forgottenPasswordCode: en.forgottenPasswordCode.errors,
   map: {
-    loadFailed: 'The map could not be loaded'
+    loadFailed: en.statisticalArea.mapLoadFailed
   },
-  editReason: {
-    required: 'Enter a reason for editing this catch record (2000 characters or fewer)'
-  }
+  editReason: en.editReason.errors
 };
 
 export const forgottenPasswordData = {
@@ -219,9 +197,9 @@ export const signInData = {
     password: 'IncorrectPassword1!'
   },
   invalidEmailFormat: 'invalid-email-format',
-  protectedRoutes: ['/records', '/account', '/select-vessel'],
-  signInHeading: 'Sign in',
-  recordsPageTitle: 'Your catch records | Record your catch',
+  protectedRoutes: ['/records', '/account', '/select-vessel', '/check-answers'],
+  signInHeading: en.signIn.heading,
+  recordsPageTitle: en.records.title,
   createAccountGuidance: {
     vesselOwnerHeading: 'Vessel owner',
     vesselOwnerText: 'You will receive an email invitation to register when your vessel is added to the system.',

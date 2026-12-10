@@ -18,11 +18,11 @@ export class SubmittedRecordPage extends BasePage {
 
   public readonly recordStatus = (): Locator => this.page.locator('.govuk-tag');
 
-  public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.page.locator('main'), key);
+  public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.mainContent(), key);
 
-  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.page.locator('main'), key);
+  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.mainContent(), key);
 
-  public readonly changeLinks = (): Locator => this.page.locator('main .govuk-summary-list__actions a');
+  public readonly changeLinks = (): Locator => this.mainContent().locator('.govuk-summary-list__actions a');
 
   public readonly editCatchRecordButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('submittedRecord.editCatchRecord') });
@@ -30,24 +30,8 @@ export class SubmittedRecordPage extends BasePage {
   public readonly downloadPdfButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('submittedRecord.downloadPdf') });
 
-  async getRecordReferenceText(): Promise<string> {
-    return this.textOf(this.recordReference());
-  }
-
-  async getRecordStatusText(): Promise<string> {
-    return this.textOf(this.recordStatus());
-  }
-
-  async getSummaryValueText(key: string): Promise<string> {
-    return this.textOf(this.summaryValue(key));
-  }
-
   async clickEditCatchRecord() {
     await this.editCatchRecordButton().click();
-  }
-
-  async clickDownloadPdf() {
-    await this.downloadPdfButton().click();
   }
 
   async downloadPdfAndWait() {

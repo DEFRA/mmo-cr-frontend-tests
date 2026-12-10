@@ -16,11 +16,17 @@ const environmentUrls = {
   prod: 'https://mmo-cr-external-frontend.prod.cdp-int.defra.cloud'
 } as const;
 
-const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
-const baseURL = environmentUrls[environmentName as keyof typeof environmentUrls];
+const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
+const baseURL =
+  process.env.CATCH_RECORDING_BASE_URL ||
+  environmentUrls[environmentName as keyof typeof environmentUrls] ||
+  `https://mmo-cr-external-frontend.${environmentName}.cdp-int.defra.cloud`;
 
 /* Falls back to the frontend baseURL when the API is served from the same host. */
 const apiBaseURL = process.env.CATCH_RECORDING_API_BASE_URL || baseURL;
+
+const isContainer = existsSync('/.dockerenv') || process.getuid?.() === 0;
+const chromeLaunchOptions = isContainer ? { args: ['--disable-dev-shm-usage', '--no-sandbox'] } : undefined;
 
 const hdViewport = { width: 1920, height: 1080 };
 const configuredAccounts = getConfiguredTestAccounts();
@@ -81,13 +87,23 @@ export default defineConfig({
       name: 'setup',
       testDir: './tests',
       testMatch: /auth\.setup\.ts/,
-      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport }
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: hdViewport,
+        ...(chromeLaunchOptions ? { launchOptions: chromeLaunchOptions } : {})
+      }
     },
     {
       name: 'Chrome',
       testDir: './tests/ui',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: hdViewport }
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: hdViewport,
+        ...(chromeLaunchOptions ? { launchOptions: chromeLaunchOptions } : {})
+      }
     },
     {
       name: 'Edge',

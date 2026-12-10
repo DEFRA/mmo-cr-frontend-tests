@@ -11,7 +11,7 @@ import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
 
@@ -39,7 +39,8 @@ test.describe('Trip Information', () => {
       const species = accountFavourites.speciesCatch(0);
 
       await test.step('I am creating a catch record', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
       });
 
@@ -71,7 +72,7 @@ test.describe('Trip Information', () => {
     }
   );
 
-  test.describe('Same departure and return port via confirmation step', () => {
+  test.describe('Same departure and return port when adding a new port', () => {
     test.use({
       testFavourites,
       reuseExistingFavourites: true,
@@ -87,7 +88,7 @@ test.describe('Trip Information', () => {
         catchRecordFlow,
         departurePortPage,
         addPortPage,
-        confirmSamePortPage,
+        returnPortPage,
         gearSelectionPage,
         checkAnswersPage
       }) => {
@@ -109,10 +110,10 @@ test.describe('Trip Information', () => {
           await addPortPage.clickSaveAndContinue();
         });
 
-        await test.step('I confirm that I returned to the same port', async () => {
-          await confirmSamePortPage.expectOnPage();
-          await confirmSamePortPage.selectSamePort(true);
-          await confirmSamePortPage.clickSaveAndContinue();
+        await test.step('I select the same port on return port selection', async () => {
+          await returnPortPage.expectOnPage();
+          await returnPortPage.selectPort(ports.fifth);
+          await returnPortPage.clickSaveAndContinue();
         });
 
         await test.step('I should be able to continue', async () => {

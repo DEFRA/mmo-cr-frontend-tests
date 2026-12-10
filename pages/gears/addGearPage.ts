@@ -15,8 +15,6 @@ export class AddGearPage extends BasePage {
   public readonly selectionHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('gears.selectionHeading') });
 
-  public readonly pageCaption = (): Locator => this.page.getByTestId('app-add-gear-caption');
-
   public readonly gearInput = (): Locator =>
     this.page.getByRole('textbox', {
       name: new RegExp(
@@ -25,10 +23,6 @@ export class AddGearPage extends BasePage {
     });
 
   public readonly gearResultsList = (): Locator => this.page.getByRole('listbox');
-
-  public readonly hooksHauledInput = (): Locator => this.page.getByLabel(this.t('gears.hooksHauledLabel'));
-
-  public readonly hooksInWaterInput = (): Locator => this.page.getByLabel(this.t('gears.hooksInWaterLabel'));
 
   public readonly gearDimensionInput = (): Locator =>
     this.page.getByLabel(new RegExp(escapeRegExp(this.t('gears.dimensionLabelPrefix'))));
@@ -51,11 +45,7 @@ export class AddGearPage extends BasePage {
     }
 
     const options = this.gearResultsList().getByRole('option');
-    await expect(async () => {
-      await this.gearInput().fill('');
-      await this.gearInput().fill(searchTerm);
-      await expect(options.first(), 'First gear option to be visible').toBeVisible({ timeout: 2500 });
-    }).toPass({ timeout: 15_000 });
+    await this.fillAndWaitForOption(this.gearInput(), searchTerm, options.first(), 'First gear option to be visible');
     return (await options.allTextContents()).map((name) => name.trim());
   }
 

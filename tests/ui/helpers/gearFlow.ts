@@ -45,19 +45,25 @@ export class GearFlow {
 
     const gearName = await this.selectGearWithMeasurements(searchTerm, matches);
     for (const input of await addGearPage.measurementInputs().all()) {
-      await input.fill('1');
+      await input.fill(gears.measurements.valid);
     }
     await addGearPage.clickSaveAndContinue();
     await accountPage.expectOnPage();
     return gearName;
   }
 
-  async savePots(gearDimension: string): Promise<void> {
+  async saveGearWithDimension(gearDimension: string): Promise<void> {
     const { addGearPage, accountPage } = this.pages;
 
-    await addGearPage.searchAndSelectGear(gears.pots.name);
+    await addGearPage.searchAndSelectGear(gears.setLonglines.name);
     await addGearPage.clickSaveAndContinue();
-    await expect(addGearPage.measurementsHeading('pots'), 'Measurements heading to be visible').toBeVisible();
+    await expect(
+      addGearPage.measurementsHeading(gears.setLonglines.name.toLowerCase()),
+      'Measurements heading to be visible'
+    ).toBeVisible();
+    for (const input of await addGearPage.measurementInputs().all()) {
+      await input.fill(gears.measurements.valid);
+    }
     await addGearPage.gearDimensionInput().fill(gearDimension);
     await addGearPage.clickSaveAndContinue();
     await accountPage.expectOnPage();
@@ -79,20 +85,5 @@ export class GearFlow {
       }
       await addGearPage.clickSaveAndContinue();
     }
-  }
-
-  async removeSavedGears(gearNames: string[]): Promise<void> {
-    const { accountPage, removeGearPage } = this.pages;
-
-    await accountPage.header.accountLink().click();
-    await accountPage.expectOnPage();
-    const savedGears = await accountPage.getGearsOnboard();
-    const present = gearNames.filter((name) => savedGears.includes(name));
-    if (present.length === 0) return;
-
-    await accountPage.clickRemoveGear();
-    await removeGearPage.selectGearToRemove(...present);
-    await removeGearPage.clickContinue();
-    await accountPage.expectOnPage();
   }
 }

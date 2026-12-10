@@ -11,7 +11,7 @@ import { vessels, ports, gears, catchSpecies, areas, checkAnswers } from '../../
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name, gears.trollingLines.name],
+  gears: [gears.setLonglines.name, gears.trollingLines.name],
   species: [catchSpecies.cod.name, catchSpecies.mackerel.name]
 };
 
@@ -53,7 +53,8 @@ test.describe('Review Catch Record', () => {
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
       await test.step('I have completed all required catch information', async () => {
-        createdRecords.push(await catchRecordFlow.completeRecordToReview(reviewRecord));
+        void createdRecords;
+        await catchRecordFlow.completeRecordToReview(reviewRecord);
       });
 
       await test.step('I open the catch record review', async () => {
@@ -96,9 +97,77 @@ test.describe('Review Catch Record', () => {
 
       // UNVERIFIED (OQ-6): "identify anything requiring correction" is assumed to mean every answer has a Change link
       await test.step('I should be able to identify anything requiring correction', async () => {
-        for (const changeLink of Object.values(checkAnswers.changeLinks)) {
+        for (const { gear } of reviewRecord.gearCatches) {
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.gearType),
+            `Gear used summary lists ${gear.name}`
+          ).toContainText(gear.name);
+        }
+        await expect(
+          checkAnswersPage.changeLink(checkAnswers.summaryKeys.vessel),
+          'Vessel row should not have a Change link'
+        ).toHaveCount(0);
+        const creationChangeLinks = [
+          checkAnswers.changeLinks.departureDate,
+          checkAnswers.changeLinks.returnDate,
+          checkAnswers.changeLinks.departurePort,
+          checkAnswers.changeLinks.returnPort
+        ];
+        for (const changeLink of creationChangeLinks) {
           await expect(checkAnswersPage.changeLinkNamed(changeLink), 'Change link named to be visible').toBeVisible();
         }
+      });
+
+      await test.step('I should see the declaration, warning and submit button', async () => {
+        await expect(checkAnswersPage.mainContent(), 'Declaration text to be visible').toContainText(
+          checkAnswers.declarationText
+        );
+        await expect(checkAnswersPage.declarationWarning(), 'Declaration warning to be visible').toContainText(
+          checkAnswers.warningText
+        );
+        await expect(checkAnswersPage.submitButton(), 'Accept and submit button to be visible').toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Same-day trip shows today for both dates and Back returns to Catch not landed',
+    { tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'] },
+    async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
+      const referenceDate = new Date();
+      const todayText = reviewDate(daysAgo(0, referenceDate));
+
+      await test.step('I complete a same-day catch record to review', async () => {
+        void createdRecords;
+        await catchRecordFlow.completeRecordToReview({
+          vesselName: vessels.testVessel,
+          departurePort: accountFavourites.port(0),
+          returnPort: accountFavourites.port(1),
+          gearCatches: [
+            {
+              gear: accountFavourites.gear(0),
+              areaCode: areas.validCode,
+              species: [accountFavourites.speciesCatch(0)]
+            }
+          ]
+        });
+      });
+
+      await test.step('Date left and Date returned both show today on Check your details', async () => {
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departureDate),
+          `Date left to be ${todayText}`
+        ).toHaveText(todayText);
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnDate),
+          `Date returned to be ${todayText}`
+        ).toHaveText(todayText);
+      });
+
+      await test.step('Selecting Back returns to Catch not landed with my answer kept', async () => {
+        await checkAnswersPage.common.backLink().click();
+        await catchNotLandedPage.expectOnPage();
+        await expect(catchNotLandedPage.noRadio(), 'No radio to remain checked').toBeChecked();
       });
     }
   );

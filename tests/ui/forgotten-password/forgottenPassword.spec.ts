@@ -101,4 +101,35 @@ test.describe('Forgotten password', () => {
       });
     }
   );
+
+  test(
+    'Redirects back to Reset your password when reset steps are skipped directly',
+    { tag: ['@ui', '@regression', '@forgottenPassword'] },
+    async ({ forgottenPasswordPage }) => {
+      for (const path of ['/forgotten-password/code', '/forgotten-password/new-password']) {
+        await test.step(`Navigating directly to ${path} redirects to Reset your password`, async () => {
+          await forgottenPasswordPage.goto(path);
+          await forgottenPasswordPage.expectOnPage();
+        });
+      }
+    }
+  );
+
+  test(
+    'Displays Reset your password and Enter your reset code without horizontal overflow at 320px',
+    { tag: ['@ui', '@regression', '@forgottenPassword'] },
+    async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
+      await test.step('I open Reset your password at 320px width', async () => {
+        await forgottenPasswordPage.setMobileViewport();
+        await forgottenPasswordPage.expectOnPage();
+        await forgottenPasswordPage.expectNoHorizontalOverflow();
+      });
+
+      await test.step('I proceed to Enter your reset code at 320px width', async () => {
+        await forgottenPasswordPage.requestPasswordReset(signInData.unregisteredCredentials.email);
+        await forgottenPasswordCodePage.expectOnPage();
+        await forgottenPasswordCodePage.expectNoHorizontalOverflow();
+      });
+    }
+  );
 });

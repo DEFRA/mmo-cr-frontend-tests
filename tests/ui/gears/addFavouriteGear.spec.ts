@@ -15,7 +15,7 @@ import { gears, ports, errorMessages } from '../../../test-data/testData';
 const absentFavourites: Favourites = {
   ...noFavourites,
   ports: [ports.first, ports.third],
-  gears: [gears.pots.name, gears.traps.name, gears.seineNets.name]
+  gears: [gears.setLonglines.name, gears.traps.name, gears.seineNets.name]
 };
 const isSeineNets = (name: string): boolean => name === gears.seineNets.name;
 
@@ -39,12 +39,15 @@ test.describe('Add favourite gear', () => {
 
       await test.step('I search for and select a gear type', async () => {
         await accountPage.clickAddGear();
-        await addGearPage.searchAndSelectGear(gears.pots.name);
+        await addGearPage.searchAndSelectGear(gears.setLonglines.name);
       });
 
       await test.step('I provide any required measurements', async () => {
         await addGearPage.clickSaveAndContinue();
-        await addGearPage.gearDimensionInput().fill(gears.pots.gearDimension);
+        for (const input of await addGearPage.measurementInputs().all()) {
+          await input.fill(gears.measurements.valid);
+        }
+        await addGearPage.gearDimensionInput().fill(gears.setLonglines.gearDimension);
       });
 
       await test.step('I select "Save and continue"', async () => {
@@ -55,17 +58,20 @@ test.describe('Add favourite gear', () => {
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
+          `Gear onboard value to contain text ${gears.setLonglines.name}`
+        ).toContainText(gears.setLonglines.name);
         await expect(accountPage.gearOnboardValue(), 'Gear onboard value to contain text').toContainText(
-          new RegExp(`Gear dimension by number.*: ${gears.pots.gearDimension}`)
+          new RegExp(`Gear dimension by number.*: ${gears.setLonglines.gearDimension}`)
         );
       });
 
       await test.step('It is available for future catch records', async () => {
         // Favourites are saved per vessel, so a record must be started to give gear selection its vessel
         await navigationFlow.openGearSelectionForNewRecord();
-        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Gear checkbox to be visible').toBeVisible();
+        await expect(
+          gearSelectionPage.gearCheckbox(gears.setLonglines.name),
+          'Gear checkbox to be visible'
+        ).toBeVisible();
       });
     }
   );
@@ -76,7 +82,7 @@ test.describe('Add favourite gear', () => {
     async ({ navigationFlow, gearFlow, accountPage }) => {
       await test.step('I already have saved gear', async () => {
         await navigationFlow.openAddGear();
-        await gearFlow.savePots(gears.pots.gearDimension);
+        await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       });
 
       await test.step('I add a different gear type', async () => {
@@ -88,8 +94,8 @@ test.describe('Add favourite gear', () => {
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
+          `Gear onboard value to contain text ${gears.setLonglines.name}`
+        ).toContainText(gears.setLonglines.name);
         await expect(
           accountPage.gearOnboardValue(),
           `Gear onboard value to contain text ${gears.traps.name}`
@@ -183,7 +189,7 @@ test.describe('Add favourite gear', () => {
     async ({ navigationFlow, gearFlow, gearSelectionPage }) => {
       await test.step('I previously saved a favourite gear', async () => {
         await navigationFlow.openAddGear();
-        await gearFlow.savePots(gears.pots.gearDimension);
+        await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       });
 
       await test.step('I start a new catch record', async () => {
@@ -191,7 +197,10 @@ test.describe('Add favourite gear', () => {
       });
 
       await test.step('The gear appears in my available gear list', async () => {
-        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Gear checkbox to be visible').toBeVisible();
+        await expect(
+          gearSelectionPage.gearCheckbox(gears.setLonglines.name),
+          'Gear checkbox to be visible'
+        ).toBeVisible();
       });
     }
   );

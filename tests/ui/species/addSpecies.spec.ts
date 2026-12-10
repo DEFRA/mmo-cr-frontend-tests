@@ -14,7 +14,7 @@ import { searchTermFor } from '../../../utils/search';
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
 // Gear the journey selects to reach the map; saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name] };
+const testFavourites: Favourites = { ...noFavourites, gears: [gears.setLonglines.name] };
 
 // Approved species are discovered from the live catalogue at runtime using these search terms
 
@@ -39,6 +39,10 @@ test.describe('Add species to a catch record', () => {
 
       await test.step('The user wants to record a species they have caught', async () => {
         await speciesSelectionPage.expectOnPage();
+        await expect(speciesSelectionPage.mainContent(), 'Species page mentions estimated live weights').toContainText(
+          /live weight/i
+        );
+        await expect(speciesSelectionPage.conversionFactorLink(), 'Conversion factor link to be visible').toBeVisible();
       });
 
       await test.step('The user selects Add a species', async () => {
@@ -218,9 +222,7 @@ test.describe('Add species to a catch record', () => {
     { tag: ['@ui', '@regression', '@addSpecies'] },
     async ({ speciesSelectionPage }) => {
       await test.step('No species have been selected', async () => {
-        for (const checkbox of await speciesSelectionPage.speciesCheckboxes().all()) {
-          await checkbox.uncheck();
-        }
+        await speciesSelectionPage.uncheckAllSpecies();
       });
 
       await test.step('The user selects Save and Continue', async () => {
@@ -323,6 +325,25 @@ test.describe('Add species to a catch record', () => {
           speciesSelectionPage.speciesCheckbox(unapprovedSpecies),
           'Species checkbox to have count'
         ).toHaveCount(0);
+      });
+    }
+  );
+
+  test(
+    'Displays an error when Add species is submitted with an empty search box',
+    { tag: ['@ui', '@regression', '@addSpecies'] },
+    async ({ navigationFlow, addSpeciesPage }) => {
+      await test.step('I open Add species and submit without entering a species', async () => {
+        await navigationFlow.openAddSpecies();
+        await addSpeciesPage.clickSaveAndContinue();
+      });
+
+      await test.step(`An error message is displayed: "${errorMessages.species.unapproved}"`, async () => {
+        await addSpeciesPage.expectOnPage();
+        await expect(
+          addSpeciesPage.errorSummary(),
+          `Error summary to contain text ${errorMessages.species.unapproved}`
+        ).toContainText(errorMessages.species.unapproved);
       });
     }
   );

@@ -6,14 +6,32 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
-import { type CatchRecordData, type Favourites, recordReferencePattern } from '../helpers/catchRecordFlow';
+import {
+  type CatchRecordData,
+  type Favourites,
+  recordReferencePattern,
+  type ResolvedFavourites
+} from '../helpers/catchRecordFlow';
 import { areas, catchSpecies, gears, ports, recordStatuses, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
+
+const buildReviewRecord = (accountFavourites: ResolvedFavourites): CatchRecordData => ({
+  vesselName: vessels.testVessel,
+  departurePort: accountFavourites.port(0),
+  returnPort: accountFavourites.port(0),
+  gearCatches: [
+    {
+      gear: accountFavourites.gear(0),
+      areaCode: areas.validCode,
+      species: [accountFavourites.speciesCatch(0)]
+    }
+  ]
+});
 
 test.describe('Submit Catch Record', () => {
   test.use({ testFavourites, reuseExistingFavourites: true });
@@ -35,18 +53,7 @@ test.describe('Submit Catch Record', () => {
       submittedRecordPage
     }) => {
       void createdRecords;
-      const reviewRecord: CatchRecordData = {
-        vesselName: vessels.testVessel,
-        departurePort: accountFavourites.port(0),
-        returnPort: accountFavourites.port(0),
-        gearCatches: [
-          {
-            gear: accountFavourites.gear(0),
-            areaCode: areas.validCode,
-            species: [accountFavourites.speciesCatch(0)]
-          }
-        ]
-      };
+      const reviewRecord = buildReviewRecord(accountFavourites);
       let reference = '';
 
       await test.step('I have reviewed my completed catch record', async () => {
@@ -93,18 +100,7 @@ test.describe('Submit Catch Record', () => {
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage }) => {
       void createdRecords;
-      const reviewRecord: CatchRecordData = {
-        vesselName: vessels.testVessel,
-        departurePort: accountFavourites.port(0),
-        returnPort: accountFavourites.port(0),
-        gearCatches: [
-          {
-            gear: accountFavourites.gear(0),
-            areaCode: areas.validCode,
-            species: [accountFavourites.speciesCatch(0)]
-          }
-        ]
-      };
+      const reviewRecord = buildReviewRecord(accountFavourites);
 
       await test.step('I have reviewed my completed catch record', async () => {
         await catchRecordFlow.completeRecordToReview(reviewRecord);
@@ -139,18 +135,7 @@ test.describe('Submit Catch Record', () => {
       recordsPage
     }) => {
       void createdRecords;
-      const reviewRecord: CatchRecordData = {
-        vesselName: vessels.testVessel,
-        departurePort: accountFavourites.port(0),
-        returnPort: accountFavourites.port(0),
-        gearCatches: [
-          {
-            gear: accountFavourites.gear(0),
-            areaCode: areas.validCode,
-            species: [accountFavourites.speciesCatch(0)]
-          }
-        ]
-      };
+      const reviewRecord = buildReviewRecord(accountFavourites);
       let reference = '';
 
       await test.step('I have submitted a catch record', async () => {
@@ -175,6 +160,72 @@ test.describe('Submit Catch Record', () => {
 
       await test.step('My catch records should show the record once', async () => {
         await expect(recordsPage.recordRow(reference), `Record ${reference} to appear once`).toHaveCount(1);
+      });
+    }
+  );
+
+  test(
+    'Double-clicking Accept and submit trip details submits only one record',
+    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage
+    }) => {
+      void createdRecords;
+      let reference = '';
+
+      await test.step('I have reviewed my completed catch record', async () => {
+        reference = await catchRecordFlow.completeRecordToReview(buildReviewRecord(accountFavourites));
+        await checkAnswersPage.expectOnPage();
+      });
+
+      await test.step('I double-click Accept and submit trip details', async () => {
+        await checkAnswersPage.submitButton().dblclick();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('Only one record appears in my catch records', async () => {
+        await navigationFlow.openRecords();
+        await expect(recordsPage.recordRow(reference), `Record ${reference} to appear once`).toHaveCount(1);
+      });
+    }
+  );
+
+  test(
+    'Submission failure preserves the catch record as a draft',
+    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage
+    }) => {
+      let reference = '';
+
+      await test.step('I have reviewed my completed catch record', async () => {
+        void createdRecords;
+        reference = await catchRecordFlow.completeRecordToReview(buildReviewRecord(accountFavourites));
+      });
+
+      await test.step('The submission request fails', async () => {
+        await checkAnswersPage.failNextSubmission();
+        await checkAnswersPage.clickAcceptAndSubmit();
+      });
+
+      await test.step('The confirmation page is not reached and the record remains a draft', async () => {
+        await expect(confirmationPage.pageHeading(), 'Confirmation heading should not appear').toBeHidden();
+        await navigationFlow.openRecords();
+        await expect(recordsPage.recordStatus(reference), `Record ${reference} should remain a Draft`).toHaveText(
+          recordStatuses.draft
+        );
       });
     }
   );

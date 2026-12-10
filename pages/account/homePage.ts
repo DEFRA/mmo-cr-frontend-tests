@@ -9,7 +9,16 @@ import { BasePage } from '../shared/basePage';
  * @since 2026-09-03
  */
 export class HomePage extends BasePage {
-  public readonly mainContent = (): Locator => this.page.getByRole('main');
+  public readonly skipLink = (): Locator => this.page.locator('.govuk-skip-link');
+  public readonly govukLogoLink = (): Locator =>
+    this.header.govukHeader().locator('.govuk-header__homepage-link, .govuk-header__link--homepage');
+  public readonly serviceNameLink = (): Locator =>
+    this.header
+      .serviceNavigation()
+      .locator('.govuk-service-navigation__link')
+      .first()
+      .or(this.header.govukHeader().locator('.govuk-header__service-name'));
+  public readonly printButton = (): Locator => this.page.getByRole('button', { name: 'Print this page' });
   public readonly startNowButton = (): Locator => this.page.getByRole('button', { name: this.t('home.startNow') });
   public readonly privacyPolicyLink = (): Locator =>
     this.page.getByRole('link', { name: this.t('home.privacyPolicy') });
@@ -20,7 +29,6 @@ export class HomePage extends BasePage {
   public readonly pageTitle = (): Locator => this.page.getByTestId('app-heading-title');
   public readonly pageCaption = (): Locator => this.page.getByTestId('app-heading-caption');
   public readonly warningText = (): Locator => this.page.locator('.govuk-warning-text');
-  public readonly phaseBanner = (): Locator => this.page.locator('.govuk-phase-banner');
   public readonly languageSwitcher = {
     container: (): Locator => this.page.getByTestId('app-page-navigation-language'),
     english: (): Locator => this.page.getByTestId('app-page-navigation-language-current'),

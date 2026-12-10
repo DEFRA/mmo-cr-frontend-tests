@@ -17,8 +17,6 @@ export class RemoveGearPage extends RemoveSelectionPage {
 
   public readonly hintText = (): Locator => this.page.locator('#gearIds-hint');
 
-  public readonly gearCheckboxes = (): Locator => this.page.locator('input.govuk-checkboxes__input[name="gearIds"]');
-
   public readonly gearCheckbox = (gearName: string): Locator =>
     this.page.getByRole('checkbox', { name: gearName, exact: true });
 

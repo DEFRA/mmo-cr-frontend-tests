@@ -13,7 +13,7 @@ import { gears, ports } from '../../../test-data/testData';
 const absentFavourites: Favourites = {
   ...noFavourites,
   ports: [ports.first, ports.third],
-  gears: [gears.pots.name, gears.traps.name]
+  gears: [gears.setLonglines.name, gears.traps.name]
 };
 const gearDimensionText = (dimension: string): RegExp => new RegExp(`Gear dimension by number.*: ${dimension}`);
 
@@ -25,11 +25,11 @@ test.describe('Remove favourite gear', () => {
     void createdRecords;
     await test.step('I am signed in and have a saved favourite gear configuration', async () => {
       await navigationFlow.openAddGear();
-      await gearFlow.savePots(gears.pots.gearDimension);
+      await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       await expect(
         accountPage.gearOnboardValue(),
-        `Gear onboard value to contain text ${gears.pots.name}`
-      ).toContainText(gears.pots.name);
+        `Gear onboard value to contain text ${gears.setLonglines.name}`
+      ).toContainText(gears.setLonglines.name);
     });
   });
 
@@ -39,7 +39,7 @@ test.describe('Remove favourite gear', () => {
     async ({ accountPage, removeGearPage }) => {
       await test.step('I select my saved gear for removal', async () => {
         await accountPage.clickRemoveGear();
-        await removeGearPage.selectGearToRemove(gears.pots.name);
+        await removeGearPage.selectGearToRemove(gears.setLonglines.name);
       });
 
       await test.step('I confirm removal by selecting Continue', async () => {
@@ -50,8 +50,8 @@ test.describe('Remove favourite gear', () => {
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value not to contain text ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
+          `Gear onboard value not to contain text ${gears.setLonglines.name}`
+        ).not.toContainText(gears.setLonglines.name);
       });
     }
   );
@@ -68,8 +68,8 @@ test.describe('Remove favourite gear', () => {
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
+          `Gear onboard value to contain text ${gears.setLonglines.name}`
+        ).toContainText(gears.setLonglines.name);
         await expect(
           accountPage.gearOnboardValue(),
           `Gear onboard value to contain text ${gears.traps.name}`
@@ -80,7 +80,7 @@ test.describe('Remove favourite gear', () => {
       });
 
       await test.step('I select only one favourite and confirm removal', async () => {
-        await removeGearPage.selectGearToRemove(gears.pots.name);
+        await removeGearPage.selectGearToRemove(gears.setLonglines.name);
         await expect(
           removeGearPage.gearCheckbox(gears.traps.name),
           'Gear checkbox not to be checked'
@@ -92,15 +92,17 @@ test.describe('Remove favourite gear', () => {
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value not to contain text ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
+          `Gear onboard value not to contain text ${gears.setLonglines.name}`
+        ).not.toContainText(gears.setLonglines.name);
         await expect(
           accountPage.gearOnboardValue(),
           `Gear onboard value to contain text ${gears.traps.name}`
         ).toContainText(gears.traps.name);
         await accountPage.clickRemoveGear();
         await expect(removeGearPage.pageHeading(), 'Page heading to be visible').toBeVisible();
-        await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(0);
+        await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to have count').toHaveCount(
+          0
+        );
         await expect(removeGearPage.gearCheckbox(gears.traps.name), 'Gear checkbox to be visible').toBeVisible();
         await expect(removeGearPage.gearHint(gears.traps.name), `Gear hint to have text ${retainedHint}`).toHaveText(
           retainedHint
@@ -118,7 +120,7 @@ test.describe('Remove favourite gear', () => {
       await test.step('I have selected a favourite gear for removal', async () => {
         savedGear = await accountPage.getGearOnboardText();
         await accountPage.clickRemoveGear();
-        await removeGearPage.selectGearToRemove(gears.pots.name);
+        await removeGearPage.selectGearToRemove(gears.setLonglines.name);
       });
 
       await test.step('I go back without confirming removal', async () => {
@@ -132,7 +134,7 @@ test.describe('Remove favourite gear', () => {
           savedGear
         );
         await expect(accountPage.gearOnboardValue(), 'Gear onboard value to contain text').toContainText(
-          gearDimensionText(gears.pots.gearDimension)
+          gearDimensionText(gears.setLonglines.gearDimension)
         );
       });
     }
@@ -144,13 +146,13 @@ test.describe('Remove favourite gear', () => {
     async ({ accountPage, removeGearPage, navigationFlow, gearSelectionPage, addGearPage }) => {
       await test.step('I have removed a previously saved favourite gear', async () => {
         await accountPage.clickRemoveGear();
-        await removeGearPage.selectGearToRemove(gears.pots.name);
+        await removeGearPage.selectGearToRemove(gears.setLonglines.name);
         await removeGearPage.clickContinue();
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value not to contain text ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
+          `Gear onboard value not to contain text ${gears.setLonglines.name}`
+        ).not.toContainText(gears.setLonglines.name);
       });
 
       await test.step('I start a new catch record and reach gear selection', async () => {
@@ -160,14 +162,17 @@ test.describe('Remove favourite gear', () => {
 
       await test.step('The removed gear is not offered as a favourite', async () => {
         await expect(gearSelectionPage.pageHeading(), 'Page heading to be visible').toBeVisible();
-        await expect(gearSelectionPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(0);
+        await expect(
+          gearSelectionPage.gearCheckbox(gears.setLonglines.name),
+          'Gear checkbox to have count'
+        ).toHaveCount(0);
       });
 
       await test.step('The gear remains available through the standard catalogue search', async () => {
         await gearSelectionPage.addGearLink().click();
         await expect(addGearPage.gearInput(), 'Gear input to be editable').toBeEditable();
-        await addGearPage.searchGearOptions(gears.pots.searchTerm);
-        await expect(addGearPage.gearOption(gears.pots.name), 'Gear option to be visible').toBeVisible();
+        await addGearPage.searchGearOptions(gears.setLonglines.searchTerm);
+        await expect(addGearPage.gearOption(gears.setLonglines.name), 'Gear option to be visible').toBeVisible();
       });
     }
   );
@@ -181,13 +186,13 @@ test.describe('Remove favourite gear', () => {
         await gearFlow.saveGearFromAddPage(gears.traps.name);
         await accountPage.expectOnPage();
         await accountPage.clickRemoveGear();
-        await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to be visible').toBeVisible();
+        await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to be visible').toBeVisible();
         await expect(removeGearPage.gearCheckbox(gears.traps.name), 'Gear checkbox to be visible').toBeVisible();
       });
 
       await test.step('I select both favourites and confirm removal', async () => {
-        await removeGearPage.selectGearToRemove(gears.pots.name, gears.traps.name);
-        await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to be checked').toBeChecked();
+        await removeGearPage.selectGearToRemove(gears.setLonglines.name, gears.traps.name);
+        await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to be checked').toBeChecked();
         await expect(removeGearPage.gearCheckbox(gears.traps.name), 'Gear checkbox to be checked').toBeChecked();
         await removeGearPage.clickContinue();
       });
@@ -197,8 +202,8 @@ test.describe('Remove favourite gear', () => {
         await accountPage.reload();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value not to contain text ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
+          `Gear onboard value not to contain text ${gears.setLonglines.name}`
+        ).not.toContainText(gears.setLonglines.name);
         await expect(
           accountPage.gearOnboardValue(),
           `Gear onboard value not to contain text ${gears.traps.name}`
@@ -213,27 +218,33 @@ test.describe('Remove favourite gear', () => {
     async ({ accountPage, removeGearPage, addGearPage }) => {
       await test.step('I have removed a favourite with saved measurements', async () => {
         await accountPage.clickRemoveGear();
-        await removeGearPage.selectGearToRemove(gears.pots.name);
+        await removeGearPage.selectGearToRemove(gears.setLonglines.name);
         await removeGearPage.clickContinue();
         await accountPage.expectOnPage();
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value not to contain text ${gears.pots.name}`
-        ).not.toContainText(gears.pots.name);
+          `Gear onboard value not to contain text ${gears.setLonglines.name}`
+        ).not.toContainText(gears.setLonglines.name);
       });
 
       await test.step('I select the same gear from the catalogue again', async () => {
         await accountPage.clickAddGear();
-        await addGearPage.searchAndSelectGear(gears.pots.name);
+        await addGearPage.searchAndSelectGear(gears.setLonglines.name);
         await addGearPage.clickSaveAndContinue();
       });
 
       await test.step('The previous favourite measurement is not restored', async () => {
-        await expect(addGearPage.measurementsHeading('pots'), 'Measurements heading to be visible').toBeVisible();
+        await expect(
+          addGearPage.measurementsHeading(gears.setLonglines.name.toLowerCase()),
+          'Measurements heading to be visible'
+        ).toBeVisible();
         await expect(addGearPage.gearDimensionInput(), 'Gear dimension input to be empty').toBeEmpty();
       });
 
       await test.step('I save a new measurement', async () => {
+        for (const input of await addGearPage.measurementInputs().all()) {
+          await input.fill(gears.measurements.valid);
+        }
         await addGearPage.gearDimensionInput().fill(gears.measurements.replacementDimension);
         await addGearPage.clickSaveAndContinue();
       });
@@ -244,10 +255,12 @@ test.describe('Remove favourite gear', () => {
           gearDimensionText(gears.measurements.replacementDimension)
         );
         await expect(accountPage.gearOnboardValue(), 'Gear onboard value not to contain text').not.toContainText(
-          gearDimensionText(gears.pots.gearDimension)
+          gearDimensionText(gears.setLonglines.gearDimension)
         );
         await accountPage.clickRemoveGear();
-        await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(1);
+        await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to have count').toHaveCount(
+          1
+        );
       });
     }
   );

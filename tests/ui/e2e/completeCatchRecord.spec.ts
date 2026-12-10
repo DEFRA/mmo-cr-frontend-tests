@@ -23,7 +23,8 @@ test.describe('Complete Catch Record', () => {
     },
     async ({ createdRecords, catchRecordFlow, tripDatePage, departurePortPage }) => {
       await test.step('I am creating a catch record', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
       });
 
       await test.step('I leave required business information incomplete', async () => {

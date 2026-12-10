@@ -16,9 +16,9 @@ export class CheckAnswersPage extends BasePage {
   public readonly amendmentHeading = (vesselName: string): Locator =>
     this.page.getByRole('heading', { level: 1, name: this.t('checkAnswers.amendmentHeading', { vesselName }) });
 
-  public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.page.locator('main'), key);
+  public readonly summaryRow = (key: string): Locator => this.summaryRowIn(this.mainContent(), key);
 
-  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.page.locator('main'), key);
+  public readonly summaryValue = (key: string): Locator => this.summaryValueIn(this.mainContent(), key);
 
   public readonly changeLink = (key: string): Locator => this.summaryRow(key).locator('.govuk-summary-list__actions a');
 
@@ -81,5 +81,15 @@ export class CheckAnswersPage extends BasePage {
       await this.declarationCheckbox().check();
     }
     await this.submitButton().click();
+  }
+
+  async failNextSubmission(): Promise<void> {
+    await this.page.route('**/check-answers*', async (route) => {
+      if (route.request().method() === 'POST') {
+        await route.fulfill({ status: 500, body: 'Service unavailable' });
+        return;
+      }
+      await route.continue();
+    });
   }
 }

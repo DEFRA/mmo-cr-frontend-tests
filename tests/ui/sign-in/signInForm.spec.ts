@@ -213,4 +213,22 @@ test.describe('Sign in form', () => {
       }
     );
   }
+
+  test(
+    'Displays the Sign in page without horizontal overflow on a 320px mobile screen',
+    { tag: ['@ui', '@regression', '@signIn'] },
+    async ({ navigationFlow, signInPage }) => {
+      await test.step('I open the Sign in page at 320px width', async () => {
+        await signInPage.setMobileViewport();
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('All form controls fit without horizontal scrolling', async () => {
+        await expect(signInPage.emailInput(), 'Email input to be visible').toBeVisible();
+        await expect(signInPage.passwordInput(), 'Password input to be visible').toBeVisible();
+        await expect(signInPage.signInButton(), 'Sign in button to be visible').toBeVisible();
+        await signInPage.expectNoHorizontalOverflow();
+      });
+    }
+  );
 });

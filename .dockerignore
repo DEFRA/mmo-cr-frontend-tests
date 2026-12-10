@@ -3,3 +3,9 @@ Dockerfile
 .git
 .github
 .husky
+.env
+playwright/.auth
+allure-results
+allure-report
+playwright-report
+test-results

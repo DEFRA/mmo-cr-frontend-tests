@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { type AccountPage } from '../../../pages/account/accountPage';
+import { type AddPortPage } from '../../../pages/ports/addPortPage';
 import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLandedPage';
 import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
 import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
@@ -136,6 +137,7 @@ export class CatchRecordFlow {
       tripDatePage: TripDatePage;
       tripDepartureDatePage: TripDepartureDatePage;
       tripReturnDatePage: TripReturnDatePage;
+      addPortPage: AddPortPage;
       departurePortPage: DeparturePortPage;
       returnPortPage: ReturnPortPage;
       gearSelectionPage: GearSelectionPage;
@@ -220,9 +222,11 @@ export class CatchRecordFlow {
       await this.navigationFlow.openAccount();
     }
 
-    const savedPorts = await accountPage.getPortsUsed();
-    const savedGears = await accountPage.getGearsOnboard();
-    const savedSpecies = await accountPage.getSpeciesCaught();
+    const [savedPorts, savedGears, savedSpecies] = await Promise.all([
+      accountPage.getPortsUsed(),
+      accountPage.getGearsOnboard(),
+      accountPage.getSpeciesCaught()
+    ]);
 
     const portsResult = await this.resolveKind(
       favourites.ports,
@@ -237,13 +241,7 @@ export class CatchRecordFlow {
       reuseExisting,
       (gear) => this.favouritesFlow.addGearToAccount(gear),
       {
-        fallbackPool: [
-          gears.pots.name,
-          gears.trollingLines.name,
-          gears.setLonglines.name,
-          gears.seineNets.name,
-          gears.traps.name
-        ]
+        fallbackPool: [gears.setLonglines.name, gears.trollingLines.name, gears.seineNets.name, gears.traps.name]
       }
     );
     const speciesResult = await this.resolveKind(
@@ -294,9 +292,11 @@ export class CatchRecordFlow {
 
     const { accountPage } = this.pages;
     await this.navigationFlow.openAccount();
-    const savedPorts = await accountPage.getPortsUsed();
-    const savedGears = await accountPage.getGearsOnboard();
-    const savedSpecies = await accountPage.getSpeciesCaught();
+    const [savedPorts, savedGears, savedSpecies] = await Promise.all([
+      accountPage.getPortsUsed(),
+      accountPage.getGearsOnboard(),
+      accountPage.getSpeciesCaught()
+    ]);
     const removed: Favourites = {
       ports: favourites.ports.filter((port) => savedPorts.includes(port)),
       gears: favourites.gears.filter((gear) => savedGears.includes(gear)),
@@ -319,15 +319,18 @@ export class CatchRecordFlow {
   }
 
   async enterSameDayTrip(): Promise<void> {
-    const { tripDatePage, departurePortPage } = this.pages;
+    const { tripDatePage, departurePortPage, addPortPage } = this.pages;
 
     await tripDatePage.selectSameDate(true);
     await tripDatePage.clickSaveAndContinue();
-    await departurePortPage.expectOnPage();
+    await expect(
+      departurePortPage.pageHeading().or(addPortPage.pageHeading()),
+      'Departure port heading to be visible'
+    ).toBeVisible();
   }
 
   async enterMultiDayTrip({ departureDate, returnDate }: TripDates): Promise<void> {
-    const { tripDatePage, tripDepartureDatePage, tripReturnDatePage, departurePortPage } = this.pages;
+    const { tripDatePage, tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage } = this.pages;
 
     await tripDatePage.selectSameDate(false);
     await tripDatePage.clickSaveAndContinue();
@@ -337,7 +340,10 @@ export class CatchRecordFlow {
     await tripReturnDatePage.expectOnPage();
     await tripReturnDatePage.enterDateFrom(returnDate);
     await tripReturnDatePage.clickSaveAndContinue();
-    await departurePortPage.expectOnPage();
+    await expect(
+      departurePortPage.pageHeading().or(addPortPage.pageHeading()),
+      'Departure port heading to be visible'
+    ).toBeVisible();
   }
 
   // The port must be a favourite so the radio list is shown; waits for the return-port screen
@@ -349,14 +355,8 @@ export class CatchRecordFlow {
     await returnPortPage.expectOnPage();
   }
 
-  // Both ports must be favourites so the radio lists are shown instead of the port search
   async selectPorts(departurePort: string, returnPort: string): Promise<void> {
-    const { returnPortPage, gearSelectionPage } = this.pages;
-
-    await this.selectDeparturePort(departurePort);
-    await returnPortPage.selectPort(returnPort);
-    await returnPortPage.clickSaveAndContinue();
-    await gearSelectionPage.expectOnPage();
+    await this.navigationFlow.selectDepartureAndReturnPorts(departurePort, returnPort);
   }
 
   async selectGears(gears: GearData[]): Promise<void> {
@@ -378,6 +378,7 @@ export class CatchRecordFlow {
     const { statisticalAreaPage, statisticalAreaOtherPage, speciesSelectionPage } = this.pages;
 
     await statisticalAreaPage.clickOther();
+    await statisticalAreaOtherPage.expectOnPage();
     await statisticalAreaOtherPage.searchAndSelectAlternativeArea(areaCode);
     await statisticalAreaOtherPage.clickSaveAndContinue();
     await speciesSelectionPage.expectOnPage();
@@ -511,7 +512,7 @@ export class CatchRecordFlow {
     const draftStatus = this.i18n.t('recordStatuses.draft');
 
     await this.navigationFlow.openRecords();
-    await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+    if ((await recordsPage.catchRecordsTable().count()) === 0) return;
     for (const reference of references) {
       if ((await recordsPage.recordRow(reference).count()) === 0) continue;
       if ((await recordsPage.recordStatus(reference).innerText()).trim() !== draftStatus) continue;
@@ -521,36 +522,6 @@ export class CatchRecordFlow {
       await draftRecordPage.deleteDraft();
       await recordsPage.expectOnPage();
       await expect(recordsPage.recordRow(reference), 'Record row to have count').toHaveCount(0);
-    }
-  }
-
-  // Deletes every draft across all pages on the records list, including ones left behind by earlier runs
-  async deleteAllDrafts(): Promise<void> {
-    const { recordsPage, draftRecordPage } = this.pages;
-
-    if (!(await recordsPage.pageHeading().isVisible())) {
-      await this.navigationFlow.openRecords();
-    }
-    if ((await recordsPage.catchRecordsTable().count()) === 0) return;
-
-    while (true) {
-      await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
-      if ((await recordsPage.draftRecordRows().count()) > 0) {
-        await recordsPage.openFirstDraftRecord();
-        await expect(draftRecordPage.pageHeading(), 'Page heading to be visible').toBeVisible();
-        await draftRecordPage.deleteDraft();
-        await recordsPage.expectOnPage();
-        if ((await recordsPage.catchRecordsTable().count()) === 0) return;
-        continue;
-      }
-
-      if ((await recordsPage.nextPaginationLink().count()) > 0) {
-        await recordsPage.nextPaginationLink().click();
-        await recordsPage.expectOnPage();
-        continue;
-      }
-
-      break;
     }
   }
 

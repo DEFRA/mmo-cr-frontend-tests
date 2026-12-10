@@ -160,7 +160,7 @@ export const test = base.extend<CommonFixtures>({
   },
   testUser: [undefined, { option: true }],
   storageState: async ({ testUser }, use, testInfo) => {
-    const environmentName = process.env.CATCH_RECORDING_ENV ?? 'test';
+    const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
     const accountId = testUser ?? getTestAccount(testInfo.parallelIndex)?.id ?? 'user1';
     const authFile = getAuthFilePath(environmentName, accountId);
     ensureAuthStorageFile(authFile);
@@ -172,7 +172,7 @@ export const test = base.extend<CommonFixtures>({
   },
   allureContext: [
     async ({}, use, testInfo) => {
-      await allure.parameter('Environment', process.env.CATCH_RECORDING_ENV ?? 'test');
+      await allure.parameter('Environment', process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test');
       await allure.parameter('Project', testInfo.project.name);
       await use();
     },
@@ -354,6 +354,7 @@ export const test = base.extend<CommonFixtures>({
       tripDatePage,
       tripDepartureDatePage,
       tripReturnDatePage,
+      addPortPage,
       departurePortPage,
       returnPortPage,
       gearSelectionPage,
@@ -379,6 +380,7 @@ export const test = base.extend<CommonFixtures>({
             tripDatePage,
             tripDepartureDatePage,
             tripReturnDatePage,
+            addPortPage,
             departurePortPage,
             returnPortPage,
             gearSelectionPage,

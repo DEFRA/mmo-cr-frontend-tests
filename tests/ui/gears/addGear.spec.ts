@@ -17,16 +17,17 @@ const isSeineNets = (name: string): boolean => name === gears.seineNets.name;
 const absentFavourites: Favourites = {
   ...noFavourites,
   ports: [ports.first, ports.third],
-  gears: [gears.seineNets.name, gears.pots.name]
+  gears: [gears.seineNets.name, gears.setLonglines.name]
 };
 
 const invalidMeasurements: InvalidMeasurement[] = [
-  { description: 'fractional', value: '1.5' },
+  { description: 'fractional', value: gears.measurements.invalid },
   { description: 'negative', value: '-1' },
-  { description: 'zero', value: '0' }
+  { description: 'zero', value: '0' },
+  { description: 'non-numeric', value: 'abc' }
 ];
 
-const duplicateGearError = `${gears.pots.name}${errorMessages.gears.duplicateSuffix}`;
+const duplicateGearError = `${gears.setLonglines.name}${errorMessages.gears.duplicateSuffix}`;
 
 function occurrences(text: string, value: string): number {
   return text.split(value).length - 1;
@@ -158,24 +159,24 @@ test.describe('Add favourite gear', () => {
   );
 
   test(
-    'Displays the saved pots measurement in account favourites',
+    'Displays the saved gear dimension measurement in account favourites',
     { tag: ['@ui', '@regression', '@addGear'] },
     async ({ navigationFlow, gearFlow, accountPage }) => {
       await test.step('I am on the add gear page', async () => {
         await navigationFlow.openAddGear();
       });
 
-      await test.step('I save pots with a gear dimension', async () => {
-        await gearFlow.savePots(gears.pots.gearDimension);
+      await test.step('I save a gear with a gear dimension', async () => {
+        await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       });
 
-      await test.step('Pots and its measurement are shown in my favourites', async () => {
+      await test.step('The gear and its measurement are shown in my favourites', async () => {
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
+          `Gear onboard value to contain text ${gears.setLonglines.name}`
+        ).toContainText(gears.setLonglines.name);
         await expect(accountPage.gearOnboardValue(), 'Gear onboard value to contain text').toContainText(
-          new RegExp(`Gear dimension by number.*: ${gears.pots.gearDimension}`)
+          new RegExp(`Gear dimension by number.*: ${gears.setLonglines.gearDimension}`)
         );
       });
     }
@@ -185,18 +186,18 @@ test.describe('Add favourite gear', () => {
     'Excludes gear from search results when it is already a favourite',
     { tag: ['@ui', '@regression', '@addGear'] },
     async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
-      await test.step('I have saved pots as a favourite', async () => {
+      await test.step('I have saved a gear as a favourite', async () => {
         await navigationFlow.openAddGear();
-        await gearFlow.savePots(gears.pots.gearDimension);
+        await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       });
 
-      await test.step('I search for pots again', async () => {
+      await test.step('I search for the saved gear again', async () => {
         await accountPage.clickAddGear();
-        await addGearPage.gearInput().pressSequentially(gears.pots.typedSearchTerm);
+        await addGearPage.gearInput().pressSequentially(gears.setLonglines.searchTerm);
       });
 
-      await test.step('Pots is not offered in the search results', async () => {
-        await expect(addGearPage.gearOption(gears.pots.name), 'Gear option to have count').toHaveCount(0);
+      await test.step('The saved gear is not offered in the search results', async () => {
+        await expect(addGearPage.gearOption(gears.setLonglines.name), 'Gear option to have count').toHaveCount(0);
       });
     }
   );
@@ -205,18 +206,18 @@ test.describe('Add favourite gear', () => {
     'Displays an error and preserves the saved configuration when duplicate gear is submitted',
     { tag: ['@ui', '@regression', '@addGear'] },
     async ({ navigationFlow, gearFlow, addGearPage, accountPage, removeGearPage }) => {
-      await test.step('I have saved pots as a favourite', async () => {
+      await test.step('I have saved a gear as a favourite', async () => {
         await navigationFlow.openAddGear();
-        await gearFlow.savePots(gears.pots.gearDimension);
+        await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       });
 
-      await test.step('I submit pots again', async () => {
+      await test.step('I submit the same gear again', async () => {
         await accountPage.clickAddGear();
-        await addGearPage.gearInput().fill(gears.pots.name);
+        await addGearPage.gearInput().fill(gears.setLonglines.name);
         await addGearPage.clickSaveAndContinue();
       });
 
-      await test.step('I am told pots has already been added', async () => {
+      await test.step('I am told the gear has already been added', async () => {
         await addGearPage.expectOnPage();
         await expect(addGearPage.errorSummary(), `Error summary to contain text ${duplicateGearError}`).toContainText(
           duplicateGearError
@@ -226,17 +227,21 @@ test.describe('Add favourite gear', () => {
         );
       });
 
-      await test.step('Pots is saved once with its original measurement', async () => {
+      await test.step('The gear is saved once with its original measurement', async () => {
         await navigationFlow.openAccount();
-        expect(occurrences(await accountPage.getGearOnboardText(), gears.pots.name), 'Occurrences to be').toBe(1);
+        expect(occurrences(await accountPage.getGearOnboardText(), gears.setLonglines.name), 'Occurrences to be').toBe(
+          1
+        );
         await expect(accountPage.gearOnboardValue(), 'Gear onboard value to contain text').toContainText(
-          `: ${gears.pots.gearDimension}`
+          `: ${gears.setLonglines.gearDimension}`
         );
       });
 
-      await test.step('Pots is listed only once for removal', async () => {
+      await test.step('The gear is listed only once for removal', async () => {
         await accountPage.clickRemoveGear();
-        await expect(removeGearPage.gearCheckbox(gears.pots.name), 'Gear checkbox to have count').toHaveCount(1);
+        await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to have count').toHaveCount(
+          1
+        );
       });
     }
   );
@@ -252,7 +257,7 @@ test.describe('Add favourite gear', () => {
 
       await test.step('I save a different gear type', async () => {
         await accountPage.clickAddGear();
-        await gearFlow.savePots(gears.pots.gearDimension);
+        await gearFlow.saveGearWithDimension(gears.setLonglines.gearDimension);
       });
 
       await test.step('Both gears are shown in my favourites', async () => {
@@ -263,8 +268,8 @@ test.describe('Add favourite gear', () => {
         ).toContainText(gears.seineNets.name);
         await expect(
           accountPage.gearOnboardValue(),
-          `Gear onboard value to contain text ${gears.pots.name}`
-        ).toContainText(gears.pots.name);
+          `Gear onboard value to contain text ${gears.setLonglines.name}`
+        ).toContainText(gears.setLonglines.name);
       });
     }
   );

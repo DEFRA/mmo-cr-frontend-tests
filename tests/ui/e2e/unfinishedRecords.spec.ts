@@ -14,11 +14,19 @@ import {
   recordsListDate,
   reviewDate
 } from '../helpers/catchRecordFlow';
-import { vessels, ports, gears, catchSpecies, checkAnswers, recordStatuses } from '../../../test-data/testData';
+import {
+  vessels,
+  ports,
+  gears,
+  catchSpecies,
+  checkAnswers,
+  recordStatuses,
+  errorMessages
+} from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
 
@@ -71,8 +79,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I started a catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.completeRecordToReview(firstDraft);
-        createdRecords.push(reference);
       });
 
       await test.step('I left it before completion', async () => {
@@ -135,8 +143,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I have an Unsent catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.completeRecordToReview(firstDraft);
-        createdRecords.push(reference);
         await navigationFlow.openRecords();
       });
 
@@ -184,10 +192,9 @@ test.describe('Unfinished Records', () => {
       let secondReference = '';
 
       await test.step('I have multiple Unsent catch records', async () => {
+        void createdRecords;
         firstReference = await catchRecordFlow.completeRecordToReview(firstDraft);
-        createdRecords.push(firstReference);
         secondReference = await catchRecordFlow.completeRecordToReview(secondDraft);
-        createdRecords.push(secondReference);
         await navigationFlow.openRecords();
       });
 
@@ -225,6 +232,139 @@ test.describe('Unfinished Records', () => {
         await expect(recordsPage.recordRow(secondReference), 'Record row to contain text').toContainText(
           recordsListDate(secondDraftTripEnd)
         );
+      });
+    }
+  );
+
+  test(
+    'Draft action selection is required and Back returns to catch records without changing the draft',
+    { tag: ['@ui', '@regression', '@draftRecords', '@e2e'] },
+    async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, navigationFlow }) => {
+      let reference = '';
+
+      await test.step('I have a draft catch record', async () => {
+        void createdRecords;
+        reference = await catchRecordFlow.startRecord(vessels.testVessel);
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('I open the draft and submit without choosing an option', async () => {
+        await recordsPage.openRecord(reference);
+        await draftRecordPage.expectOnPage();
+        await draftRecordPage.clickSaveAndContinue();
+      });
+
+      await test.step('I should be told to select what I want to do with the draft', async () => {
+        await draftRecordPage.expectOnPage();
+        await expect(
+          draftRecordPage.errorSummary(),
+          `Error summary to contain ${errorMessages.draftRecord.selectionRequired}`
+        ).toContainText(errorMessages.draftRecord.selectionRequired);
+        await expect(
+          draftRecordPage.errorSummary().getByRole('link', { name: errorMessages.draftRecord.selectionRequired }),
+          'Error summary link to target draftAction field'
+        ).toHaveAttribute('href', '#draftAction');
+        await expect(
+          draftRecordPage.errorMessage(),
+          `Inline error message to contain ${errorMessages.draftRecord.selectionRequired}`
+        ).toContainText(errorMessages.draftRecord.selectionRequired);
+      });
+
+      await test.step('Selecting Back returns to catch records with the draft unchanged', async () => {
+        await draftRecordPage.common.backLink().click();
+        await recordsPage.expectOnPage();
+        await expect(
+          recordsPage.recordStatus(reference),
+          `Draft ${reference} status to remain ${recordStatuses.draft}`
+        ).toHaveText(recordStatuses.draft);
+      });
+    }
+  );
+
+  test(
+    'Selecting an option after the inline validation error resumes the draft',
+    { tag: ['@ui', '@regression', '@draftRecords', '@e2e'] },
+    async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, tripDatePage, navigationFlow }) => {
+      let reference = '';
+
+      await test.step('I have a draft catch record', async () => {
+        void createdRecords;
+        reference = await catchRecordFlow.startRecord(vessels.testVessel);
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('I open the draft and submit without choosing an option', async () => {
+        await recordsPage.openRecord(reference);
+        await draftRecordPage.expectOnPage();
+        await draftRecordPage.clickSaveAndContinue();
+        await expect(
+          draftRecordPage.errorMessage(),
+          `Inline error message to contain ${errorMessages.draftRecord.selectionRequired}`
+        ).toContainText(errorMessages.draftRecord.selectionRequired);
+      });
+
+      await test.step('I select Complete catch record and continue to trip date', async () => {
+        await draftRecordPage.completeCatchRecordRadio().check();
+        await draftRecordPage.clickSaveAndContinue();
+        await tripDatePage.expectOnPage();
+        await expect(tripDatePage.pageHeading(), `Page heading to contain ${reference}`).toContainText(reference);
+      });
+    }
+  );
+
+  test(
+    'Trip dates and both ports are preserved when leaving a partial draft after port selection',
+    { tag: ['@ui', '@regression', '@draftRecords', '@tripDetails', '@e2e'] },
+    async ({
+      createdRecords,
+      catchRecordFlow,
+      recordsPage,
+      draftRecordPage,
+      tripDatePage,
+      tripDepartureDatePage,
+      tripReturnDatePage,
+      departurePortPage,
+      returnPortPage,
+      navigationFlow
+    }) => {
+      let reference = '';
+
+      await test.step('I enter trip dates and both ports then leave the draft', async () => {
+        void createdRecords;
+        reference = await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterMultiDayTrip(firstDraft.tripDates);
+        await catchRecordFlow.selectPorts(firstDraft.departurePort, firstDraft.returnPort);
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('The dashboard shows the trip end date for the draft', async () => {
+        await expect(recordsPage.recordRow(reference), 'Draft row to show trip end date').toContainText(
+          recordsListDate(firstDraft.tripDates.returnDate)
+        );
+      });
+
+      await test.step('Resuming the draft retains the trip dates and ports', async () => {
+        await recordsPage.openRecord(reference);
+        await draftRecordPage.completeCatchRecordRadio().check();
+        await draftRecordPage.clickSaveAndContinue();
+        await tripDatePage.expectOnPage();
+        await expect(tripDatePage.noRadio(), 'Multi-day trip radio to remain selected').toBeChecked();
+        await tripDatePage.clickSaveAndContinue();
+        await tripDepartureDatePage.expectOnPage();
+        await tripDepartureDatePage.clickSaveAndContinue();
+        await tripReturnDatePage.expectOnPage();
+        await tripReturnDatePage.clickSaveAndContinue();
+        await departurePortPage.expectOnPage();
+        await expect(
+          departurePortPage.portRadio(firstDraft.departurePort),
+          `Departure port ${firstDraft.departurePort} to remain checked`
+        ).toBeChecked();
+        await departurePortPage.clickSaveAndContinue();
+        await returnPortPage.expectOnPage();
+        await expect(
+          returnPortPage.portRadio(firstDraft.returnPort),
+          `Return port ${firstDraft.returnPort} to remain checked`
+        ).toBeChecked();
       });
     }
   );

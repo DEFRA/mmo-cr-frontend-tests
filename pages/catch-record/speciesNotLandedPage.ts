@@ -15,9 +15,14 @@ export class SpeciesNotLandedPage extends BasePage {
   public readonly speciesCheckbox = (speciesName: string): Locator =>
     this.page.getByRole('checkbox', { name: speciesName, exact: true });
 
-  // Revealed when a species is selected; current scenarios select a single species
+  private readonly speciesSection = (speciesCode: string): Locator => this.checkboxConditionalByCode(speciesCode);
+
+  // Revealed when a species is selected; single-species scenarios use the first visible weight field
   public readonly weightKeptOnboardInput = (): Locator =>
     this.page.getByRole('textbox', { name: this.t('speciesNotLanded.weightKeptOnboardLabel') });
+
+  public readonly weightKeptOnboardInputFor = (speciesCode: string): Locator =>
+    this.speciesSection(speciesCode).locator('input[type="text"]');
 
   async selectSpecies(speciesName: string) {
     await this.speciesCheckbox(speciesName).check();
@@ -25,5 +30,9 @@ export class SpeciesNotLandedPage extends BasePage {
 
   async enterWeightKeptOnboard(weight: string) {
     await this.weightKeptOnboardInput().fill(weight);
+  }
+
+  async enterWeightKeptOnboardFor(speciesCode: string, weight: string) {
+    await this.weightKeptOnboardInputFor(speciesCode).fill(weight);
   }
 }

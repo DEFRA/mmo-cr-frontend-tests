@@ -11,7 +11,7 @@ import { vessels, ports, gears, catchSpecies, areas } from '../../../test-data/t
 
 const absentFavourites: Favourites = {
   ports: [ports.first],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
 
@@ -67,7 +67,7 @@ test.describe('Account details and selections', () => {
 
       await test.step('I add species, gear and a port to my account', async () => {
         await favouritesFlow.addSpeciesToAccount(catchSpecies.cod.name);
-        await favouritesFlow.addGearToAccount(gears.pots.name);
+        await favouritesFlow.addGearToAccount(gears.setLonglines.name);
         await favouritesFlow.addPortToAccount(ports.first);
       });
 
@@ -77,18 +77,18 @@ test.describe('Account details and selections', () => {
           departurePortPage.portRadio(ports.first),
           `Departure port ${ports.first} is offered`
         ).toBeVisible();
-        await catchRecordFlow.selectPorts(ports.first, ports.first);
+        await navigationFlow.selectDepartureAndReturnPorts(ports.first, ports.first);
 
         await expect(gearSelectionPage.pageHeading(), 'Gear selection page is shown').toBeVisible();
         await expect(
-          gearSelectionPage.gearCheckbox(gears.pots.name),
-          `Gear ${gears.pots.name} is offered`
+          gearSelectionPage.gearCheckbox(gears.setLonglines.name),
+          `Gear ${gears.setLonglines.name} is offered`
         ).toBeVisible();
-        await catchRecordFlow.selectGears([{ name: gears.pots.name }]);
+        await catchRecordFlow.selectGears([{ name: gears.setLonglines.name }]);
         await catchRecordFlow.selectAreaForCurrentGear(areas.validCode);
 
         await expect(
-          speciesSelectionPage.pageHeadingForGear(gears.pots.name.toLowerCase()),
+          speciesSelectionPage.pageHeadingForGear(gears.setLonglines.name.toLowerCase()),
           'Species selection page is shown'
         ).toBeVisible();
         await expect(
@@ -101,7 +101,7 @@ test.describe('Account details and selections', () => {
         await navigationFlow.openAccount();
 
         await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-        await favouritesFlow.removeGearFromAccount(gears.pots.name);
+        await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
         await favouritesFlow.removePortFromAccount(ports.first);
 
         await expect(accountPage.getSpeciesCaught(), 'Species caught restored to original').resolves.toEqual(

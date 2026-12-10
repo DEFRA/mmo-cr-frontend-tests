@@ -21,13 +21,11 @@ export class SpeciesSelectionPage extends BasePage {
 
   public readonly speciesCheckbox = (speciesName: string): Locator => this.page.getByLabel(speciesName);
 
-  public readonly speciesCheckboxes = (): Locator => this.page.getByRole('checkbox');
+  public readonly conversionFactorLink = (): Locator =>
+    this.mainContent().getByRole('link', { name: /conversion factor/i });
 
   // Field IDs use a species GUID, so scope to the conditional block revealed by the species checkbox
-  private readonly speciesSection = (speciesCode: string): Locator =>
-    this.page.locator(
-      `.govuk-checkboxes__item:has(label:has-text("(${speciesCode})")) + .govuk-checkboxes__conditional`
-    );
+  private readonly speciesSection = (speciesCode: string): Locator => this.checkboxConditionalByCode(speciesCode);
 
   public readonly weightAboveMinimumInput = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('input[id^="weightAboveMinimum-"]');
@@ -50,8 +48,6 @@ export class SpeciesSelectionPage extends BasePage {
   public readonly addWeightDiscardedLink = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('[data-target^="weightDiscarded-"]');
 
-  public readonly speciesErrorMessage = (): Locator => this.page.locator('#speciesIds-error');
-
   public readonly weightAboveMinimumError = (speciesCode: string): Locator =>
     this.speciesSection(speciesCode).locator('.govuk-error-message[id^="weightAboveMinimum-"]');
 
@@ -68,6 +64,12 @@ export class SpeciesSelectionPage extends BasePage {
 
   async selectSpecies(speciesName: string) {
     await this.speciesCheckbox(speciesName).check();
+  }
+
+  async uncheckAllSpecies(): Promise<void> {
+    for (const checkbox of await this.page.getByRole('checkbox', { checked: true }).all()) {
+      await checkbox.uncheck();
+    }
   }
 
   async enterSpeciesWeights(speciesCode: string, aboveMin: string, belowMin?: string, discarded?: string) {

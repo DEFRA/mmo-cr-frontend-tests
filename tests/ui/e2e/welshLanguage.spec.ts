@@ -11,7 +11,7 @@ import { amendReason, areas, catchSpecies, gears, ports, vessels } from '../../.
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.pots.name],
+  gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
 
@@ -106,6 +106,30 @@ test.describe('Welsh Language', () => {
         });
       }
     );
+
+    test(
+      'Reset password page and validation error are displayed in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'] },
+      async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
+        await test.step('I switch to Welsh on Sign in and open Forgotten your password', async () => {
+          await navigationFlow.openSignIn();
+          await signInPage.switchToWelsh();
+          await signInPage.forgotPasswordLink().click();
+        });
+
+        await test.step('Submitting without an email shows the Welsh validation error', async () => {
+          await forgottenPasswordPage.sendResetCodeButton().click();
+          await expect(forgottenPasswordPage.htmlRoot(), 'HTML lang attribute to remain cy').toHaveAttribute(
+            'lang',
+            'cy'
+          );
+          await expect(
+            forgottenPasswordPage.errorSummary(),
+            'Welsh reset-password email error to be displayed'
+          ).toContainText('Rhowch eich cyfeiriad e-bost');
+        });
+      }
+    );
   });
 
   test.describe('Authenticated catch-recording journey in Welsh', () => {
@@ -149,17 +173,14 @@ test.describe('Welsh Language', () => {
         });
 
         await test.step('I should be able to complete the catch-recording journey in Welsh', async () => {
-          const reference = await catchRecordFlow.completeRecordToReview({
+          await catchRecordFlow.completeRecordToReview({
             vesselName: vessels.testVessel,
             departurePort,
             returnPort,
             gearCatches
           });
-          createdRecords.push(reference);
           await checkAnswersPage.clickAcceptAndSubmit();
           await expect(confirmationPage.mainHeading(), 'Confirmation heading to be visible').toBeVisible();
-          const confirmationText = (await confirmationPage.mainHeading().innerText()).trim();
-          console.log('LIVE WELSH CONFIRMATION H1:', confirmationText);
           await expect(confirmationPage.htmlRoot(), 'HTML lang attribute to remain cy').toHaveAttribute('lang', 'cy');
         });
       }
@@ -189,6 +210,10 @@ test.describe('Welsh Language', () => {
           await expect(
             tripDatePage.errorSummary(),
             `Error summary to contain text ${i18n.t('tripDate.errors.sameDayRequired')}`
+          ).toContainText(i18n.t('tripDate.errors.sameDayRequired'));
+          await expect(
+            tripDatePage.errorMessage(),
+            `Error message to contain text ${i18n.t('tripDate.errors.sameDayRequired')}`
           ).toContainText(i18n.t('tripDate.errors.sameDayRequired'));
         });
       }
@@ -250,7 +275,7 @@ test.describe('Welsh Language', () => {
     test(
       'Resume an unfinished record in Welsh',
       { tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'] },
-      async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage }) => {
+      async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage, i18n }) => {
         void createdRecords;
         let reference = '';
 
@@ -264,9 +289,22 @@ test.describe('Welsh Language', () => {
           await recordsPage.switchToWelsh();
         });
 
-        await test.step('I open the Unsent record', async () => {
+        await test.step('I open the Unsent record and submit without choosing an option', async () => {
           await recordsPage.openRecord(reference);
           await draftRecordPage.expectOnPage();
+          await expect(draftRecordPage.deleteCatchRecordRadio(), 'Welsh delete radio to be visible').toBeVisible();
+          await draftRecordPage.clickSaveAndContinue();
+          await expect(
+            draftRecordPage.errorSummary(),
+            `Error summary to contain text ${i18n.t('draftRecord.errors.selectionRequired')}`
+          ).toContainText(i18n.t('draftRecord.errors.selectionRequired'));
+          await expect(
+            draftRecordPage.errorMessage(),
+            `Inline error message to contain text ${i18n.t('draftRecord.errors.selectionRequired')}`
+          ).toContainText(i18n.t('draftRecord.errors.selectionRequired'));
+        });
+
+        await test.step('I choose to complete the Unsent record', async () => {
           await draftRecordPage.completeCatchRecordRadio().check();
           await draftRecordPage.clickSaveAndContinue();
         });

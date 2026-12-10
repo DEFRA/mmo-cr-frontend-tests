@@ -8,21 +8,20 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
-import { type LandFeature, MapFlow, type SubrectangleReference } from '../helpers/mapFlow';
+import { type LandFeature, MapFlow, requireDefined, type SubrectangleReference } from '../helpers/mapFlow';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies, checkAnswers } from '../../../test-data/testData';
 
 const minimumSubrectangles = 9;
 
-function requireDefined<T>(value: T | undefined, message: string): T {
-  if (value === undefined) throw new Error(message);
-  return value;
-}
-
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
 // Gear and species favourites saved for the test and removed afterwards unless already saved
-const testFavourites: Favourites = { ...noFavourites, gears: [gears.pots.name], species: [catchSpecies.cod.name] };
+const testFavourites: Favourites = {
+  ...noFavourites,
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
 test.describe('ICES statistical sub-rectangle selection', () => {
   test.use({ testFavourites, absentFavourites });
@@ -59,17 +58,25 @@ test.describe('ICES statistical sub-rectangle selection', () => {
         await test.step(seaCoverage.stepLabel, async () => {
           await mapFlow.openMap();
           const [subrectangles, land] = await Promise.all([mapFlow.fetchSubrectangles(), mapFlow.fetchLandFeatures()]);
-          const visibleLabels = await statisticalAreaPage.filterClickableLabels(
-            await statisticalAreaPage.readMapLabels()
-          );
-          const visibleByCode = new Map(visibleLabels.map((entry) => [entry.code, entry]));
-          const match = subrectangles.find(
-            (subrectangle) =>
-              subrectangle.overlapsSea &&
-              visibleByCode.has(subrectangle.subCode) &&
-              seaCoverage.matchesCoverage(subrectangle, land)
-          );
-          label = match ? visibleByCode.get(match.subCode) : undefined;
+          const maxZoomOutAttempts = 3;
+          for (let attempt = 0; attempt <= maxZoomOutAttempts; attempt++) {
+            const visibleLabels = await statisticalAreaPage.filterClickableLabels(
+              await statisticalAreaPage.readMapLabels()
+            );
+            const visibleByCode = new Map(visibleLabels.map((entry) => [entry.code, entry]));
+            const match = subrectangles.find(
+              (subrectangle) =>
+                subrectangle.overlapsSea &&
+                visibleByCode.has(subrectangle.subCode) &&
+                seaCoverage.matchesCoverage(subrectangle, land)
+            );
+            label = match ? visibleByCode.get(match.subCode) : undefined;
+            if (label || attempt === maxZoomOutAttempts) break;
+
+            const beforeZoom = await statisticalAreaPage.canvasFingerprint();
+            await statisticalAreaPage.zoomOutButton().click();
+            await expect.poll(() => statisticalAreaPage.canvasFingerprint()).not.toBe(beforeZoom);
+          }
         });
 
         await test.step('The sub-rectangle is displayed', async () => {

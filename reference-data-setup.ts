@@ -1,7 +1,7 @@
 /**
  * Global setup that calls the reference data service and picks random test data for this run:
- * the vessel (`vessels.testVessel`), five distinct ports (`ports`), a catalogue-search gear (`gears.searchable`)
- * and the species search terms (`catchSpecies.searchTerms`) in test-data/testData.ts.
+ * five distinct ports (`ports`), the gears (`gears`) and the species (`catchSpecies`)
+ * in test-data/testData.ts (`vessels.testVessel` is fixed to `'ACHILLES'`).
  * Each falls back to the static values in testData.ts when the API cannot be reached.
  *
  * @author Randhir Patel
@@ -9,9 +9,13 @@
  */
 import { request } from '@playwright/test';
 import { createApiContext } from './services/apiContext';
-import { ReferenceDataApi, type ReferenceDatasetName } from './services/referenceData.api';
-import { gears } from './test-data/testData';
-import { selectedPortsCount, selectionEnv } from './test-data/referenceDataSelection';
+import { ReferenceDataApi, type ReferenceDatasetName, type ReferenceGear } from './services/referenceData.api';
+import {
+  type SelectedGears,
+  type SelectedSpecies,
+  selectedPortsCount,
+  selectionEnv
+} from './test-data/referenceDataSelection';
 import { searchTermFor } from './utils/search';
 
 type Selection = { env: string; value: unknown; log: string };
@@ -54,14 +58,26 @@ const countTermMatches = (counts: Map<string, number>, lowerNames: string[], sea
   return lowerNames.filter((name) => name.includes(lowerTerm)).length;
 };
 
-// Names no other name contains (result rows are matched by text) and that their search term can list
-const searchableNames = (names: string[]): string[] => {
+type SearchIndex = {
+  lowerNames: string[];
+  substringCounts: Map<string, number>;
+};
+
+const createSearchIndex = (names: string[]): SearchIndex => {
   const lowerNames = names.map((name) => name.toLowerCase());
-  const substringCounts = indexTwoCharSubstrings(lowerNames);
-  return names.filter((name, index) => {
-    const lowerName = lowerNames[index] as string;
-    const isUniqueText = !lowerNames.some((other) => other !== lowerName && other.includes(lowerName));
-    return isUniqueText && countTermMatches(substringCounts, lowerNames, searchTermFor(name)) <= searchResultLimit;
+  return { lowerNames, substringCounts: indexTwoCharSubstrings(lowerNames) };
+};
+
+// Names no other name contains (result rows are matched by text) and that their search term can list
+const searchableNames = (names: string[], index: SearchIndex = createSearchIndex(names)): string[] => {
+  const { lowerNames, substringCounts } = index;
+  return names.filter((name, itemIndex) => {
+    // Check O(1) prefix-count limit first to avoid unnecessary O(N) substring scans
+    if (countTermMatches(substringCounts, lowerNames, searchTermFor(name)) > searchResultLimit) {
+      return false;
+    }
+    const lowerName = lowerNames[itemIndex] as string;
+    return !lowerNames.some((other) => other !== lowerName && other.includes(lowerName));
   });
 };
 
@@ -72,21 +88,6 @@ const fetchItems = async <Dataset extends ReferenceDatasetName>(api: ReferenceDa
     console.warn(`Could not load ${dataset} (${String(error)}); using the static ${dataset} from testData.ts`);
     return undefined;
   }
-};
-
-const selectVessel = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
-  const items = await fetchItems(api, 'vessels');
-  if (!items) return undefined;
-
-  const names = items.filter((vessel) => vessel.status === 'active').map((vessel) => vessel.name);
-  const vessel = pickRandom(names);
-
-  if (!vessel) {
-    console.warn('No active vessels found; using the static vessel from testData.ts');
-    return undefined;
-  }
-
-  return { env: selectionEnv.vessel, value: vessel, log: `vessel (${names.length} active): ${vessel}` };
 };
 
 const selectPorts = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
@@ -110,55 +111,111 @@ const selectPorts = async (api: ReferenceDataApi): Promise<Selection | undefined
   };
 };
 
-const selectGear = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
+const fixedMeasurementCodes = (gear: ReferenceGear): string[] =>
+  gear.applicableCharacteristics
+    .filter((characteristic) => characteristic.fixed)
+    .map((characteristic) => characteristic.measurement?.code)
+    .filter((code): code is string => Boolean(code));
+
+const hasExactFixedMeasurements = (gear: ReferenceGear, expectedCodes: string[]): boolean => {
+  const codes = fixedMeasurementCodes(gear);
+  return codes.length === expectedCodes.length && expectedCodes.every((code) => codes.includes(code));
+};
+
+const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
   const items = await fetchItems(api, 'gears');
   if (!items) return undefined;
 
-  // Named gears are kept for measurement-specific tests and may already be saved as favourites
-  const namedGears = Object.values(gears).flatMap((gear) =>
-    typeof gear === 'object' && 'name' in gear && gear !== gears.searchable ? [gear.name] : []
-  );
-  const searchable = searchableNames(items.filter((gear) => gear.active).map((gear) => gear.name)).filter(
-    (name) => !namedGears.includes(name)
-  );
-  const gear = pickRandom(searchable);
+  const activeGears = items.filter((gear) => gear.active);
+  const searchableSet = new Set(searchableNames(activeGears.map((gear) => gear.name)));
+  const used = new Set<string>();
 
-  if (!gear) {
-    console.warn('No searchable gears found; using the static searchable gear from testData.ts');
+  const take = (predicate: (gear: ReferenceGear) => boolean = () => true): ReferenceGear | undefined => {
+    const matches = activeGears.filter((gear) => !used.has(gear.name) && predicate(gear));
+    const searchableMatches = matches.filter((gear) => searchableSet.has(gear.name));
+    const chosen = pickRandom(searchableMatches.length > 0 ? searchableMatches : matches);
+    if (chosen) used.add(chosen.name);
+    return chosen;
+  };
+
+  // traps prefers searchable TRAPS category for trip traps details;
+  // setLonglines picks a single-GN gear for Gear dimension by number tests;
+  // seineNets requires GM + ME fixed measurements
+  const traps = take((gear) => gear.category?.code === 'TRAPS');
+  const setLonglines = take((gear) => hasExactFixedMeasurements(gear, ['GN']));
+  const seineNets = take((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME']));
+  const trollingLines = take();
+  const searchable = take();
+
+  if (!traps || !seineNets || !setLonglines || !trollingLines || !searchable) {
+    console.warn('Not enough active gears found; using the static gears from testData.ts');
     return undefined;
   }
 
-  return { env: selectionEnv.gear, value: gear, log: `searchable gear (${searchable.length} searchable): ${gear}` };
+  // Random positive whole number distinct from measurements.valid ('1') and replacementDimension ('90')
+  const setLonglinesDimension = String(Math.floor(Math.random() * 80) + 10);
+
+  const value: SelectedGears = {
+    searchable: searchable.name,
+    traps: traps.name,
+    seineNets: seineNets.name,
+    setLonglines: setLonglines.name,
+    setLonglinesDimension,
+    trollingLines: trollingLines.name
+  };
+
+  return {
+    env: selectionEnv.gears,
+    value,
+    log: `gears (${searchableSet.size} searchable): setLonglines=${setLonglines.name} (${setLonglinesDimension}), traps=${traps.name}, seineNets=${seineNets.name}, trollingLines=${trollingLines.name}, searchable=${searchable.name}`
+  };
 };
 
 const selectSpecies = async (api: ReferenceDataApi): Promise<Selection | undefined> => {
   const items = await fetchItems(api, 'species');
   if (!items) return undefined;
 
-  const names = items.flatMap((species) => {
+  const entries = items.flatMap((species) => {
     const commonName = species.commonNames.find((name) => name.countryCode === 'GBR')?.name;
-    return species.active && commonName ? [`${commonName} (${species.faoCode})`] : [];
+    return species.active && commonName ? [{ name: `${commonName} (${species.faoCode})`, code: species.faoCode }] : [];
   });
-  const lowerNames = names.map((name) => name.toLowerCase());
-  const substringCounts = indexTwoCharSubstrings(lowerNames);
+  const names = entries.map((entry) => entry.name);
+  const searchIndex = createSearchIndex(names);
+  const searchableSet = new Set(searchableNames(names, searchIndex));
+  const searchableEntries = shuffle(entries.filter((entry) => searchableSet.has(entry.name)));
+
+  const [cod, mackerel, shads] = searchableEntries;
 
   // The tests pick a different species for the second search term, so it must match at least two species
-  const first = pickRandom(names);
+  const first = pickRandom(searchableEntries)?.name ?? pickRandom(names);
   const firstTerm = first ? searchTermFor(first).toLowerCase() : undefined;
-  const second = shuffle(names).find((name) => {
+  const matchesSecondSearch = (name: string): boolean => {
     const term = searchTermFor(name);
-    return term.toLowerCase() !== firstTerm && countTermMatches(substringCounts, lowerNames, term) >= 2;
-  });
+    return (
+      term.toLowerCase() !== firstTerm &&
+      countTermMatches(searchIndex.substringCounts, searchIndex.lowerNames, term) >= 2
+    );
+  };
+  const second =
+    searchableEntries.find((entry) => matchesSecondSearch(entry.name))?.name ??
+    shuffle(names).find(matchesSecondSearch);
 
-  if (!first || !second) {
-    console.warn('Not enough active species found; using the static species search terms from testData.ts');
+  if (!cod || !mackerel || !shads || !first || !second) {
+    console.warn('Not enough active species found; using the static species from testData.ts');
     return undefined;
   }
 
+  const value: SelectedSpecies = {
+    cod,
+    mackerel,
+    shads,
+    searchTerms: [first, second]
+  };
+
   return {
     env: selectionEnv.species,
-    value: [first, second],
-    log: `species search terms: "${searchTermFor(first)}" (${first}), "${searchTermFor(second)}" (${second})`
+    value,
+    log: `species (${searchableEntries.length} searchable): cod=${cod.name}, mackerel=${mackerel.name}, shads=${shads.name}; search terms: "${searchTermFor(first)}" (${first}), "${searchTermFor(second)}" (${second})`
   };
 };
 
@@ -179,7 +236,7 @@ export default async function selectReferenceData(): Promise<void> {
   const api = new ReferenceDataApi(apiRequest);
 
   try {
-    const selections = await Promise.all([selectVessel(api), selectPorts(api), selectGear(api), selectSpecies(api)]);
+    const selections = await Promise.all([selectPorts(api), selectGears(api), selectSpecies(api)]);
 
     for (const selection of selections) {
       if (!selection) continue;
