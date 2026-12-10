@@ -72,9 +72,12 @@ const createSearchIndex = (names: string[]): SearchIndex => {
 const searchableNames = (names: string[], index: SearchIndex = createSearchIndex(names)): string[] => {
   const { lowerNames, substringCounts } = index;
   return names.filter((name, itemIndex) => {
+    // Check O(1) prefix-count limit first to avoid unnecessary O(N) substring scans
+    if (countTermMatches(substringCounts, lowerNames, searchTermFor(name)) > searchResultLimit) {
+      return false;
+    }
     const lowerName = lowerNames[itemIndex] as string;
-    const isUniqueText = !lowerNames.some((other) => other !== lowerName && other.includes(lowerName));
-    return isUniqueText && countTermMatches(substringCounts, lowerNames, searchTermFor(name)) <= searchResultLimit;
+    return !lowerNames.some((other) => other !== lowerName && other.includes(lowerName));
   });
 };
 
@@ -125,13 +128,12 @@ const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined
 
   const activeGears = items.filter((gear) => gear.active);
   const searchableSet = new Set(searchableNames(activeGears.map((gear) => gear.name)));
-  const searchableGears = activeGears.filter((gear) => searchableSet.has(gear.name));
   const used = new Set<string>();
 
-  const take = (pool: ReferenceGear[], fallbackPool: ReferenceGear[] = activeGears): ReferenceGear | undefined => {
-    const chosen =
-      pickRandom(pool.filter((gear) => !used.has(gear.name))) ??
-      pickRandom(fallbackPool.filter((gear) => !used.has(gear.name)));
+  const take = (predicate: (gear: ReferenceGear) => boolean = () => true): ReferenceGear | undefined => {
+    const matches = activeGears.filter((gear) => !used.has(gear.name) && predicate(gear));
+    const searchableMatches = matches.filter((gear) => searchableSet.has(gear.name));
+    const chosen = pickRandom(searchableMatches.length > 0 ? searchableMatches : matches);
     if (chosen) used.add(chosen.name);
     return chosen;
   };
@@ -139,20 +141,11 @@ const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined
   // traps prefers searchable TRAPS category for trip traps details;
   // setLonglines picks a single-GN gear for Gear dimension by number tests;
   // seineNets requires GM + ME fixed measurements
-  const traps = take(
-    searchableGears.filter((gear) => gear.category?.code === 'TRAPS'),
-    activeGears.filter((gear) => gear.category?.code === 'TRAPS')
-  );
-  const setLonglines = take(
-    searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GN'])),
-    activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GN']))
-  );
-  const seineNets = take(
-    searchableGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME'])),
-    activeGears.filter((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME']))
-  );
-  const trollingLines = take(searchableGears);
-  const searchable = take(searchableGears);
+  const traps = take((gear) => gear.category?.code === 'TRAPS');
+  const setLonglines = take((gear) => hasExactFixedMeasurements(gear, ['GN']));
+  const seineNets = take((gear) => hasExactFixedMeasurements(gear, ['GM', 'ME']));
+  const trollingLines = take();
+  const searchable = take();
 
   if (!traps || !seineNets || !setLonglines || !trollingLines || !searchable) {
     console.warn('Not enough active gears found; using the static gears from testData.ts');
@@ -174,7 +167,7 @@ const selectGears = async (api: ReferenceDataApi): Promise<Selection | undefined
   return {
     env: selectionEnv.gears,
     value,
-    log: `gears (${searchableGears.length} searchable): setLonglines=${setLonglines.name} (${setLonglinesDimension}), traps=${traps.name}, seineNets=${seineNets.name}, trollingLines=${trollingLines.name}, searchable=${searchable.name}`
+    log: `gears (${searchableSet.size} searchable): setLonglines=${setLonglines.name} (${setLonglinesDimension}), traps=${traps.name}, seineNets=${seineNets.name}, trollingLines=${trollingLines.name}, searchable=${searchable.name}`
   };
 };
 

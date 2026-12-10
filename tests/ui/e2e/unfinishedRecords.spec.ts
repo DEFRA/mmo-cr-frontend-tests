@@ -79,8 +79,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I started a catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.completeRecordToReview(firstDraft);
-        createdRecords.push(reference);
       });
 
       await test.step('I left it before completion', async () => {
@@ -143,8 +143,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I have an Unsent catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.completeRecordToReview(firstDraft);
-        createdRecords.push(reference);
         await navigationFlow.openRecords();
       });
 
@@ -192,10 +192,9 @@ test.describe('Unfinished Records', () => {
       let secondReference = '';
 
       await test.step('I have multiple Unsent catch records', async () => {
+        void createdRecords;
         firstReference = await catchRecordFlow.completeRecordToReview(firstDraft);
-        createdRecords.push(firstReference);
         secondReference = await catchRecordFlow.completeRecordToReview(secondDraft);
-        createdRecords.push(secondReference);
         await navigationFlow.openRecords();
       });
 
@@ -244,8 +243,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I have a draft catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.startRecord(vessels.testVessel);
-        createdRecords.push(reference);
         await navigationFlow.openRecords();
       });
 
@@ -289,8 +288,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I have a draft catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.startRecord(vessels.testVessel);
-        createdRecords.push(reference);
         await navigationFlow.openRecords();
       });
 
@@ -331,8 +330,8 @@ test.describe('Unfinished Records', () => {
       let reference = '';
 
       await test.step('I enter trip dates and both ports then leave the draft', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.startRecord(vessels.testVessel);
-        createdRecords.push(reference);
         await catchRecordFlow.enterMultiDayTrip(firstDraft.tripDates);
         await catchRecordFlow.selectPorts(firstDraft.departurePort, firstDraft.returnPort);
         await navigationFlow.openRecords();

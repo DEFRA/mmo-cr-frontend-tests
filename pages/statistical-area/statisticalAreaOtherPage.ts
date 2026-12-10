@@ -71,11 +71,12 @@ export class StatisticalAreaOtherPage extends BasePage {
     await this.selectAreaRadio(this.t('statisticalAreaOther.otherOption'));
 
     const targetItem = this.alternativeAreaResultItem(areaName);
-    await expect(async () => {
-      await this.alternativeAreaInput().fill('');
-      await this.alternativeAreaInput().fill(searchTermFor(areaName));
-      await expect(targetItem, `Area option ${areaName} to be visible`).toBeVisible({ timeout: 2500 });
-    }).toPass({ timeout: 15_000 });
+    await this.fillAndWaitForOption(
+      this.alternativeAreaInput(),
+      searchTermFor(areaName),
+      targetItem,
+      `Area option ${areaName} to be visible`
+    );
 
     await targetItem.click();
   }

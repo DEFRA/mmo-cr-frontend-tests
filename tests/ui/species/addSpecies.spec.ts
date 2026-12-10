@@ -39,14 +39,10 @@ test.describe('Add species to a catch record', () => {
 
       await test.step('The user wants to record a species they have caught', async () => {
         await speciesSelectionPage.expectOnPage();
-        await expect(
-          speciesSelectionPage.page.locator('main'),
-          'Species page mentions estimated live weights'
-        ).toContainText(/live weight/i);
-        await expect(
-          speciesSelectionPage.page.getByRole('link', { name: /conversion factor/i }),
-          'Conversion factor link to be visible'
-        ).toBeVisible();
+        await expect(speciesSelectionPage.mainContent(), 'Species page mentions estimated live weights').toContainText(
+          /live weight/i
+        );
+        await expect(speciesSelectionPage.conversionFactorLink(), 'Conversion factor link to be visible').toBeVisible();
       });
 
       await test.step('The user selects Add a species', async () => {
@@ -226,9 +222,7 @@ test.describe('Add species to a catch record', () => {
     { tag: ['@ui', '@regression', '@addSpecies'] },
     async ({ speciesSelectionPage }) => {
       await test.step('No species have been selected', async () => {
-        for (const checkbox of await speciesSelectionPage.speciesCheckboxes().all()) {
-          await checkbox.uncheck();
-        }
+        await speciesSelectionPage.uncheckAllSpecies();
       });
 
       await test.step('The user selects Save and Continue', async () => {

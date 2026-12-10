@@ -11,11 +11,6 @@ import { BasePage, escapeRegExp } from '../shared/basePage';
 export class RecordsPage extends BasePage {
   public readonly pageHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('records.heading'), exact: true });
-  public readonly pageTitle = (): Locator => this.page.getByTestId('app-heading-title');
-  public readonly pageCaption = (): Locator => this.page.getByTestId('app-heading-caption');
-
-  public readonly notificationBanner = (): Locator => this.page.locator('.govuk-notification-banner');
-  public readonly phaseBanner = (): Locator => this.page.locator('.govuk-phase-banner');
 
   public readonly topMenu = {
     home: (): Locator => this.page.getByRole('link', { name: this.t('records.home') }),
@@ -23,9 +18,6 @@ export class RecordsPage extends BasePage {
     signOutButton: (): Locator => this.page.getByRole('button', { name: this.t('records.signOut') })
   };
 
-  public readonly recordsTable = (): Locator => this.page.getByTestId('app-records-table');
-  public readonly recordsRows = (): Locator => this.page.getByTestId('app-records-row');
-  public readonly recordsResultsText = (): Locator => this.page.getByTestId('app-records-results');
   public readonly catchRecordsTable = (): Locator =>
     this.page.getByRole('table', { name: this.t('records.catchRecordsTable') });
   public readonly draftRecordRows = (): Locator =>
@@ -62,20 +54,6 @@ export class RecordsPage extends BasePage {
     const reference = (await referenceLink.innerText()).trim();
     await referenceLink.click();
     return reference;
-  }
-
-  public readonly recordStatusTag = (reference: string): Locator => this.recordRow(reference).locator('.govuk-tag');
-
-  public readonly statusTags = (): Locator => this.recordsRows().locator('.govuk-tag');
-
-  async getStatusTexts(): Promise<string[]> {
-    const texts = await this.statusTags().allTextContents();
-    return texts.map((text) => text.trim());
-  }
-
-  async getStatusTagCountsPerRow(): Promise<number[]> {
-    const rows = await this.recordsRows().all();
-    return Promise.all(rows.map((row) => row.locator('.govuk-tag').count()));
   }
 
   public readonly pagination = (): Locator => this.page.locator('.govuk-pagination');

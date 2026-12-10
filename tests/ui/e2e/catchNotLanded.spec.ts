@@ -41,7 +41,8 @@ test.describe('Catch Not Landed', () => {
       const species = accountFavourites.speciesCatch(0);
 
       await test.step('I am completing my catch record', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears([gear]);
@@ -99,7 +100,8 @@ test.describe('Catch Not Landed', () => {
       const cod = accountFavourites.speciesCatch(0);
 
       await test.step('I reach Catch not landed with 100kg of Cod recorded', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears([gear]);
@@ -203,7 +205,8 @@ test.describe('Catch Not Landed', () => {
       const mackerel = { ...accountFavourites.speciesCatch(1), weight: catchSpecies.mackerel.weight };
 
       await test.step('I record two species caught and select Yes for catch not landed', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears([gear]);

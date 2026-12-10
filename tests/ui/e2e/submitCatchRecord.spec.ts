@@ -211,18 +211,12 @@ test.describe('Submit Catch Record', () => {
       let reference = '';
 
       await test.step('I have reviewed my completed catch record', async () => {
+        void createdRecords;
         reference = await catchRecordFlow.completeRecordToReview(buildReviewRecord(accountFavourites));
-        createdRecords.push(reference);
       });
 
       await test.step('The submission request fails', async () => {
-        await checkAnswersPage.page.route('**/check-answers*', async (route) => {
-          if (route.request().method() === 'POST') {
-            await route.fulfill({ status: 500, body: 'Service unavailable' });
-            return;
-          }
-          await route.continue();
-        });
+        await checkAnswersPage.failNextSubmission();
         await checkAnswersPage.clickAcceptAndSubmit();
       });
 

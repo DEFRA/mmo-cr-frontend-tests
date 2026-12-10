@@ -193,7 +193,7 @@ test.describe('Add favourite gear', () => {
 
       await test.step('I search for the saved gear again', async () => {
         await accountPage.clickAddGear();
-        await addGearPage.gearInput().pressSequentially(gears.setLonglines.typedSearchTerm);
+        await addGearPage.gearInput().pressSequentially(gears.setLonglines.searchTerm);
       });
 
       await test.step('The saved gear is not offered in the search results', async () => {

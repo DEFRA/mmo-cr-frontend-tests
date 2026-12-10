@@ -74,8 +74,7 @@ export const gears = {
   setLonglines: {
     name: selectedGears.setLonglines,
     gearDimension: selectedGears.setLonglinesDimension,
-    searchTerm: searchTermFor(selectedGears.setLonglines),
-    typedSearchTerm: selectedGears.setLonglines.slice(0, 2)
+    searchTerm: searchTermFor(selectedGears.setLonglines)
   },
   trollingLines: {
     name: selectedGears.trollingLines
@@ -134,55 +133,33 @@ export const catchSpecies = {
 export const areas = {
   validCode: '46D86',
   invalidCode: 'ZZZZZ',
-  otherOption: 'Other',
+  otherOption: en.statisticalArea.other,
   mapControls: {
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out'
+    zoomIn: en.statisticalArea.zoomIn,
+    zoomOut: en.statisticalArea.zoomOut
   }
 };
 
 export const checkAnswers = {
   summaryKeys: {
-    vessel: 'Vessel',
-    departureDate: 'Date left',
-    returnDate: 'Date returned',
-    amendmentReturnDate: 'Return date',
-    departurePort: 'Port left from',
-    returnPort: 'Port returned to',
-    statisticalSubArea: 'Area majority catch caught',
-    areaMajorityCaught: 'Area majority catch caught',
-    gearType: 'Gear used',
-    speciesCaught: 'Species caught',
-    weightRetained: 'Weight above minimum size retained (kg)',
-    potsHauled: 'Total number of pots or traps hauled during the trip',
-    potsInWater: 'Total number of pots or traps left in the water at the end of the trip',
-    notLanded: 'Catch kept onboard or in keep pots',
-    notLandedSpecies: 'Species',
-    weightKeptOnboard: 'Weight above minimum size kept onboard or in keep pots (kg)'
+    ...en.checkAnswers.summaryKeys,
+    amendmentReturnDate: 'Return date'
   },
   changeLinks: {
-    departureDate: 'Change Date left',
-    returnDate: 'Change Date returned',
+    ...en.checkAnswers.changeLinks,
     amendmentReturnDate: 'Change Return date',
-    departurePort: 'Change Port left from',
-    returnPort: 'Change Port returned to',
     gearUsed: 'Change Gear used',
     catchNotLanded: 'Change Catch kept onboard or in keep pots'
   },
-  declarationText: 'By submitting this record you agree that the information you have given is complete and correct',
-  warningText:
-    'By submitting your catch record you are confirming the weight of fish you have landed. Please be aware that fishing authorities may take action in respect of inaccurate catch recording.',
+  declarationText: en.checkAnswers.declarationText,
+  warningText: en.checkAnswers.warningText,
   answers: {
-    yes: 'Yes',
-    no: 'No'
+    yes: en.common.yes,
+    no: en.common.no
   }
 };
 
-export const recordStatuses = {
-  draft: 'Draft',
-  submitted: 'Submitted',
-  amended: 'Amended'
-};
+export const recordStatuses = en.recordStatuses;
 
 export const amendReason = 'Correcting the return date as requested by the office';
 
@@ -221,8 +198,8 @@ export const signInData = {
   },
   invalidEmailFormat: 'invalid-email-format',
   protectedRoutes: ['/records', '/account', '/select-vessel', '/check-answers'],
-  signInHeading: 'Sign in',
-  recordsPageTitle: 'Your catch records | Record your catch',
+  signInHeading: en.signIn.heading,
+  recordsPageTitle: en.records.title,
   createAccountGuidance: {
     vesselOwnerHeading: 'Vessel owner',
     vesselOwnerText: 'You will receive an email invitation to register when your vessel is added to the system.',

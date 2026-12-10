@@ -14,8 +14,6 @@ export class RemoveSpeciesPage extends RemoveSelectionPage {
 
   public readonly speciesCheckbox = (speciesName: string): Locator => this.page.getByLabel(speciesName);
 
-  public readonly speciesCheckboxes = (): Locator => this.page.locator('.govuk-checkboxes__input');
-
   public override readonly continueButton = (): Locator => this.common.saveAndContinueButton();
 
   protected override itemCheckbox(name: string): Locator {

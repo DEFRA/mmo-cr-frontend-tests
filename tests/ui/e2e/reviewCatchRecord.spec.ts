@@ -53,7 +53,8 @@ test.describe('Review Catch Record', () => {
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
       await test.step('I have completed all required catch information', async () => {
-        createdRecords.push(await catchRecordFlow.completeRecordToReview(reviewRecord));
+        void createdRecords;
+        await catchRecordFlow.completeRecordToReview(reviewRecord);
       });
 
       await test.step('I open the catch record review', async () => {
@@ -137,20 +138,19 @@ test.describe('Review Catch Record', () => {
       const todayText = reviewDate(daysAgo(0, referenceDate));
 
       await test.step('I complete a same-day catch record to review', async () => {
-        createdRecords.push(
-          await catchRecordFlow.completeRecordToReview({
-            vesselName: vessels.testVessel,
-            departurePort: accountFavourites.port(0),
-            returnPort: accountFavourites.port(1),
-            gearCatches: [
-              {
-                gear: accountFavourites.gear(0),
-                areaCode: areas.validCode,
-                species: [accountFavourites.speciesCatch(0)]
-              }
-            ]
-          })
-        );
+        void createdRecords;
+        await catchRecordFlow.completeRecordToReview({
+          vesselName: vessels.testVessel,
+          departurePort: accountFavourites.port(0),
+          returnPort: accountFavourites.port(1),
+          gearCatches: [
+            {
+              gear: accountFavourites.gear(0),
+              areaCode: areas.validCode,
+              species: [accountFavourites.speciesCatch(0)]
+            }
+          ]
+        });
       });
 
       await test.step('Date left and Date returned both show today on Check your details', async () => {

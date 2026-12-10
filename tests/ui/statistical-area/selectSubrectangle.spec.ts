@@ -8,16 +8,11 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
-import { type LandFeature, MapFlow, type SubrectangleReference } from '../helpers/mapFlow';
+import { type LandFeature, MapFlow, requireDefined, type SubrectangleReference } from '../helpers/mapFlow';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies, checkAnswers } from '../../../test-data/testData';
 
 const minimumSubrectangles = 9;
-
-function requireDefined<T>(value: T | undefined, message: string): T {
-  if (value === undefined) throw new Error(message);
-  return value;
-}
 
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };

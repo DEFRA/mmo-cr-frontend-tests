@@ -89,7 +89,6 @@ test.describe('Create Catch Record', () => {
 
         await test.step('I create a new catch record', async () => {
           reference = await catchRecordFlow.startRecord(vessels.testVessel);
-          createdRecords.push(reference);
         });
 
         await test.step('I enter the trip dates', async () => {
@@ -102,9 +101,7 @@ test.describe('Create Catch Record', () => {
 
         await test.step('I enter ports and catch details', async () => {
           await catchRecordFlow.selectPorts(departurePort, returnPort);
-          await catchRecordFlow.selectGears(gearCatches.map(({ gear }) => gear));
-          await catchRecordFlow.enterCatchDetailsForEachGear(gearCatches);
-          await catchRecordFlow.confirmAllCatchLanded();
+          await catchRecordFlow.completeCatchToReview(gearCatches);
         });
 
         await test.step('I review and submit the record', async () => {
@@ -268,7 +265,8 @@ test.describe('Create Catch Record', () => {
       { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
       async ({ createdRecords, catchRecordFlow, selectVesselPage, tripDatePage }) => {
         await test.step('I select a vessel to create a draft', async () => {
-          createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+          void createdRecords;
+          await catchRecordFlow.startRecord(vessels.testVessel);
           await tripDatePage.expectOnPage();
         });
 

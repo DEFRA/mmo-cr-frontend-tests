@@ -46,7 +46,8 @@ test.describe('Late Catch Record', () => {
       });
 
       await test.step('I complete the required catch information', async () => {
-        createdRecords.push(await catchRecordFlow.completeRecordToReview(lateRecord));
+        void createdRecords;
+        await catchRecordFlow.completeRecordToReview(lateRecord);
       });
 
       await test.step('I should see a late submission warning', async () => {
@@ -81,7 +82,8 @@ test.describe('Late Catch Record', () => {
       const correctedReturnDate = daysAgo(0);
 
       await test.step('I have received a late submission warning', async () => {
-        createdRecords.push(await catchRecordFlow.completeRecordToReview(lateRecord));
+        void createdRecords;
+        await catchRecordFlow.completeRecordToReview(lateRecord);
       });
 
       await test.step('I correct the trip end date', async () => {

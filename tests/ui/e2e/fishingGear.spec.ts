@@ -44,7 +44,8 @@ test.describe('Fishing Gear', () => {
       ];
 
       await test.step('I am creating a catch record', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
       });
@@ -89,7 +90,8 @@ test.describe('Fishing Gear', () => {
       const port = accountFavourites.port(0);
 
       await test.step('I reach gear selection after selecting ports', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
       });
@@ -123,7 +125,8 @@ test.describe('Fishing Gear', () => {
       let mapAreaCode = '';
 
       await test.step('I select two gears and record different catch areas for each', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears([firstGear, secondGear]);
@@ -186,7 +189,8 @@ test.describe('Traps trip gear details', () => {
       test.slow();
 
       await test.step('I reach gear selection and enter traps hauled and left in water', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(ports.first, ports.first);
         await gearSelectionPage.gearCheckbox(gears.traps.name).check();

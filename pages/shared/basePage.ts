@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { errors, expect, type Locator, type Page } from '@playwright/test';
 import { type AppLanguage, defaultTestI18n, type TestI18n } from '../../utils/i18n';
+import { retryOnDnsFailure } from '../../utils/retry';
 
 export const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -52,6 +53,9 @@ export abstract class BasePage {
     errorMessage: (): Locator => this.page.locator('.govuk-error-message')
   };
 
+  public readonly mainContent = (): Locator => this.page.locator('main');
+  public readonly phaseBanner = (): Locator => this.common.phaseBanner();
+  public readonly hint = (): Locator => this.page.locator('.govuk-hint');
   public readonly errorSummary = (): Locator => this.common.errorSummary();
   public readonly errorMessage = (): Locator => this.common.errorMessage();
   public readonly errorSummaryLinks = (): Locator => this.errorSummary().locator('.govuk-error-summary__list a');
@@ -71,20 +75,7 @@ export abstract class BasePage {
   };
 
   async goto(url: string) {
-    const maxAttempts = 4;
-    for (let attempt = 1; ; attempt++) {
-      try {
-        await this.page.goto(url, { waitUntil: 'load' });
-        return;
-      } catch (error) {
-        // The test environment's DNS intermittently fails to resolve; retry with a growing back-off
-        const isDnsFailure = error instanceof Error && error.message.includes('ERR_NAME_NOT_RESOLVED');
-        if (!isDnsFailure || attempt === maxAttempts) {
-          throw error;
-        }
-        await new Promise((resolve) => setTimeout(resolve, attempt * 3_000));
-      }
-    }
+    await retryOnDnsFailure(() => this.page.goto(url, { waitUntil: 'load' }));
   }
 
   async goBack() {
@@ -95,13 +86,12 @@ export abstract class BasePage {
     await this.page.reload();
   }
 
-  async resizeViewportAndReload(width: number, height: number) {
+  async setViewportSize(width: number, height: number) {
     await this.page.setViewportSize({ width, height });
-    await this.page.reload();
   }
 
   async setMobileViewport(width = 320, height = 568) {
-    await this.page.setViewportSize({ width, height });
+    await this.setViewportSize(width, height);
   }
 
   async expectNoHorizontalOverflow() {
@@ -174,16 +164,31 @@ export abstract class BasePage {
     return (await locator.textContent())?.trim() ?? '';
   }
 
+  protected checkboxConditionalByCode(code: string): Locator {
+    return this.page.locator(
+      `.govuk-checkboxes__item:has(label:has-text("(${code})")) + .govuk-checkboxes__conditional`
+    );
+  }
+
+  protected async fillAndWaitForOption(
+    input: Locator,
+    value: string,
+    expectedOption: Locator,
+    message: string
+  ): Promise<void> {
+    await expect(async () => {
+      await input.fill('');
+      await input.fill(value);
+      await expect(expectedOption, message).toBeVisible({ timeout: 2500 });
+    }).toPass({ timeout: 15_000 });
+  }
+
   async expectTitle(title: string) {
     await expect(this.page, `Page to have title ${title}`).toHaveTitle(title);
   }
 
   async expectOnPage() {
     await expect(this.pageHeading(), `${this.constructor.name} heading to be visible`).toBeVisible();
-  }
-
-  async expectUrl(url: string | RegExp) {
-    await expect(this.page, `Page to have url ${url}`).toHaveURL(url);
   }
 
   /**

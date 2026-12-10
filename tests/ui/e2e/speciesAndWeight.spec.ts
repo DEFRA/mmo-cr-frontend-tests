@@ -34,7 +34,8 @@ test.describe('Species and Weight', () => {
       const species = accountFavourites.speciesCatch(0);
 
       await test.step('I have recorded the fishing gear and catch area', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears([firstGear]);
@@ -93,7 +94,8 @@ test.describe('Species and Weight', () => {
       ];
 
       await test.step('I used more than one fishing gear', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears(sameSpeciesCatches.map(({ gear }) => gear));

@@ -30,7 +30,8 @@ test.describe('Landing Information', () => {
       const species = accountFavourites.speciesCatch(0);
 
       await test.step('I am completing my catch record', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await catchRecordFlow.selectPorts(port, port);
         await catchRecordFlow.selectGears([gear]);

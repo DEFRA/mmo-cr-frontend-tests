@@ -173,17 +173,14 @@ test.describe('Welsh Language', () => {
         });
 
         await test.step('I should be able to complete the catch-recording journey in Welsh', async () => {
-          const reference = await catchRecordFlow.completeRecordToReview({
+          await catchRecordFlow.completeRecordToReview({
             vesselName: vessels.testVessel,
             departurePort,
             returnPort,
             gearCatches
           });
-          createdRecords.push(reference);
           await checkAnswersPage.clickAcceptAndSubmit();
           await expect(confirmationPage.mainHeading(), 'Confirmation heading to be visible').toBeVisible();
-          const confirmationText = (await confirmationPage.mainHeading().innerText()).trim();
-          console.log('LIVE WELSH CONFIRMATION H1:', confirmationText);
           await expect(confirmationPage.htmlRoot(), 'HTML lang attribute to remain cy').toHaveAttribute('lang', 'cy');
         });
       }

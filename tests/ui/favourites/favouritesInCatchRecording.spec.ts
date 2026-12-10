@@ -109,9 +109,7 @@ test.describe('Favourites offered during catch recording', () => {
       });
 
       await test.step('I select the favourite and continue without entering its catch weight', async () => {
-        for (const checkbox of await speciesSelectionPage.speciesCheckboxes().all()) {
-          await checkbox.uncheck();
-        }
+        await speciesSelectionPage.uncheckAllSpecies();
         await speciesSelectionPage.speciesCheckbox(catchSpecies.cod.name).check();
         await speciesSelectionPage.weightAboveMinimumInput(catchSpecies.cod.code).clear();
         await speciesSelectionPage.clickSaveAndContinue();

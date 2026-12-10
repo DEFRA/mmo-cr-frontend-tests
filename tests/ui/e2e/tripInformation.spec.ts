@@ -39,7 +39,8 @@ test.describe('Trip Information', () => {
       const species = accountFavourites.speciesCatch(0);
 
       await test.step('I am creating a catch record', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
       });
 

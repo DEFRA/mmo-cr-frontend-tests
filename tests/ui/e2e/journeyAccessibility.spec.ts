@@ -271,7 +271,7 @@ test.describe('Journey Accessibility', () => {
       });
 
       await test.step('Trip date and departure date error states meet WCAG 2.2 AA', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await tripDatePage.clickSaveAndContinue();
         await expect(tripDatePage.errorSummary(), 'Trip date error summary to be visible').toBeVisible();
         await tripDatePage.expectNoAccessibilityViolations();

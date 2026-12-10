@@ -8,6 +8,12 @@ import { expect } from '@playwright/test';
 import { type StatisticalAreaPage } from '../../../pages/statistical-area/statisticalAreaPage';
 import { type NavigationFlow } from './navigationFlow';
 import { ports, vessels } from '../../../test-data/testData';
+import { retryOnDnsFailure } from '../../../utils/retry';
+
+export const requireDefined = <T>(value: T | undefined, message: string): T => {
+  if (value === undefined) throw new Error(message);
+  return value;
+};
 
 type Point = [number, number];
 type MapPolygon = { exterior: Point[]; holes: Point[][] };
@@ -59,22 +65,11 @@ export class MapFlow {
   }
 
   private async fetchMapData<T>(file: string): Promise<T> {
-    const maxAttempts = 4;
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const response = await this.mapPage.page.request.get(`/public/offline-map/${file}`);
-        expect(response.ok(), 'Ok to be truthy').toBeTruthy();
-        return (await response.json()) as T;
-      } catch (error) {
-        // The test environment's DNS intermittently fails to resolve; retry with a growing back-off
-        const isDnsFailure =
-          error instanceof Error && (error.message.includes('ENOTFOUND') || error.message.includes('EAI_AGAIN'));
-        if (!isDnsFailure || attempt === maxAttempts) {
-          throw error;
-        }
-        await new Promise((resolve) => setTimeout(resolve, attempt * 3_000));
-      }
-    }
+    return retryOnDnsFailure(async () => {
+      const response = await this.mapPage.page.request.get(`/public/offline-map/${file}`);
+      expect(response.ok(), 'Ok to be truthy').toBeTruthy();
+      return (await response.json()) as T;
+    });
   }
 
   async failFirstSubrectanglesRequest(): Promise<void> {
@@ -112,7 +107,38 @@ export class MapFlow {
     return inside;
   }
 
+  private static readonly polygonBoundsCache = new WeakMap<MapPolygon, MapBounds>();
+
+  private static getPolygonBounds(polygon: MapPolygon): MapBounds {
+    let bounds = this.polygonBoundsCache.get(polygon);
+    if (bounds) return bounds;
+
+    let minLongitude = Infinity;
+    let maxLongitude = -Infinity;
+    let minLatitude = Infinity;
+    let maxLatitude = -Infinity;
+    for (const [longitude, latitude] of polygon.exterior) {
+      if (longitude < minLongitude) minLongitude = longitude;
+      if (longitude > maxLongitude) maxLongitude = longitude;
+      if (latitude < minLatitude) minLatitude = latitude;
+      if (latitude > maxLatitude) maxLatitude = latitude;
+    }
+    bounds = { minLongitude, maxLongitude, minLatitude, maxLatitude };
+    this.polygonBoundsCache.set(polygon, bounds);
+    return bounds;
+  }
+
   private static pointInPolygon(point: Point, polygon: MapPolygon): boolean {
+    const [longitude, latitude] = point;
+    const bounds = this.getPolygonBounds(polygon);
+    if (
+      longitude < bounds.minLongitude ||
+      longitude > bounds.maxLongitude ||
+      latitude < bounds.minLatitude ||
+      latitude > bounds.maxLatitude
+    ) {
+      return false;
+    }
     return this.pointInRing(point, polygon.exterior) && !polygon.holes.some((hole) => this.pointInRing(point, hole));
   }
 

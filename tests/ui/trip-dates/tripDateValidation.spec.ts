@@ -78,8 +78,9 @@ test.describe('Same-day trip question validation', () => {
     'Same-day trip question requires an answer before continuing',
     { tag: ['@ui', '@regression', '@tripDateValidation'] },
     async ({ createdRecords, catchRecordFlow, tripDatePage, departurePortPage, addPortPage }) => {
+      void createdRecords;
       await test.step('I start a new catch record and reach the same-day trip question', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await tripDatePage.expectOnPage();
       });
 
@@ -178,10 +179,7 @@ test.describe('Trip date validation', () => {
         await expect(tripDepartureDatePage.dayInput(), 'Day input to be visible').toBeVisible();
         await expect(tripDepartureDatePage.monthInput(), 'Month input to be visible').toBeVisible();
         await expect(tripDepartureDatePage.yearInput(), 'Year input to be visible').toBeVisible();
-        await expect(
-          tripDepartureDatePage.page.locator('.govuk-hint').first(),
-          'Date hint to show example'
-        ).toContainText(/For example/i);
+        await expect(tripDepartureDatePage.hint().first(), 'Date hint to show example').toContainText(/For example/i);
       });
 
       await test.step('Back from same-day question returns to vessel selection with the vessel kept', async () => {
@@ -330,7 +328,8 @@ test.describe('Changing same-day trip answer after entering multi-day dates', ()
       const species = accountFavourites.speciesCatch(0);
 
       await test.step('I enter multi-day trip dates and reach departure port', async () => {
-        createdRecords.push(await catchRecordFlow.startRecord(vessels.testVessel));
+        void createdRecords;
+        await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterMultiDayTrip({
           departureDate: daysAgo(3, referenceDate),
           returnDate: daysAgo(2, referenceDate)

@@ -10,6 +10,7 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type MapLabel } from '../../../pages/statistical-area/statisticalAreaPage';
 import { type Favourites, noFavourites } from '../helpers/catchRecordFlow';
+import { requireDefined } from '../helpers/mapFlow';
 import { ports, gears, catchSpecies, areas, errorMessages } from '../../../test-data/testData';
 
 type ViewportSize = { width: number; height: number };
@@ -54,11 +55,6 @@ const panScenarios: PanScenario[] = [
     offsetY: 60
   }
 ];
-
-function requireDefined<T>(value: T | undefined, message: string): T {
-  if (value === undefined) throw new Error(message);
-  return value;
-}
 
 // Departure and return ports the journey saves as favourites; removed after each test unless already saved
 const absentFavourites: Favourites = { ...noFavourites, ports: [ports.first, ports.third] };
@@ -105,7 +101,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
     async ({ mapFlow, statisticalAreaPage }) => {
       await test.step('The map is opened on a larger supported screen', async () => {
-        await statisticalAreaPage.page.setViewportSize(largerScreen);
+        await statisticalAreaPage.setViewportSize(largerScreen.width, largerScreen.height);
         await mapFlow.openMap();
       });
 
@@ -346,7 +342,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       await test.step('The web map is opened in a narrow viewport', async () => {
-        await statisticalAreaPage.page.setViewportSize(narrowScreen);
+        await statisticalAreaPage.setViewportSize(narrowScreen.width, narrowScreen.height);
         await mapFlow.openMap();
       });
 

@@ -222,9 +222,11 @@ export class CatchRecordFlow {
       await this.navigationFlow.openAccount();
     }
 
-    const savedPorts = await accountPage.getPortsUsed();
-    const savedGears = await accountPage.getGearsOnboard();
-    const savedSpecies = await accountPage.getSpeciesCaught();
+    const [savedPorts, savedGears, savedSpecies] = await Promise.all([
+      accountPage.getPortsUsed(),
+      accountPage.getGearsOnboard(),
+      accountPage.getSpeciesCaught()
+    ]);
 
     const portsResult = await this.resolveKind(
       favourites.ports,
@@ -290,9 +292,11 @@ export class CatchRecordFlow {
 
     const { accountPage } = this.pages;
     await this.navigationFlow.openAccount();
-    const savedPorts = await accountPage.getPortsUsed();
-    const savedGears = await accountPage.getGearsOnboard();
-    const savedSpecies = await accountPage.getSpeciesCaught();
+    const [savedPorts, savedGears, savedSpecies] = await Promise.all([
+      accountPage.getPortsUsed(),
+      accountPage.getGearsOnboard(),
+      accountPage.getSpeciesCaught()
+    ]);
     const removed: Favourites = {
       ports: favourites.ports.filter((port) => savedPorts.includes(port)),
       gears: favourites.gears.filter((gear) => savedGears.includes(gear)),
@@ -508,7 +512,7 @@ export class CatchRecordFlow {
     const draftStatus = this.i18n.t('recordStatuses.draft');
 
     await this.navigationFlow.openRecords();
-    await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
+    if ((await recordsPage.catchRecordsTable().count()) === 0) return;
     for (const reference of references) {
       if ((await recordsPage.recordRow(reference).count()) === 0) continue;
       if ((await recordsPage.recordStatus(reference).innerText()).trim() !== draftStatus) continue;
@@ -518,36 +522,6 @@ export class CatchRecordFlow {
       await draftRecordPage.deleteDraft();
       await recordsPage.expectOnPage();
       await expect(recordsPage.recordRow(reference), 'Record row to have count').toHaveCount(0);
-    }
-  }
-
-  // Deletes every draft across all pages on the records list, including ones left behind by earlier runs
-  async deleteAllDrafts(): Promise<void> {
-    const { recordsPage, draftRecordPage } = this.pages;
-
-    if (!(await recordsPage.pageHeading().isVisible())) {
-      await this.navigationFlow.openRecords();
-    }
-    if ((await recordsPage.catchRecordsTable().count()) === 0) return;
-
-    while (true) {
-      await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
-      if ((await recordsPage.draftRecordRows().count()) > 0) {
-        await recordsPage.openFirstDraftRecord();
-        await expect(draftRecordPage.pageHeading(), 'Page heading to be visible').toBeVisible();
-        await draftRecordPage.deleteDraft();
-        await recordsPage.expectOnPage();
-        if ((await recordsPage.catchRecordsTable().count()) === 0) return;
-        continue;
-      }
-
-      if ((await recordsPage.nextPaginationLink().count()) > 0) {
-        await recordsPage.nextPaginationLink().click();
-        await recordsPage.expectOnPage();
-        continue;
-      }
-
-      break;
     }
   }
 

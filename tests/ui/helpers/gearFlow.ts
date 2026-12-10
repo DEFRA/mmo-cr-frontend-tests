@@ -86,19 +86,4 @@ export class GearFlow {
       await addGearPage.clickSaveAndContinue();
     }
   }
-
-  async removeSavedGears(gearNames: string[]): Promise<void> {
-    const { accountPage, removeGearPage } = this.pages;
-
-    await accountPage.header.accountLink().click();
-    await accountPage.expectOnPage();
-    const savedGears = await accountPage.getGearsOnboard();
-    const present = gearNames.filter((name) => savedGears.includes(name));
-    if (present.length === 0) return;
-
-    await accountPage.clickRemoveGear();
-    await removeGearPage.selectGearToRemove(...present);
-    await removeGearPage.clickContinue();
-    await accountPage.expectOnPage();
-  }
 }

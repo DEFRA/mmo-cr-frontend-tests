@@ -15,10 +15,7 @@ export class SpeciesNotLandedPage extends BasePage {
   public readonly speciesCheckbox = (speciesName: string): Locator =>
     this.page.getByRole('checkbox', { name: speciesName, exact: true });
 
-  private readonly speciesSection = (speciesCode: string): Locator =>
-    this.page.locator(
-      `.govuk-checkboxes__item:has(label:has-text("(${speciesCode})")) + .govuk-checkboxes__conditional`
-    );
+  private readonly speciesSection = (speciesCode: string): Locator => this.checkboxConditionalByCode(speciesCode);
 
   // Revealed when a species is selected; single-species scenarios use the first visible weight field
   public readonly weightKeptOnboardInput = (): Locator =>
