@@ -14,7 +14,7 @@ const testFavourites: Favourites = {
   gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
 };
-const absentFavourites: Favourites = { ports: [ports.third], gears: [], species: [] };
+const absentFavourites: Favourites = { ports: [ports.third, ports.fourth], gears: [], species: [] };
 
 test.describe('Add a port that is not among my previously used ports', () => {
   test.use({ testFavourites, absentFavourites });
@@ -26,7 +26,7 @@ test.describe('Add a port that is not among my previously used ports', () => {
       void createdRecords;
     });
 
-    await test.step(`"${ports.third}" is not a port I have previously used`, async () => {
+    await test.step(`"${ports.third}" and "${ports.fourth}" are not ports I have previously used`, async () => {
       // Removed at sign-in by the createdRecords fixture and restored after the test
     });
   });
@@ -45,7 +45,6 @@ test.describe('Add a port that is not among my previously used ports', () => {
         catchRecordFlow,
         departurePortPage,
         returnPortPage,
-        confirmSamePortPage,
         addPortPage,
         gearSelectionPage,
         checkAnswersPage
@@ -87,23 +86,12 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
         await test.step(`"${ports.third}" is recorded as the ${portType} port`, async () => {
           if (isDeparture) {
-            await expect(
-              confirmSamePortPage.pageHeading().or(returnPortPage.pageHeading()).or(addPortPage.returnPortHeading()),
-              'Return port step heading to be visible'
-            ).toBeVisible();
-            if (await returnPortPage.pageHeading().isVisible()) {
-              await returnPortPage.selectPort(ports.first);
-              await returnPortPage.clickSaveAndContinue();
-            } else if (await confirmSamePortPage.pageHeading().isVisible()) {
-              await confirmSamePortPage.selectSamePort(true);
-              await confirmSamePortPage.clickSaveAndContinue();
-            } else {
-              await addPortPage.searchAndSelectPort(ports.first);
-              await addPortPage.clickSaveAndContinue();
-            }
-          } else {
-            await gearSelectionPage.expectOnPage();
+            await returnPortPage.expectOnPage();
+            await expect(returnPortPage.portRadio(ports.third), `Port ${ports.third} to be offered`).toBeVisible();
+            await returnPortPage.selectPort(ports.first);
+            await returnPortPage.clickSaveAndContinue();
           }
+          await gearSelectionPage.expectOnPage();
 
           await catchRecordFlow.completeCatchToReview([
             { gear: gears.setLonglines, areaCode: areas.validCode, species: [catchSpecies.cod] }
@@ -112,12 +100,10 @@ test.describe('Add a port that is not among my previously used ports', () => {
             checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
             'Departure port summary to match'
           ).toHaveText(isDeparture ? ports.third : ports.first);
-          if (!isDeparture) {
-            await expect(
-              checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
-              `Summary value to have text ${ports.third}`
-            ).toHaveText(ports.third);
-          }
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+            'Return port summary to match'
+          ).toHaveText(isDeparture ? ports.first : ports.third);
         });
       }
     );
@@ -163,8 +149,38 @@ test.describe('Add a port that is not among my previously used ports', () => {
     );
   }
 
+  for (const portType of ['departure', 'return'] as const) {
+    const isDeparture = portType === 'departure';
+
+    test(
+      `Back from Add port on ${portType} port returns to port selection`,
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({ catchRecordFlow, departurePortPage, returnPortPage, addPortPage }) => {
+        const portPage = isDeparture ? departurePortPage : returnPortPage;
+
+        await test.step(`I open Add port from ${portType} port selection`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          if (!isDeparture) {
+            await catchRecordFlow.selectDeparturePort(ports.first);
+          }
+          await portPage.clickAddPort();
+          await expect(
+            isDeparture ? addPortPage.pageHeading() : addPortPage.returnPortHeading(),
+            'Add port heading to be visible'
+          ).toBeVisible();
+        });
+
+        await test.step('Selecting Back returns to the port selection screen', async () => {
+          await addPortPage.common.backLink().click();
+          await portPage.expectOnPage();
+        });
+      }
+    );
+  }
+
   test(
-    'Selecting No on Confirm same port opens the return port search and newly added return port is offered on the next record',
+    'Adding a new departure port offers it on return port selection, and adding a new return port offers both on the next record',
     { tag: ['@ui', '@regression', '@favouritePorts'] },
     async ({
       catchRecordFlow,
@@ -174,38 +190,32 @@ test.describe('Add a port that is not among my previously used ports', () => {
       addPortPage,
       gearSelectionPage
     }) => {
-      await test.step('I add a departure port and reach Confirm same port', async () => {
+      await test.step(`I add "${ports.third}" via "Add port" on departure port`, async () => {
         await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
         await departurePortPage.clickAddPort();
+        await addPortPage.expectOnPage();
         await addPortPage.searchAndSelectPort(ports.third);
         await addPortPage.clickSaveAndContinue();
       });
 
-      await test.step('If prompted for same port, selecting No opens return port search', async () => {
-        await expect(
-          confirmSamePortPage.pageHeading().or(returnPortPage.pageHeading()),
-          'Confirm same port or Return port page to be visible'
-        ).toBeVisible();
-        if (await confirmSamePortPage.pageHeading().isVisible()) {
-          await confirmSamePortPage.selectSamePort(false);
-          await confirmSamePortPage.clickSaveAndContinue();
-          await expect(addPortPage.returnPortHeading(), 'Return port search heading to be visible').toBeVisible();
-          await addPortPage.searchAndSelectPort(ports.second);
-          await addPortPage.clickSaveAndContinue();
-        } else {
-          await returnPortPage.expectOnPage();
-          await returnPortPage.clickAddPort();
-          await addPortPage.searchAndSelectPort(ports.third);
-          await addPortPage.clickSaveAndContinue();
-        }
+      await test.step(`Return port selection opens with "${ports.third}" offered and I add "${ports.fourth}" via "Add port"`, async () => {
+        await returnPortPage.expectOnPage();
+        await expect(confirmSamePortPage.pageHeading(), 'Confirm same port heading to be hidden').toBeHidden();
+        await expect(returnPortPage.portRadio(ports.third), `Port ${ports.third} to be offered`).toBeVisible();
+        await returnPortPage.clickAddPort();
+        await expect(addPortPage.returnPortHeading(), 'Return port search heading to be visible').toBeVisible();
+        await addPortPage.searchAndSelectPort(ports.fourth);
+        await addPortPage.clickSaveAndContinue();
         await gearSelectionPage.expectOnPage();
       });
 
-      await test.step('The newly added port is offered in previously used ports on my next catch record', async () => {
+      await test.step('Both newly added ports are offered in previously used ports on my next catch record', async () => {
         await catchRecordFlow.startRecord(vessels.testVessel);
         await catchRecordFlow.enterSameDayTrip();
+        await departurePortPage.expectOnPage();
         await expect(departurePortPage.portRadio(ports.third), `Port ${ports.third} to be offered`).toBeVisible();
+        await expect(departurePortPage.portRadio(ports.fourth), `Port ${ports.fourth} to be offered`).toBeVisible();
       });
     }
   );

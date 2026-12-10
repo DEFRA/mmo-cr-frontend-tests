@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { type AccountPage } from '../../../pages/account/accountPage';
+import { type AddPortPage } from '../../../pages/ports/addPortPage';
 import { type CatchNotLandedPage } from '../../../pages/catch-record/catchNotLandedPage';
 import { type CheckAnswersPage } from '../../../pages/records/checkAnswersPage';
 import { type DeparturePortPage } from '../../../pages/ports/departurePortPage';
@@ -136,6 +137,7 @@ export class CatchRecordFlow {
       tripDatePage: TripDatePage;
       tripDepartureDatePage: TripDepartureDatePage;
       tripReturnDatePage: TripReturnDatePage;
+      addPortPage: AddPortPage;
       departurePortPage: DeparturePortPage;
       returnPortPage: ReturnPortPage;
       gearSelectionPage: GearSelectionPage;
@@ -313,15 +315,18 @@ export class CatchRecordFlow {
   }
 
   async enterSameDayTrip(): Promise<void> {
-    const { tripDatePage, departurePortPage } = this.pages;
+    const { tripDatePage, departurePortPage, addPortPage } = this.pages;
 
     await tripDatePage.selectSameDate(true);
     await tripDatePage.clickSaveAndContinue();
-    await departurePortPage.expectOnPage();
+    await expect(
+      departurePortPage.pageHeading().or(addPortPage.pageHeading()),
+      'Departure port heading to be visible'
+    ).toBeVisible();
   }
 
   async enterMultiDayTrip({ departureDate, returnDate }: TripDates): Promise<void> {
-    const { tripDatePage, tripDepartureDatePage, tripReturnDatePage, departurePortPage } = this.pages;
+    const { tripDatePage, tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage } = this.pages;
 
     await tripDatePage.selectSameDate(false);
     await tripDatePage.clickSaveAndContinue();
@@ -331,7 +336,10 @@ export class CatchRecordFlow {
     await tripReturnDatePage.expectOnPage();
     await tripReturnDatePage.enterDateFrom(returnDate);
     await tripReturnDatePage.clickSaveAndContinue();
-    await departurePortPage.expectOnPage();
+    await expect(
+      departurePortPage.pageHeading().or(addPortPage.pageHeading()),
+      'Departure port heading to be visible'
+    ).toBeVisible();
   }
 
   // The port must be a favourite so the radio list is shown; waits for the return-port screen

@@ -71,7 +71,7 @@ test.describe('Trip Information', () => {
     }
   );
 
-  test.describe('Same departure and return port via confirmation step', () => {
+  test.describe('Same departure and return port when adding a new port', () => {
     test.use({
       testFavourites,
       reuseExistingFavourites: true,
@@ -87,7 +87,7 @@ test.describe('Trip Information', () => {
         catchRecordFlow,
         departurePortPage,
         addPortPage,
-        confirmSamePortPage,
+        returnPortPage,
         gearSelectionPage,
         checkAnswersPage
       }) => {
@@ -109,10 +109,10 @@ test.describe('Trip Information', () => {
           await addPortPage.clickSaveAndContinue();
         });
 
-        await test.step('I confirm that I returned to the same port', async () => {
-          await confirmSamePortPage.expectOnPage();
-          await confirmSamePortPage.selectSamePort(true);
-          await confirmSamePortPage.clickSaveAndContinue();
+        await test.step('I select the same port on return port selection', async () => {
+          await returnPortPage.expectOnPage();
+          await returnPortPage.selectPort(ports.fifth);
+          await returnPortPage.clickSaveAndContinue();
         });
 
         await test.step('I should be able to continue', async () => {

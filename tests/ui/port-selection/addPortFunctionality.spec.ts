@@ -1,6 +1,7 @@
 /**
- * Select a previously used port on the departure-port and return-port screens of a new catch record.
- * Adding a new port is covered in addNewPort.spec.ts.
+ * Port selection flows on the departure-port and return-port screens of a new catch record:
+ * first-time entry (no saved ports), second-time entry with a single saved port, and choosing
+ * from multiple previously used ports. Adding a new port via "Add port" is covered in addNewPort.spec.ts.
  * Traceability: CRAR-422.
  *
  * @author Hemasrivani07
@@ -10,10 +11,36 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type TripDates, daysAgo } from '../helpers/catchRecordFlow';
 import { areas, catchSpecies, checkAnswers, errorMessages, gears, ports, vessels } from '../../../test-data/testData';
 
-const testFavourites: Favourites = {
-  ports: [ports.first, ports.second],
+const sharedCatchFavourites = {
   gears: [gears.setLonglines.name],
   species: [catchSpecies.cod.name]
+};
+
+const firstTimeFavourites: Favourites = {
+  ports: [],
+  ...sharedCatchFavourites
+};
+
+const singlePortFavourites: Favourites = {
+  ports: [ports.first],
+  ...sharedCatchFavourites
+};
+
+const testFavourites: Favourites = {
+  ports: [ports.first, ports.second],
+  ...sharedCatchFavourites
+};
+
+const allTestPorts: Favourites = {
+  ports: [ports.first, ports.second, ports.third, ports.fourth, ports.fifth],
+  gears: [],
+  species: []
+};
+
+const extraPortsExceptFirst: Favourites = {
+  ports: [ports.second, ports.third, ports.fourth, ports.fifth],
+  gears: [],
+  species: []
 };
 
 type BackNavigationScenario = {
@@ -43,6 +70,244 @@ const backNavigationScenarios: BackNavigationScenario[] = [
 ];
 
 test.describe('Select a previously used port or add another port', () => {
+  test.describe('First-time entry with no previously used ports', () => {
+    test.use({ testFavourites: firstTimeFavourites, absentFavourites: allTestPorts });
+
+    let extraPortsRemoved: string[] = [];
+
+    test.beforeEach(async ({ createdRecords, accountPage, favouritesFlow, navigationFlow }) => {
+      void createdRecords;
+      await test.step('No previously used ports are saved for my vessel', async () => {
+        if (!(await accountPage.pageHeading().isVisible())) {
+          await navigationFlow.openAccount();
+        }
+        extraPortsRemoved = (await accountPage.removePortLink().count()) > 0 ? await accountPage.getPortsUsed() : [];
+        await favouritesFlow.removePortsFromAccount(extraPortsRemoved);
+      });
+    });
+
+    test.afterEach(async ({ navigationFlow, favouritesFlow }) => {
+      if (extraPortsRemoved.length === 0) return;
+      await navigationFlow.openAccount();
+      for (const port of extraPortsRemoved) {
+        await favouritesFlow.ensurePortAdded(port);
+      }
+      extraPortsRemoved = [];
+    });
+
+    test(
+      'First-time entry searches for departure port, offers it on return port, and uses radio selection on the next record',
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({
+        catchRecordFlow,
+        addPortPage,
+        departurePortPage,
+        returnPortPage,
+        confirmSamePortPage,
+        gearSelectionPage,
+        checkAnswersPage
+      }) => {
+        await test.step(`I start a new same-day catch record for "${vessels.testVessel}"`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+        });
+
+        await test.step('The "Enter the port or closest port you set off from" screen is displayed', async () => {
+          await addPortPage.expectOnPage();
+          await expect(departurePortPage.pageHeading(), 'Departure port selection heading to be hidden').toBeHidden();
+        });
+
+        await test.step(`I enter "${ports.first}" as the departure port`, async () => {
+          await addPortPage.searchAndSelectPort(ports.first);
+          await addPortPage.clickSaveAndContinue();
+        });
+
+        await test.step(`"Select the port you returned to" is displayed offering "${ports.first}" and "Add port"`, async () => {
+          await returnPortPage.expectOnPage();
+          await expect(confirmSamePortPage.pageHeading(), 'Confirm same port heading to be hidden').toBeHidden();
+          await expect(returnPortPage.portRadio(ports.first), `Return port ${ports.first} to be offered`).toBeVisible();
+          await expect(returnPortPage.checkedPortRadios(), 'Checked return port radios to be 0').toHaveCount(0);
+          await expect(returnPortPage.addPortLink(), 'Add port link to be visible').toBeVisible();
+          await expect.poll(() => returnPortPage.isAddPortLinkBelowPortOptions()).toBe(true);
+        });
+
+        await test.step(`I select "${ports.first}" as the return port and continue to gear selection`, async () => {
+          await returnPortPage.selectPort(ports.first);
+          await returnPortPage.clickSaveAndContinue();
+          await gearSelectionPage.expectOnPage();
+        });
+
+        await test.step(`"${ports.first}" is recorded for both departure and return ports`, async () => {
+          await catchRecordFlow.completeCatchToReview([
+            { gear: gears.setLonglines, areaCode: areas.validCode, species: [catchSpecies.cod] }
+          ]);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
+            `Departure port summary to be ${ports.first}`
+          ).toHaveText(ports.first);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+            `Return port summary to be ${ports.first}`
+          ).toHaveText(ports.first);
+        });
+
+        await test.step('My next catch record uses radio selection on departure port with the saved port offered', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await departurePortPage.expectOnPage();
+          await expect(
+            departurePortPage.portRadio(ports.first),
+            `Departure port ${ports.first} to be offered`
+          ).toBeVisible();
+          await expect(departurePortPage.checkedPortRadios(), 'Checked departure port radios to be 0').toHaveCount(0);
+        });
+      }
+    );
+
+    test(
+      'First-time entry allows adding a different return port via Add port and offers both on the next record',
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({
+        catchRecordFlow,
+        addPortPage,
+        departurePortPage,
+        returnPortPage,
+        gearSelectionPage,
+        checkAnswersPage
+      }) => {
+        await test.step(`I enter "${ports.first}" on first-time departure port search`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await addPortPage.expectOnPage();
+          await addPortPage.searchAndSelectPort(ports.first);
+          await addPortPage.clickSaveAndContinue();
+        });
+
+        await test.step(`I click "Add port" on return port and enter "${ports.second}"`, async () => {
+          await returnPortPage.expectOnPage();
+          await returnPortPage.clickAddPort();
+          await expect(addPortPage.returnPortHeading(), 'Return port search heading to be visible').toBeVisible();
+          await addPortPage.searchAndSelectPort(ports.second);
+          await addPortPage.clickSaveAndContinue();
+          await gearSelectionPage.expectOnPage();
+        });
+
+        await test.step('Back from gear selection returns to return port selection with both ports offered', async () => {
+          await gearSelectionPage.common.backLink().click();
+          await returnPortPage.expectOnPage();
+          await expect(returnPortPage.portRadio(ports.first), `Port ${ports.first} to be offered`).toBeVisible();
+          await expect(returnPortPage.portRadio(ports.second), `Port ${ports.second} to be offered`).toBeVisible();
+          await expect(
+            returnPortPage.portRadio(ports.second),
+            `Return port ${ports.second} to remain selected`
+          ).toBeChecked();
+          await returnPortPage.clickSaveAndContinue();
+          await gearSelectionPage.expectOnPage();
+        });
+
+        await test.step('Both ports are recorded on Check your details and offered on the next record', async () => {
+          await catchRecordFlow.completeCatchToReview([
+            { gear: gears.setLonglines, areaCode: areas.validCode, species: [catchSpecies.cod] }
+          ]);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
+            `Departure port summary to be ${ports.first}`
+          ).toHaveText(ports.first);
+          await expect(
+            checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+            `Return port summary to be ${ports.second}`
+          ).toHaveText(ports.second);
+
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await departurePortPage.expectOnPage();
+          await expect(departurePortPage.portRadio(ports.first), `Port ${ports.first} to be offered`).toBeVisible();
+          await expect(departurePortPage.portRadio(ports.second), `Port ${ports.second} to be offered`).toBeVisible();
+        });
+      }
+    );
+
+    test(
+      'First-time entry validates empty and unapproved departure input and Back returns to trip date',
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({ catchRecordFlow, addPortPage, tripDatePage }) => {
+        await test.step(`I reach first-time departure port entry for "${vessels.testVessel}"`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await addPortPage.expectOnPage();
+        });
+
+        await test.step('Submitting an empty departure port shows an inline validation error', async () => {
+          await addPortPage.clickSaveAndContinue();
+          await addPortPage.expectOnPage();
+          await expect(
+            addPortPage.errorSummary(),
+            `Error summary to contain ${errorMessages.ports.unapproved}`
+          ).toContainText(errorMessages.ports.unapproved);
+        });
+
+        await test.step('Submitting an unapproved port shows an inline validation error', async () => {
+          await addPortPage.portInput().fill(`${ports.unapprovedPrefix} XYZ`);
+          await addPortPage.clickSaveAndContinue();
+          await addPortPage.expectOnPage();
+          await expect(
+            addPortPage.errorSummary(),
+            `Error summary to contain ${errorMessages.ports.unapproved}`
+          ).toContainText(errorMessages.ports.unapproved);
+        });
+
+        await test.step('Selecting Back returns to the trip date screen', async () => {
+          await addPortPage.common.backLink().click();
+          await tripDatePage.expectOnPage();
+        });
+      }
+    );
+  });
+
+  test.describe('Second-time entry with a single previously used port', () => {
+    test.use({ testFavourites: singlePortFavourites, absentFavourites: extraPortsExceptFirst });
+
+    test.beforeEach(async ({ createdRecords }) => {
+      await test.step(`Only "${ports.first}" is saved as a previously used port`, async () => {
+        void createdRecords;
+      });
+    });
+
+    test(
+      'Single previously used port uses radio selection for departure and return instead of same-port confirmation',
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({ catchRecordFlow, departurePortPage, returnPortPage, confirmSamePortPage, gearSelectionPage }) => {
+        await test.step(`I start a new same-day catch record for "${vessels.testVessel}"`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+        });
+
+        await test.step(`"Select the port you set off from" offers "${ports.first}" and "Add port"`, async () => {
+          await departurePortPage.expectOnPage();
+          await expect(departurePortPage.portRadio(ports.first), `Port ${ports.first} to be offered`).toBeVisible();
+          await expect(departurePortPage.checkedPortRadios(), 'Checked departure port radios to be 0').toHaveCount(0);
+          await expect(departurePortPage.addPortLink(), 'Add port link to be visible').toBeVisible();
+        });
+
+        await test.step('Selecting the departure port proceeds to return port radio selection rather than same-port confirmation', async () => {
+          await departurePortPage.selectPort(ports.first);
+          await departurePortPage.clickSaveAndContinue();
+          await returnPortPage.expectOnPage();
+          await expect(confirmSamePortPage.pageHeading(), 'Confirm same port heading to be hidden').toBeHidden();
+          await expect(returnPortPage.portRadio(ports.first), `Port ${ports.first} to be offered`).toBeVisible();
+          await expect(returnPortPage.checkedPortRadios(), 'Checked return port radios to be 0').toHaveCount(0);
+          await expect(returnPortPage.addPortLink(), 'Add port link to be visible').toBeVisible();
+        });
+
+        await test.step('Selecting the return port continues to gear selection', async () => {
+          await returnPortPage.selectPort(ports.first);
+          await returnPortPage.clickSaveAndContinue();
+          await gearSelectionPage.expectOnPage();
+        });
+      }
+    );
+  });
+
   test.describe('Choose from my previously used ports', () => {
     test.use({ testFavourites });
 
