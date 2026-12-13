@@ -4,13 +4,11 @@
  *
  * @since 2026-12-13
  */
-import { expect, seededReferenceData, test } from '../../fixtures/integrationFixture';
+import { expect, test } from '../../fixtures/integrationFixture';
+import { seededReferenceData } from '../../test-data/integrationData';
 
 test.describe('Reference data', { tag: '@integration' }, () => {
-  test('signed-in user sees the seeded vessels on the select vessel page', async ({
-    selectVesselPage,
-    signedInPage
-  }) => {
+  test('signed-in user sees the seeded vessels on the select vessel page', async ({ page, selectVesselPage }) => {
     const expectedVesselNames = seededReferenceData
       .vessels()
       .filter((vessel) => vessel.status === 'active')
@@ -18,7 +16,7 @@ test.describe('Reference data', { tag: '@integration' }, () => {
     expect(expectedVesselNames.length).toBeGreaterThan(0);
 
     await test.step('Given I am signed in and open the select vessel page', async () => {
-      await signedInPage.goto('/select-vessel');
+      await page.goto('/select-vessel');
       await selectVesselPage.expectOnPage();
     });
 

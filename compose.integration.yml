@@ -44,6 +44,8 @@ services:
   ##############################################################################
   mongodb:
     image: mongo:7.0.28
+    ports:
+      - '${INTEGRATION_MONGO_PORT:-27090}:27017'
     healthcheck:
       test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.hello().ok']
       interval: 3s

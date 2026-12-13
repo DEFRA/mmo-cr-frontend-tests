@@ -13,13 +13,13 @@ Requires Docker. The run takes about 30 seconds once the images are pulled.
 
 ## How it works
 
-| Step                       | What happens                                                                                                                                  |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `global-setup.ts`          | Generates a per-run RSA signing key, publishes its JWKS and discovery document via the `oidc-stub` container, then `docker compose up --wait` |
-| `reference-data-bootstrap` | One-shot container that loads the reference-data service's committed seed files (`resources/reference-data/seed`) into S3                     |
-| Fixture `signedInPage`     | Signs an access token for a seeded user and injects a signed-in session (see Authentication)                                                  |
-| Spec                       | Drives the UI and asserts on what the user sees, compared with the seeded data                                                                |
-| `global-teardown.ts`       | `docker compose down -v`, so the next run starts from empty databases                                                                         |
+| Step                       | What happens                                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `global-setup.ts`          | Generates a per-run RSA signing key, publishes its JWKS and discovery document via the `oidc-stub` container, then `docker compose up --wait`                                |
+| `reference-data-bootstrap` | One-shot container that loads the reference-data service's committed seed files (`resources/reference-data/seed`) into S3                                                    |
+| `integrationFixture.ts`    | Extends `commonfixture`, so every page object and flow is reused. Each browser context starts signed in (see Authentication). Adds `catchRecordingDb` for MongoDB assertions |
+| Spec                       | Drives the UI and asserts on what the user sees, compared with the seeded data                                                                                               |
+| `global-teardown.ts`       | `docker compose down -v`, so the next run starts from empty databases                                                                                                        |
 
 ### Stack (`compose.integration.yml`)
 
@@ -46,31 +46,51 @@ plus the Iron-sealed `session` cookie. The session carries a real RS256 access t
 verify against the stub JWKS, then authorise through user-profile. If the frontend changes its session
 keys, cache name or Redis prefix, update `support/session.ts`.
 
-| Identity                | `oid`        | Used for                                               |
-| ----------------------- | ------------ | ------------------------------------------------------ |
-| Test user (Juan)        | `77964ce1-…` | Browser session token, sent to both backends           |
-| Service identity (Paul) | `04095ff8-…` | `REFERENCE_DATA_SERVICE_TOKEN` used by catch-recording |
+| Identity                | `oid`        | Used for                                                                              |
+| ----------------------- | ------------ | ------------------------------------------------------------------------------------- |
+| Test user (Nusirat)     | `ce7a00d3-…` | Browser session token, sent to both backends. Owner of ACHILLES, Skipper of SEA SPRAY |
+| Service identity (Paul) | `04095ff8-…` | `REFERENCE_DATA_SERVICE_TOKEN` used by catch-recording                                |
 
-Both users are seeded in `mmo-cr-user-profile-service` with the Owner and Skipper roles.
+Both users are seeded in `mmo-cr-user-profile-service`. The test user must own ACHILLES, the account page's default
+vessel, because saving favourites needs the Owner role.
 Both backends share one audience (`api://mmo-cr-integration`), because the frontend sends the same token to each.
 
 ## Tests
 
-| Spec                    | Verifies                                                                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `referenceData.spec.ts` | Frontend → reference-data → S3 with real token validation and role lookup. The select vessel page offers exactly the seeded active vessels, with no accessibility violations |
+| Spec                         | Verifies                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `referenceData.spec.ts`      | Frontend → reference-data → S3 with real token validation and role lookup. The select vessel page offers exactly the seeded active vessels, with no accessibility violations                                                                                                                                                 |
+| `catchRecordJourney.spec.ts` | The whole journey through the UI: favourites, vessel, trip, ports, gear and measurement, statistical area, species, review, declaration and submit. Then asserts on the record in MongoDB (`catch-records`): `SUBMITTED`, owner and submitter, vessel, ports, gear, area, species and weight, and the JSON and PDF artifacts |
 
-Verified to fail with a 503 page when reference-data is down (with a cold frontend: the frontend caches
-reference data in memory).
+`referenceData.spec.ts` was verified to fail with a 503 page when reference-data is down (with a cold frontend:
+the frontend caches reference data in memory).
+
+## Test data
+
+Use [test-data/integrationData.ts](../../test-data/integrationData.ts), not `test-data/testData.ts`. The stack is
+seeded from reference-data's small committed seed: 3 vessels, 3 ports, 3 gears, 3 species and one statistical
+area. Most CDP values in `testData.ts` don't exist in that seed.
 
 ## Adding a test
 
-1. Use `test`/`expect` from `fixtures/integrationFixture.ts` and the existing page objects.
+1. Use `test`/`expect` from `fixtures/integrationFixture.ts`, and the existing page objects and flows.
 2. Seed what the test needs and assert on what the user sees. Also assert on what was persisted (Mongo / API) where relevant.
 3. Keep tests order-independent: the whole stack is disposed only at the end of the run.
 
-Next candidates, in order: create a catch record end to end and check Mongo; backend validation surfaced;
-seeded draft resumes; backend unavailable or slow; invalid or expired token; then the rest of the journey.
+Next candidates, in order: backend validation surfaced (see Findings); seeded draft resumes; amend a
+submitted record; backend unavailable or slow; invalid or expired token; submission artifacts present in S3.
+
+## Findings
+
+Issues this suite surfaced, to raise with the service teams:
+
+- **Gear measurement range isn't enforced by the frontend.** Reference-data returns min/max values (Otter trawl
+  mesh size 20–300 mm), but the frontend accepts 1. Catch-recording then rejects it with `VALUE_OUT_OF_RANGE`,
+  and the user only sees "The catch record is not ready. Check your answers."
+- **Catch-recording may skip the range check for string values.** `"1"` as a string was accepted for the same
+  characteristic, while the number `1` was rejected.
+- **Stale data in the workspace clones.** The `mmo-cr-user-profile-service` clone lacked the `reference-data.read`
+  capability that the published image has.
 
 ## Notes
 

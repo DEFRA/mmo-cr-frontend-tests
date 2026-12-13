@@ -16,6 +16,9 @@ export const oidcGeneratedDir = resolve(repoRoot, 'docker/integration/oidc/gener
 
 export const frontendPort = Number(process.env.INTEGRATION_FRONTEND_PORT ?? 3300);
 export const redisPort = Number(process.env.INTEGRATION_REDIS_PORT ?? 6390);
+export const mongoPort = Number(process.env.INTEGRATION_MONGO_PORT ?? 27090);
+export const mongoUri = `mongodb://127.0.0.1:${mongoPort}/?directConnection=true`;
+export const catchRecordingDatabase = 'mmo-cr-catch-recording-service';
 export const frontendBaseUrl = `http://localhost:${frontendPort}`;
 
 // Must match the in-network host name of the oidc-stub service.
@@ -24,11 +27,12 @@ export const entraMetadataUrl = `${entraIssuer}/.well-known/openid-configuration
 export const entraJwksUrl = 'http://oidc-stub/integration-tenant/discovery/v2.0/keys';
 export const apiAudience = 'api://mmo-cr-integration';
 
-// Users seeded in mmo-cr-user-profile-service src/data/user-role-assignments.json (Owner and Skipper roles).
-// The service identity signs REFERENCE_DATA_SERVICE_TOKEN, used by catch-recording.
+// Users seeded in mmo-cr-user-profile-service src/data/user-role-assignments.json.
+// The service identity (Paul) signs REFERENCE_DATA_SERVICE_TOKEN, used by catch-recording.
 export const serviceIdentityObjectId = '04095ff8-a8f3-4b4d-88d3-5b701d381efc';
+// Nusirat: Owner of ACHILLES (the account page's default vessel), Skipper of SEA SPRAY.
 export const testUser = {
-  objectId: '77964ce1-f9f4-4616-9ef3-30436204747d',
+  objectId: 'ce7a00d3-f806-45bb-aa28-0de3a7e57b76',
   email: 'integration.user@example.com',
   name: 'Integration User'
 } as const;
@@ -70,7 +74,8 @@ export function composeEnv(state: RunState): NodeJS.ProcessEnv {
     INTEGRATION_REFERENCE_DATA_TOKEN: state.referenceDataToken,
     INTEGRATION_SESSION_COOKIE_PASSWORD: state.sessionCookiePassword,
     INTEGRATION_FRONTEND_PORT: String(frontendPort),
-    INTEGRATION_REDIS_PORT: String(redisPort)
+    INTEGRATION_REDIS_PORT: String(redisPort),
+    INTEGRATION_MONGO_PORT: String(mongoPort)
   };
 }
 
