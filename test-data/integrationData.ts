@@ -20,8 +20,22 @@ const seedDir = resolve(
 const readItems = <T>(file: string): T[] =>
   (JSON.parse(readFileSync(resolve(seedDir, file), 'utf-8')) as { items: T[] }).items;
 
+type SeededPort = {
+  id: string;
+  code: string;
+  name: string;
+  coordinate: { latitude: number; longitude: number } | null;
+};
+type GeoJson<P> = { features: { properties: P }[] };
+
+const readGeoJson = <P>(file: string): GeoJson<P> =>
+  JSON.parse(readFileSync(resolve(seedDir, file), 'utf-8')) as GeoJson<P>;
+
 export const seededReferenceData = {
-  vessels: (): SeededVessel[] => readItems<SeededVessel>('vessels.json')
+  vessels: (): SeededVessel[] => readItems<SeededVessel>('vessels.json'),
+  ports: (): SeededPort[] => readItems<SeededPort>('ports.json'),
+  statisticalAreas: () => readGeoJson<{ sub_code: string; ICESNAME: string }>('map-statistical-areas.geojson'),
+  land: () => readGeoJson<{ name: string }>('map-land.geojson')
 };
 
 // The integration test user owns ACHILLES and is only a Skipper of SEA SPRAY
@@ -52,6 +66,7 @@ export const integrationData = {
     }
   },
   areaCode: '27D86',
+  area: { id: '25719', code: '27D86', name: '27D8' },
   species: { name: 'Cod (COD)', code: 'COD' }
 } as const;
 
