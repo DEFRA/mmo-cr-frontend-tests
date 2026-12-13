@@ -23,6 +23,14 @@ export default defineConfig({
   projects: [
     {
       name: 'integration',
+      testIgnore: /resilience\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1920, height: 1080 } }
+    },
+    {
+      // Stops and restarts containers, so it runs only after every other integration test
+      name: 'resilience',
+      testMatch: /resilience\.spec\.ts/,
+      dependencies: ['integration'],
       use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1920, height: 1080 } }
     }
   ]

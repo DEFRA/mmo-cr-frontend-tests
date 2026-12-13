@@ -90,3 +90,17 @@ export function compose(args: string[], state: RunState): void {
     stdio: 'inherit'
   });
 }
+
+export type StackService = 'catch-recording' | 'reference-data' | 'user-profile' | 'external-frontend';
+
+/** Stops, pauses or restarts stack services from a test; `start`/`restart` wait until healthy again. */
+export const stackService = {
+  stop: (service: StackService) => compose(['stop', service], readRunState()),
+  pause: (service: StackService) => compose(['pause', service], readRunState()),
+  unpause: (service: StackService) => compose(['unpause', service], readRunState()),
+  start: (service: StackService) => compose(['up', '-d', '--wait', '--no-deps', service], readRunState()),
+  restart: (service: StackService) => {
+    compose(['restart', service], readRunState());
+    compose(['up', '-d', '--wait', '--no-deps', service], readRunState());
+  }
+};
