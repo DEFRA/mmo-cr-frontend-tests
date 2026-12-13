@@ -30,6 +30,11 @@ export const integrationData = {
   ownedVessel: { id: '00000000-0000-4000-8000-000000000011', name: 'ACHILLES' },
   skipperOnlyVessel: { id: '00000000-0000-4000-8000-000000000012', name: 'SEA SPRAY' },
   port: 'Plymouth',
+  ports: {
+    plymouth: { id: '00000000-0000-4000-8000-000000000031', code: 'GBPLY', name: 'Plymouth' },
+    newlyn: { id: '00000000-0000-4000-8000-000000000032', code: 'GB007', name: 'Newlyn' },
+    padstow: { id: '00000000-0000-4000-8000-000000000033', code: 'GBNQY', name: 'Padstow' }
+  },
   // GearFlow enters '1' for every measurement: valid for Set gillnet twine thickness (1-10 mm).
   gear: { name: 'Set gillnet', code: 'GNS' },
   areaCode: '27D86',

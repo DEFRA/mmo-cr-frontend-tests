@@ -52,7 +52,13 @@ export const test = common.extend<IntegrationFixtures, IntegrationWorkerFixtures
   sessionId: async ({}, use) => {
     await use(randomUUID());
   },
-  context: async ({ context, signedIn, sessionToken, sessionId }, use) => {
+  // Every test starts from vessels with no favourites or skippers, so tests are order-independent.
+  // Runs before any page is opened because every page depends on the context.
+  context: async ({ context, signedIn, sessionToken, sessionId, catchRecordingDb }, use) => {
+    await catchRecordingDb.vesselProfiles.updateMany(
+      {},
+      { $set: { favouritePortIds: [], favouriteGearIds: [], favouriteSpeciesIds: [], skippers: [] } }
+    );
     if (signedIn) {
       const signingKey = sessionToken === 'valid' ? readRunState() : generateSigningKey();
       const accessToken = signAccessToken(signingKey, { audience: apiAudience, objectId: testUser.objectId });
