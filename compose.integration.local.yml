@@ -1,0 +1,25 @@
+# Builds the services from the sibling repos in mmo-cr-workspace instead of pulling
+# published images. Used by `npm run test:integration:local`.
+services:
+  user-profile:
+    image: mmo-cr-integration/user-profile-service:local
+    build:
+      context: ${USER_PROFILE_REPO:-../../backend/mmo-cr-user-profile-service}
+      target: production
+  reference-data-bootstrap:
+    image: mmo-cr-integration/reference-data-service:local
+  reference-data:
+    image: mmo-cr-integration/reference-data-service:local
+    build:
+      context: ${REFERENCE_DATA_REPO:-../../backend/mmo-cr-reference-data-service}
+      target: production
+  catch-recording:
+    image: mmo-cr-integration/catch-recording-service:local
+    build:
+      context: ${CATCH_RECORDING_REPO:-../../backend/mmo-cr-catch-recording-service}
+      target: production
+  external-frontend:
+    image: mmo-cr-integration/external-frontend:local
+    build:
+      context: ${EXTERNAL_FRONTEND_REPO:-../../frontend/mmo-cr-external-frontend}
+      target: production

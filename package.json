@@ -16,6 +16,8 @@
     "test:pipeline": "playwright test --project=Chrome --project=api",
     "test:smoke": "playwright test --grep @smoke",
     "test:regression": "playwright test --grep @regression",
+    "test:integration": "playwright test -c playwright.integration.config.ts",
+    "test:integration:local": "INTEGRATION_BUILD=local playwright test -c playwright.integration.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "tsc --noEmit",
@@ -29,12 +31,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@hapi/iron": "7.0.1",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
     "allure-commandline": "2.46.1",
     "allure-playwright": "3.15.0",
     "husky": "9.1.7",
     "i18next": "27.2.7",
+    "ioredis": "5.8.2",
     "prettier": "3.10.1",
     "typescript": "7.0.2"
   }

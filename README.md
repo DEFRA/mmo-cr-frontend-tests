@@ -212,6 +212,15 @@ Run only the API tests with:
 npm run test:api
 ```
 
+### Integration tests
+
+Run the web frontend against real backends, MongoDB, Redis and S3 in local Docker, with a stubbed Entra ID.
+They never touch a CDP environment. See [tests/integration/README.md](tests/integration/README.md).
+
+```bash
+npm run test:integration
+```
+
 ## Production
 
 ### Running the tests
