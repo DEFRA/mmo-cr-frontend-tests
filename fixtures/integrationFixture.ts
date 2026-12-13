@@ -5,6 +5,7 @@
  *
  * @since 2026-12-13
  */
+import { randomUUID } from 'node:crypto';
 import { type Collection, type Document, MongoClient } from 'mongodb';
 import { expect, test as common } from './commonfixture';
 import { injectSignedInSession } from '../tests/integration/support/session';
@@ -15,38 +16,70 @@ import {
   readRunState,
   testUser
 } from '../tests/integration/support/stack';
-import { signAccessToken } from '../tests/integration/support/tokens';
+import { generateSigningKey, signAccessToken } from '../tests/integration/support/tokens';
 
-type CatchRecordingDb = {
+export type CatchRecordingDb = {
   catchRecords: Collection<Document>;
   catchRecordHistory: Collection<Document>;
+  vesselProfiles: Collection<Document>;
+  findRecord: (catchRecordReference: string) => Promise<Document | null>;
 };
 
-type IntegrationFixtures = {
+type IntegrationOptions = {
+  // false starts the test signed out (no session cookie)
+  signedIn: boolean;
+  // 'untrusted' signs the session's API token with a key the backends do not trust
+  sessionToken: 'valid' | 'untrusted';
+};
+
+type IntegrationFixtures = IntegrationOptions & {
+  // Id of the frontend session injected for this test, for Redis assertions
+  sessionId: string;
   catchRecordingDb: CatchRecordingDb;
 };
 
-export const test = common.extend<IntegrationFixtures>({
-  // No CDP auth files: every context starts signed in as the seeded test user.
+type IntegrationWorkerFixtures = {
+  mongoClient: MongoClient;
+};
+
+export const test = common.extend<IntegrationFixtures, IntegrationWorkerFixtures>({
+  signedIn: [true, { option: true }],
+  sessionToken: ['valid', { option: true }],
+  // No CDP auth files: the context fixture below decides the signed-in state.
   storageState: async ({}, use) => {
     await use(undefined);
   },
-  context: async ({ context }, use) => {
-    const accessToken = signAccessToken(readRunState(), { audience: apiAudience, objectId: testUser.objectId });
-    await injectSignedInSession(context, testUser, accessToken);
+  sessionId: async ({}, use) => {
+    await use(randomUUID());
+  },
+  context: async ({ context, signedIn, sessionToken, sessionId }, use) => {
+    if (signedIn) {
+      const signingKey = sessionToken === 'valid' ? readRunState() : generateSigningKey();
+      const accessToken = signAccessToken(signingKey, { audience: apiAudience, objectId: testUser.objectId });
+      await injectSignedInSession(context, testUser, accessToken, sessionId);
+    }
     await use(context);
   },
-  catchRecordingDb: async ({}, use) => {
-    const client = await MongoClient.connect(mongoUri);
-    const db = client.db(catchRecordingDatabase);
-    try {
-      await use({
-        catchRecords: db.collection('catch-records'),
-        catchRecordHistory: db.collection('catch-record-history')
-      });
-    } finally {
-      await client.close();
-    }
+  mongoClient: [
+    async ({}, use) => {
+      const client = await MongoClient.connect(mongoUri);
+      try {
+        await use(client);
+      } finally {
+        await client.close();
+      }
+    },
+    { scope: 'worker' }
+  ],
+  catchRecordingDb: async ({ mongoClient }, use) => {
+    const db = mongoClient.db(catchRecordingDatabase);
+    const catchRecords = db.collection('catch-records');
+    await use({
+      catchRecords,
+      catchRecordHistory: db.collection('catch-record-history'),
+      vesselProfiles: db.collection('vessel-profiles'),
+      findRecord: (catchRecordReference) => catchRecords.findOne({ catchRecordReference })
+    });
   }
 });
 

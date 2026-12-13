@@ -20,10 +20,10 @@ export type SessionAccount = { objectId: string; email: string; name: string };
 export async function injectSignedInSession(
   context: BrowserContext,
   account: SessionAccount,
-  accessToken: string
+  accessToken: string,
+  sessionId: string = randomUUID()
 ): Promise<string> {
   const { sessionCookiePassword } = readRunState();
-  const sessionId = randomUUID();
   const now = Date.now();
 
   // Keys from mmo-cr-external-frontend src/server/common/helpers/auth/session.js and entra.js.
@@ -34,21 +34,31 @@ export async function injectSignedInSession(
     entraApiTokens: { accessToken, refreshToken: null, expiresAt: now + sessionTtlMs }
   };
 
-  const redis = new Redis({ host: '127.0.0.1', port: redisPort, lazyConnect: true });
-  try {
-    await redis.connect();
-    await redis.psetex(
-      `${sessionRedisKeyPrefix}${encodeURIComponent(sessionId)}`,
-      sessionTtlMs,
-      JSON.stringify({ item: store, stored: now, ttl: sessionTtlMs })
-    );
-  } finally {
-    redis.disconnect();
-  }
+  await withRedis((redis) =>
+    redis.psetex(sessionKey(sessionId), sessionTtlMs, JSON.stringify({ item: store, stored: now, ttl: sessionTtlMs }))
+  );
 
   const cookieValue = await Iron.seal({ id: sessionId }, sessionCookiePassword, Iron.defaults);
   await context.addCookies([
     { name: sessionCookieName, value: cookieValue, url: frontendBaseUrl, httpOnly: true, sameSite: 'Lax' }
   ]);
   return sessionId;
+}
+
+const sessionKey = (sessionId: string): string => `${sessionRedisKeyPrefix}${encodeURIComponent(sessionId)}`;
+
+async function withRedis<T>(action: (redis: Redis) => Promise<T>): Promise<T> {
+  const redis = new Redis({ host: '127.0.0.1', port: redisPort, lazyConnect: true });
+  try {
+    await redis.connect();
+    return await action(redis);
+  } finally {
+    redis.disconnect();
+  }
+}
+
+/** Reads the frontend's server-side session, or null when it no longer exists. */
+export async function readSession(sessionId: string): Promise<Record<string, unknown> | null> {
+  const raw = await withRedis((redis) => redis.get(sessionKey(sessionId)));
+  return raw ? ((JSON.parse(raw) as { item: Record<string, unknown> }).item ?? null) : null;
 }

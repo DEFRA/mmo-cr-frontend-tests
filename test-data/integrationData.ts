@@ -24,12 +24,19 @@ export const seededReferenceData = {
   vessels: (): SeededVessel[] => readItems<SeededVessel>('vessels.json')
 };
 
-// The integration test user owns ACHILLES (mmo-cr-user-profile-service user-role-assignments.json).
+// The integration test user owns ACHILLES and is only a Skipper of SEA SPRAY
+// (mmo-cr-user-profile-service user-role-assignments.json).
 export const integrationData = {
   ownedVessel: { id: '00000000-0000-4000-8000-000000000011', name: 'ACHILLES' },
+  skipperOnlyVessel: { id: '00000000-0000-4000-8000-000000000012', name: 'SEA SPRAY' },
   port: 'Plymouth',
   // GearFlow enters '1' for every measurement: valid for Set gillnet twine thickness (1-10 mm).
   gear: { name: 'Set gillnet', code: 'GNS' },
   areaCode: '27D86',
   species: { name: 'Cod (COD)', code: 'COD' }
 } as const;
+
+const londonIsoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
+
+/** The UK calendar date as stored by catch-recording (YYYY-MM-DD). */
+export const isoDate = (date: Date): string => londonIsoDate.format(date);
