@@ -67,7 +67,11 @@ export const integrationData = {
   },
   areaCode: '27D86',
   area: { id: '25719', code: '27D86', name: '27D8' },
-  species: { name: 'Cod (COD)', code: 'COD' }
+  species: { name: 'Cod (COD)', code: 'COD' },
+  speciesList: {
+    cod: { id: '00000000-0000-4000-8000-000000000041', code: 'COD', name: 'Cod (COD)' },
+    haddock: { id: '00000000-0000-4000-8000-000000000042', code: 'HAD', name: 'Haddock (HAD)' }
+  }
 } as const;
 
 const londonIsoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
