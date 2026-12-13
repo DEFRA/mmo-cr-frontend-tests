@@ -37,6 +37,20 @@ export const integrationData = {
   },
   // GearFlow enters '1' for every measurement: valid for Set gillnet twine thickness (1-10 mm).
   gear: { name: 'Set gillnet', code: 'GNS' },
+  gears: {
+    otterTrawl: {
+      id: '00000000-0000-4000-8000-000000000025',
+      code: 'OTB',
+      name: 'Otter trawl',
+      measurement: { name: 'Mesh size', unit: 'mm', min: 20, max: 300 }
+    },
+    setGillnet: {
+      id: '00000000-0000-4000-8000-000000000027',
+      code: 'GNS',
+      name: 'Set gillnet',
+      measurement: { name: 'Twine thickness', unit: 'mm', min: 1, max: 10 }
+    }
+  },
   areaCode: '27D86',
   species: { name: 'Cod (COD)', code: 'COD' }
 } as const;
