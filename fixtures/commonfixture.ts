@@ -32,6 +32,11 @@ import { ConfirmationPage } from '../pages/records/confirmationPage';
 import { AccountPage } from '../pages/account/accountPage';
 import { RemoveGearPage } from '../pages/gears/removeGearPage';
 import { RemovePortPage } from '../pages/ports/removePortPage';
+import { AddSkipperPage } from '../pages/account/skippers/addSkipperPage';
+import { SkipperDetailsPage } from '../pages/account/skippers/skipperDetailsPage';
+import { SkipperCheckPage } from '../pages/account/skippers/skipperCheckPage';
+import { SkipperConfirmationPage } from '../pages/account/skippers/skipperConfirmationPage';
+import { RemoveSkipperPage } from '../pages/account/skippers/removeSkipperPage';
 import { withSteps } from '../utils/withSteps';
 import { type AppLanguage, createTestI18n, type TestI18n } from '../utils/i18n';
 import {
@@ -118,6 +123,11 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   accountPage: AccountPage;
   removeGearPage: RemoveGearPage;
   removePortPage: RemovePortPage;
+  addSkipperPage: AddSkipperPage;
+  skipperDetailsPage: SkipperDetailsPage;
+  skipperCheckPage: SkipperCheckPage;
+  skipperConfirmationPage: SkipperConfirmationPage;
+  removeSkipperPage: RemoveSkipperPage;
   mapFlow: MapFlow;
   navigationFlow: NavigationFlow;
   gearFlow: GearFlow;
@@ -429,6 +439,11 @@ export const test = base.extend<CommonFixtures>({
   accountPage: pageObject(AccountPage),
   removeGearPage: pageObject(RemoveGearPage),
   removePortPage: pageObject(RemovePortPage),
+  addSkipperPage: pageObject(AddSkipperPage),
+  skipperDetailsPage: pageObject(SkipperDetailsPage),
+  skipperCheckPage: pageObject(SkipperCheckPage),
+  skipperConfirmationPage: pageObject(SkipperConfirmationPage),
+  removeSkipperPage: pageObject(RemoveSkipperPage),
   healthApi: async ({ request }: { request: APIRequestContext }, use) => {
     await use(new HealthApi(request));
   },

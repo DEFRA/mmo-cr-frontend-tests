@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { repoRoot } from '../tests/integration/support/stack';
 
-type SeededVessel = { id: string; name: string; status: string };
+type SeededVessel = { id: string; name: string; status: string; identifiers: { externalMark: string } };
 
 const seedDir = resolve(
   repoRoot,
