@@ -130,7 +130,15 @@ export const en = {
     createNewRecord: 'Create a new catch record',
     home: 'Home',
     yourAccount: 'Your account',
-    signOut: 'Sign out'
+    signOut: 'Sign out',
+    columns: {
+      tripEndDate: 'Trip end date',
+      vessel: 'Vessel',
+      status: 'Status',
+      createdBy: 'Created by'
+    },
+    helpWithCatchRecording: 'Help with catch recording',
+    catchRecordStatuses: 'Catch record statuses'
   },
   recordStatuses: {
     draft: 'Draft',

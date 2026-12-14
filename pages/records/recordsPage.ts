@@ -24,6 +24,7 @@ export class RecordsPage extends BasePage {
     this.page.getByRole('button', { name: this.t('records.createNewRecord') });
 
   public readonly catchRecordsTable = (): Locator => this.page.getByTestId('app-records-table');
+  public readonly columnHeaders = (): Locator => this.catchRecordsTable().getByRole('columnheader');
 
   // Data rows contain cells; the header row only contains column headers
   public readonly recordRows = (): Locator =>

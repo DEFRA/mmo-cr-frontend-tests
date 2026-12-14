@@ -196,6 +196,8 @@ export const externalLinks = {
   defra: 'https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs',
   mmo: 'https://www.gov.uk/government/organisations/marine-management-organisation',
   googlePlay: /^https:\/\/play\.google\.com\/store\/apps\/details\?id=/,
+  // Welsh homepage should open the Welsh Google Play page (ISS-006)
+  googlePlayWelsh: /^https:\/\/play\.google\.com\/store\/apps\/details\?.*\bhl=cy\b/,
   appleAppStore: /^https:\/\/apps\.apple\.com\/gb\/app\/record-your-catch\//,
   openGovernmentLicence: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
   crownCopyright: /^https:\/\/www\.nationalarchives\.gov\.uk\/.*crown-copyright/,

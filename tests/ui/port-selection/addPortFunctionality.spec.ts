@@ -538,7 +538,7 @@ test.describe('Select a previously used port or add another port', () => {
       test(
         `The "${portScreen}" screen is displayed in Welsh`,
         { tag: ['@ui', '@regression', '@favouritePorts'] },
-        async ({ catchRecordFlow, departurePortPage, returnPortPage }) => {
+        async ({ catchRecordFlow, departurePortPage, returnPortPage, i18n }) => {
           const portPage = isReturnScreen ? returnPortPage : departurePortPage;
 
           await test.step(`I am on the "${portScreen}" screen of a new same-day catch record for "${vessels.testVessel}"`, async () => {
@@ -560,6 +560,27 @@ test.describe('Select a previously used port or add another port', () => {
           await test.step(`"${ports.first}" and "${ports.second}" are still displayed as port options`, async () => {
             await expect(portPage.portRadio(ports.first), 'Port radio to be visible').toBeVisible();
             await expect(portPage.portRadio(ports.second), 'Port radio to be visible').toBeVisible();
+          });
+
+          await test.step(`The "Add port" link is displayed in Welsh`, async () => {
+            await expect(portPage.addPortLink(), `Add port link to be ${i18n.t('common.addPort')}`).toBeVisible();
+          });
+
+          await test.step('I select "Save and continue" without selecting a port', async () => {
+            await portPage.clickSaveAndContinue();
+          });
+
+          await test.step('The error message is displayed in Welsh', async () => {
+            const expectedError = i18n.t(
+              isReturnScreen ? 'ports.errors.returnRequired' : 'ports.errors.departureRequired'
+            );
+            await portPage.expectLanguage('cy');
+            await expect(portPage.errorSummary(), `Error summary to contain ${expectedError}`).toContainText(
+              expectedError
+            );
+            await expect(portPage.errorMessage(), `Inline error to contain ${expectedError}`).toContainText(
+              expectedError
+            );
           });
         }
       );

@@ -7,7 +7,7 @@
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { type Favourites, type GearCatch, daysAgo } from '../helpers/catchRecordFlow';
-import { amendReason, areas, catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
+import { amendReason, areas, catchSpecies, externalLinks, gears, ports, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
@@ -127,6 +127,102 @@ test.describe('Welsh Language', () => {
             forgottenPasswordPage.errorSummary(),
             'Welsh reset-password email error to be displayed'
           ).toContainText('Rhowch eich cyfeiriad e-bost');
+        });
+      }
+    );
+
+    test(
+      'I can switch the homepage back to English',
+      { tag: ['@ui', '@regression', '@welshLanguage'] },
+      async ({ navigationFlow, homePage, i18n }) => {
+        await test.step('I am on the homepage in Welsh', async () => {
+          await navigationFlow.openHomePage();
+          await homePage.switchToWelsh();
+          await homePage.expectOnPage();
+        });
+
+        await test.step('I select "English"', async () => {
+          await homePage.switchToEnglish();
+        });
+
+        await test.step('The homepage should be displayed in English', async () => {
+          await homePage.expectLanguage('en');
+          await homePage.expectOnPage();
+          await expect(homePage.pageCaption(), `Page caption to have text ${i18n.t('home.caption')}`).toHaveText(
+            i18n.t('home.caption')
+          );
+        });
+      }
+    );
+
+    test(
+      'App links on the Welsh homepage open the store in Welsh',
+      {
+        tag: ['@ui', '@regression', '@welshLanguage'],
+        annotation: {
+          type: 'Defect',
+          description: 'ISS-006: on the Welsh page the app links open the English store pages'
+        }
+      },
+      async ({ navigationFlow, homePage }) => {
+        await test.step('I am on the homepage in Welsh', async () => {
+          await navigationFlow.openHomePage();
+          await homePage.switchToWelsh();
+          await homePage.expectOnPage();
+        });
+
+        // The Apple App Store has no Welsh storefront, so only the Google Play link can be localised
+        await test.step('The Android app link should open Google Play in Welsh', async () => {
+          await expect(homePage.androidAppLink(), 'Android app link to open Google Play in Welsh').toHaveAttribute(
+            'href',
+            externalLinks.googlePlayWelsh
+          );
+        });
+      }
+    );
+  });
+
+  test.describe('Catch records dashboard in Welsh', () => {
+    test(
+      'Dashboard headings and help are displayed in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords'] },
+      async ({ navigationFlow, recordsPage, i18n }) => {
+        await test.step('I am signed in', async () => {
+          await navigationFlow.signIn();
+        });
+
+        await test.step('I have selected "Cymraeg"', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I open "Your catch records"', async () => {
+          await recordsPage.expectOnPage();
+        });
+
+        await test.step('The page heading and "Create a new catch record" button should be in Welsh', async () => {
+          await recordsPage.expectLanguage('cy');
+          await recordsPage.expectTitle(i18n.t('records.title'));
+          await expect(
+            recordsPage.createNewRecordButton(),
+            `Create button to be ${i18n.t('records.createNewRecord')}`
+          ).toBeVisible();
+        });
+
+        await test.step('The table headings should be in Welsh', async () => {
+          const columns = [
+            i18n.t('records.columns.tripEndDate'),
+            i18n.t('records.columns.vessel'),
+            i18n.t('records.columns.status'),
+            i18n.t('records.columns.createdBy')
+          ];
+          await expect(recordsPage.columnHeaders(), `Table headings to be ${columns.join(', ')}`).toHaveText(columns);
+        });
+
+        await test.step('The help sections should be in Welsh', async () => {
+          const helpSections = [i18n.t('records.helpWithCatchRecording'), i18n.t('records.catchRecordStatuses')];
+          await expect(recordsPage.howToRecordSummary(), `Help sections to be ${helpSections.join(', ')}`).toHaveText(
+            helpSections
+          );
         });
       }
     );
