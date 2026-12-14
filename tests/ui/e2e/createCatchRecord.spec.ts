@@ -261,6 +261,91 @@ test.describe('Create Catch Record', () => {
     );
 
     test(
+      'Only one vessel can be chosen',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
+        void createdRecords;
+        let vesselNames: string[] = [];
+
+        await test.step('I am linked to more than one vessel', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+          vesselNames = await selectVesselPage.getVesselNames();
+          test.skip(vesselNames.length < 2, 'Test account must be linked to at least two vessels');
+        });
+
+        await test.step('I select one vessel and then another', async () => {
+          await selectVesselPage.selectVessel(vesselNames[0]!);
+          await selectVesselPage.selectVessel(vesselNames[1]!);
+        });
+
+        await test.step('Only the last vessel I selected should be chosen', async () => {
+          await expect(selectVesselPage.vesselRadio(vesselNames[1]!), `${vesselNames[1]} to be selected`).toBeChecked();
+          await expect(
+            selectVesselPage.vesselRadio(vesselNames[0]!),
+            `${vesselNames[0]} not to be selected`
+          ).not.toBeChecked();
+        });
+      }
+    );
+
+    test(
+      'Only vessels I am linked to are offered',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({ createdRecords, navigationFlow, accountPage, recordsPage, selectVesselPage }) => {
+        void createdRecords;
+        let accountVessels: string[] = [];
+
+        await test.step('I am linked to some vessels in "Your account"', async () => {
+          await navigationFlow.openRecords();
+          await navigationFlow.openAccount();
+          accountVessels = await accountPage.getVesselNames();
+        });
+
+        await test.step('I am asked "Which vessel did you use?"', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+        });
+
+        await test.step("I should only see the vessels listed in my account's vessel details", async () => {
+          expect(accountVessels.length, 'Account to list at least one vessel').toBeGreaterThan(0);
+          expect(
+            (await selectVesselPage.getVesselNames()).sort(),
+            `Vessel options to be ${accountVessels.join(', ')}`
+          ).toEqual([...accountVessels].sort());
+        });
+      }
+    );
+
+    test(
+      'Vessel error takes me to the first vessel option',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e', '@accessibility'] },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
+        void createdRecords;
+
+        await test.step('I am on "Which vessel did you use?"', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+        });
+
+        await test.step('I select "Save and continue" without choosing a vessel', async () => {
+          await selectVesselPage.clickSaveAndContinue();
+        });
+
+        await test.step('I select the error in the error summary', async () => {
+          await selectVesselPage.errorSummaryLinks().first().click();
+        });
+
+        await test.step('The first vessel option should be focused', async () => {
+          await expect(selectVesselPage.vesselRadios().first(), 'First vessel option to be focused').toBeFocused();
+        });
+      }
+    );
+
+    test(
       'Cannot change vessel after a draft has been created',
       { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
       async ({ createdRecords, catchRecordFlow, selectVesselPage, tripDatePage }) => {

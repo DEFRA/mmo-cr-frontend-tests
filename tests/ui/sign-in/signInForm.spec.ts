@@ -8,6 +8,7 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { errorMessages, signInData } from '../../../test-data/testData';
 
 const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD must be set in .env';
+const errorTitlePattern = /^Error: /;
 
 test.describe('Sign in form', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -228,6 +229,73 @@ test.describe('Sign in form', () => {
         await expect(signInPage.passwordInput(), 'Password input to be visible').toBeVisible();
         await expect(signInPage.signInButton(), 'Sign in button to be visible').toBeVisible();
         await signInPage.expectNoHorizontalOverflow();
+      });
+    }
+  );
+
+  test(
+    'My browser can fill in my sign-in details',
+    { tag: ['@ui', '@regression', '@signIn'] },
+    async ({ navigationFlow, signInPage }) => {
+      await test.step('I am on the "Sign in" page', async () => {
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('My browser or password manager should be able to fill in my email address', async () => {
+        await expect(signInPage.emailInput(), 'Email input to allow autofill').toHaveAttribute(
+          'autocomplete',
+          signInData.autocomplete.email
+        );
+      });
+
+      await test.step('My browser or password manager should be able to fill in my password', async () => {
+        await expect(signInPage.passwordInput(), 'Password input to allow autofill').toHaveAttribute(
+          'autocomplete',
+          signInData.autocomplete.password
+        );
+      });
+    }
+  );
+
+  test(
+    'Back link returns me to the homepage',
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Defect', description: 'ISS-007: Back goes to /guidance, which shows "Page not found"' }
+    },
+    async ({ navigationFlow, signInPage, homePage }) => {
+      await test.step('I opened the "Sign in" page from the homepage', async () => {
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('I select "Back"', async () => {
+        await signInPage.common.backLink().click();
+      });
+
+      await test.step('I should return to the homepage "How to record your catch"', async () => {
+        await homePage.expectOnPage();
+      });
+    }
+  );
+
+  test(
+    'Sign in page with an error is announced as an error',
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
+    },
+    async ({ navigationFlow, signInPage }) => {
+      await test.step('I am on the "Sign in" page', async () => {
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('I submit the form with an error', async () => {
+        await signInPage.signInButton().click();
+        await signInPage.expectOnPage();
+      });
+
+      await test.step('The browser tab title should start with "Error:"', async () => {
+        await signInPage.expectTitle(errorTitlePattern);
       });
     }
   );

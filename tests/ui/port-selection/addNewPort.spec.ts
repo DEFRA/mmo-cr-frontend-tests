@@ -219,4 +219,34 @@ test.describe('Add a port that is not among my previously used ports', () => {
       });
     }
   );
+
+  test(
+    'A port can be searched for and chosen using only the keyboard',
+    { tag: ['@ui', '@regression', '@favouritePorts', '@accessibility'] },
+    async ({ catchRecordFlow, departurePortPage, addPortPage, returnPortPage }) => {
+      await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+      });
+
+      await test.step('I open "Add port" using the keyboard', async () => {
+        await departurePortPage.tabUntilFocused(departurePortPage.addPortLink(), 30);
+        await departurePortPage.pressKey('Enter');
+        await addPortPage.expectOnPage();
+      });
+
+      await test.step(`I search for and choose "${ports.third}" using the keyboard`, async () => {
+        await addPortPage.searchAndSelectPortUsingKeyboard(ports.third);
+      });
+
+      await test.step('I select "Save and continue" using the keyboard', async () => {
+        await addPortPage.saveAndContinueUsingKeyboard();
+      });
+
+      await test.step(`"${ports.third}" is offered as a port I returned to`, async () => {
+        await returnPortPage.expectOnPage();
+        await expect(returnPortPage.portRadio(ports.third), `Return port ${ports.third} to be offered`).toBeVisible();
+      });
+    }
+  );
 });

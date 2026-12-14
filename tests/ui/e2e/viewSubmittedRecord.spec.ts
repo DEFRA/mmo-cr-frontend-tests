@@ -130,4 +130,24 @@ test.describe('View Submitted Record', () => {
       });
     }
   );
+
+  test(
+    'Submitted records cannot be deleted',
+    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    async ({ navigationFlow, recordsPage, submittedRecordPage, draftRecordPage }) => {
+      await test.step('I open it', async () => {
+        await navigationFlow.openRecords();
+        await recordsPage.openRecord(reference);
+      });
+
+      await test.step('I should not be offered an option to delete it', async () => {
+        await submittedRecordPage.expectOnPage();
+        await expect(draftRecordPage.pageHeading(), 'Draft record action page to be hidden').toBeHidden();
+        await expect(
+          submittedRecordPage.deleteCatchRecordOption(),
+          'Delete catch record option to be hidden'
+        ).toBeHidden();
+      });
+    }
+  );
 });

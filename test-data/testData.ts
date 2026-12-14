@@ -191,12 +191,31 @@ export const forgottenPasswordData = {
   incorrectResetCode: '123456'
 };
 
+// Expected destinations of links that leave the service
+export const externalLinks = {
+  defra: 'https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs',
+  mmo: 'https://www.gov.uk/government/organisations/marine-management-organisation',
+  googlePlay: /^https:\/\/play\.google\.com\/store\/apps\/details\?id=/,
+  appleAppStore: /^https:\/\/apps\.apple\.com\/gb\/app\/record-your-catch\//,
+  openGovernmentLicence: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+  crownCopyright: /^https:\/\/www\.nationalarchives\.gov\.uk\/.*crown-copyright/,
+  // A service-specific statement is required, not the generic GOV.UK one (ISS-004)
+  serviceAccessibilityStatement: /^(?!https:\/\/www\.gov\.uk\/help\/accessibility-statement$).*accessibility/i,
+  // Any real destination; "#" goes nowhere (ISS-002)
+  feedbackPage: /^(?!#?$)\S+$/
+};
+
 export const signInData = {
   unregisteredCredentials: {
     email: 'not-registered@example.com',
     password: 'IncorrectPassword1!'
   },
   invalidEmailFormat: 'invalid-email-format',
+  // Values that let browsers and password managers fill in the sign-in fields
+  autocomplete: {
+    email: /^(username|email)$/,
+    password: 'current-password'
+  },
   protectedRoutes: ['/records', '/account', '/select-vessel', '/check-answers'],
   signInHeading: en.signIn.heading,
   recordsPageTitle: en.records.title,

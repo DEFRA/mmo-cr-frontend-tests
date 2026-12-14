@@ -6,6 +6,79 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../fixtures/commonfixture';
+import { escapeRegExp } from '../../pages/shared/basePage';
+import { type HomePage } from '../../pages/account/homePage';
+import { externalLinks } from '../../test-data/testData';
+
+type LinkCase = {
+  name: string;
+  destination: string;
+  link: (homePage: HomePage) => ReturnType<HomePage['defraLink']>;
+  expectedHref: string | RegExp;
+  defect?: string;
+};
+
+const publisherLinks: LinkCase[] = [
+  {
+    name: 'Department for Environment, Food & Rural Affairs',
+    destination: 'the GOV.UK Department for Environment, Food & Rural Affairs page',
+    link: (homePage) => homePage.defraLink(),
+    expectedHref: externalLinks.defra
+  },
+  {
+    name: 'Marine Management Organisation',
+    destination: 'the GOV.UK Marine Management Organisation page',
+    link: (homePage) => homePage.mmoLink(),
+    expectedHref: externalLinks.mmo
+  }
+];
+
+const appStoreLinks: LinkCase[] = [
+  {
+    name: 'Android',
+    destination: 'Google Play',
+    link: (homePage) => homePage.androidAppLink(),
+    expectedHref: externalLinks.googlePlay,
+    defect: 'ISS-001: the Android link opens a Google Play "Not Found" page'
+  },
+  {
+    name: 'Apple',
+    destination: 'the Apple App Store',
+    link: (homePage) => homePage.appleAppLink(),
+    expectedHref: externalLinks.appleAppStore
+  }
+];
+
+const footerLinks: LinkCase[] = [
+  {
+    name: 'Feedback',
+    destination: 'the service feedback page',
+    link: (homePage) => homePage.footer.feedbackLink(),
+    expectedHref: externalLinks.feedbackPage,
+    defect: 'ISS-002: the footer Feedback link is "#" and does not go anywhere'
+  },
+  {
+    name: 'Accessibility Statement',
+    destination: 'the accessibility statement for Record your catch',
+    link: (homePage) => homePage.footer.accessibilityStatementLink(),
+    expectedHref: externalLinks.serviceAccessibilityStatement,
+    defect: 'ISS-004: Accessibility Statement opens the general GOV.UK statement'
+  },
+  {
+    name: 'Open Government Licence v3.0',
+    destination: 'the licence on The National Archives',
+    link: (homePage) => homePage.footer.licenceLink(),
+    expectedHref: externalLinks.openGovernmentLicence
+  },
+  {
+    name: '© Crown copyright',
+    destination: 'the Crown copyright guidance on The National Archives',
+    link: (homePage) => homePage.footer.copyrightLink(),
+    expectedHref: externalLinks.crownCopyright
+  }
+];
+
+const defectAnnotation = (defect?: string) => (defect ? { annotation: { type: 'Defect', description: defect } } : {});
 
 test.describe('Home page', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -207,6 +280,182 @@ test.describe('Home page', () => {
       });
     }
   );
+
+  test(
+    'Beta banner lets me give feedback',
+    {
+      tag: ['@ui', '@regression', '@homePage'],
+      annotation: {
+        type: 'Defect',
+        description: 'ISS-002: the Beta banner feedback link is "#" and does not go anywhere'
+      }
+    },
+    async ({ navigationFlow, homePage, i18n }) => {
+      await test.step('I am on the homepage', async () => {
+        await navigationFlow.openHomePage();
+      });
+
+      await test.step(`I should see the "Beta" banner saying "${i18n.t('common.phaseBannerText')}"`, async () => {
+        await expect(homePage.phaseBanner(), 'Beta banner to explain the service is new').toContainText(
+          i18n.t('common.phaseBannerText')
+        );
+      });
+
+      await test.step('Its "feedback" link should take me to the service feedback page', async () => {
+        await expect(
+          homePage.common.phaseBannerFeedbackLink(),
+          'Beta banner feedback link to go to a feedback page'
+        ).toHaveAttribute('href', externalLinks.feedbackPage);
+      });
+    }
+  );
+
+  for (const { name, destination, link, expectedHref } of publisherLinks) {
+    test(
+      `Publisher link "${name}" opens ${destination}`,
+      { tag: ['@ui', '@regression', '@homePage'] },
+      async ({ navigationFlow, homePage }) => {
+        await test.step('I am on the homepage', async () => {
+          await navigationFlow.openHomePage();
+        });
+
+        await test.step(`The "${name}" link should take me to ${destination}`, async () => {
+          await expect(link(homePage), `${name} link to go to ${expectedHref}`).toHaveAttribute('href', expectedHref);
+        });
+      }
+    );
+  }
+
+  test(
+    'Guidance explains when to create a record',
+    {
+      tag: ['@ui', '@regression', '@homePage'],
+      annotation: {
+        type: 'Defect',
+        description:
+          'ISS-003: condition reads "…while fishing animal productivity"; DEC-002 confirms the wording and whether the non-quota condition belongs in this list'
+      }
+    },
+    async ({ navigationFlow, homePage, i18n }) => {
+      const conditions = [
+        i18n.t('home.whenToCreate.quotaCondition'),
+        i18n.t('home.whenToCreate.icesCondition'),
+        i18n.t('home.whenToCreate.nonQuotaCondition')
+      ];
+
+      await test.step('I am on the homepage', async () => {
+        await navigationFlow.openHomePage();
+      });
+
+      await test.step('I read the "When to create your record" section', async () => {
+        await homePage.guidanceContents.whenToCreateYourRecordLink().click();
+        await expect(
+          homePage.guidanceHeadings.whenToCreateYourRecordHeading(),
+          'When to create your record heading to be in viewport'
+        ).toBeInViewport();
+      });
+
+      await test.step(`I should be told "${i18n.t('home.whenToCreate.intro')}"`, async () => {
+        await expect(homePage.whenToCreateIntro(), 'When to create intro to be visible').toBeVisible();
+      });
+
+      await test.step('I should see the conditions for creating a record before moving the catch', async () => {
+        // Full-text match (optional trailing full stop) so extra words such as ISS-003 are caught
+        await expect(homePage.whenToCreateConditions(), `Conditions to be ${conditions.join('; ')}`).toHaveText(
+          conditions.map((condition) => new RegExp(`^${escapeRegExp(condition)}\\.?$`))
+        );
+      });
+    }
+  );
+
+  test(
+    'Guidance explains how to create a record',
+    { tag: ['@ui', '@regression', '@homePage'] },
+    async ({ navigationFlow, homePage, i18n }) => {
+      await test.step('I am on the homepage', async () => {
+        await navigationFlow.openHomePage();
+      });
+
+      await test.step('I read the "How to create a record" section', async () => {
+        await homePage.guidanceContents.howToCreateARecordLink().click();
+        await expect(
+          homePage.guidanceHeadings.howToCreateARecordHeading(),
+          'How to create a record heading to be in viewport'
+        ).toBeInViewport();
+      });
+
+      await test.step(`I should be told "${i18n.t('home.howToCreate.intro')}"`, async () => {
+        await expect(homePage.howToCreateIntro(), 'How to create intro to be visible').toBeVisible();
+      });
+
+      await test.step('I should see a "Start now" button', async () => {
+        await expect(homePage.startNowButton(), 'Start now button to be visible').toBeVisible();
+      });
+    }
+  );
+
+  for (const { name, destination, link, expectedHref, defect } of appStoreLinks) {
+    test(
+      `${name} app link takes me to the Record your catch app in ${destination}`,
+      { tag: ['@ui', '@regression', '@homePage'], ...defectAnnotation(defect) },
+      async ({ navigationFlow, homePage }) => {
+        let destinationStatus = 0;
+
+        await test.step('I am on the homepage', async () => {
+          await navigationFlow.openHomePage();
+        });
+
+        await test.step(`I follow the "${name}" app link in the "How to create a record" section`, async () => {
+          destinationStatus = await homePage.linkDestinationStatus(link(homePage));
+        });
+
+        await test.step(`I should be taken to the Record your catch app in ${destination}`, async () => {
+          await expect(link(homePage), `${name} link to go to ${destination}`).toHaveAttribute('href', expectedHref);
+          expect(destinationStatus, `${destination} app page to be found`).toBe(200);
+        });
+      }
+    );
+  }
+
+  test(
+    'I can print the guidance',
+    { tag: ['@ui', '@regression', '@homePage'] },
+    async ({ navigationFlow, homePage }) => {
+      await test.step('I am on the homepage', async () => {
+        await navigationFlow.openHomePage();
+        await homePage.interceptPrintDialog();
+      });
+
+      await test.step('I select "Print this page"', async () => {
+        await homePage.printButton().click();
+      });
+
+      await test.step("My browser's print window should open", async () => {
+        await expect
+          .poll(() => homePage.wasPrintDialogRequested(), { message: 'Browser print dialog to be requested' })
+          .toBe(true);
+      });
+    }
+  );
+
+  for (const { name, destination, link, expectedHref, defect } of footerLinks) {
+    test(
+      `Footer link "${name}" opens ${destination}`,
+      { tag: ['@ui', '@regression', '@homePage'], ...defectAnnotation(defect) },
+      async ({ navigationFlow, homePage }) => {
+        await test.step('I am on the homepage', async () => {
+          await navigationFlow.openHomePage();
+        });
+
+        await test.step(`The "${name}" link in the page footer should take me to ${destination}`, async () => {
+          await expect(link(homePage), `${name} footer link to go to ${expectedHref}`).toHaveAttribute(
+            'href',
+            expectedHref
+          );
+        });
+      }
+    );
+  }
 });
 
 test.describe('Home page header when signed in', () => {
@@ -224,6 +473,40 @@ test.describe('Home page header when signed in', () => {
         await expect(homePage.header.homeLink(), 'Home header link to be visible').toBeVisible();
         await expect(homePage.header.accountLink(), 'Your account header link to be visible').toBeVisible();
         await expect(homePage.header.signOutButton(), 'Sign out button to be visible').toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Start now takes me to my catch records when I am signed in',
+    {
+      tag: ['@ui', '@regression', '@homePage'],
+      annotation: {
+        type: 'Defect',
+        description: 'Start now opens the Sign in page even when signed in (found 14 Dec 2026; HOME-16)'
+      }
+    },
+    async ({ createdRecords, navigationFlow, homePage, recordsPage, signInPage }) => {
+      void createdRecords;
+
+      await test.step('I am signed in', async () => {
+        await navigationFlow.signIn();
+      });
+
+      await test.step('I am on the homepage', async () => {
+        await navigationFlow.openHomePage();
+      });
+
+      await test.step('I select "Start now"', async () => {
+        await homePage.startNowButton().click();
+      });
+
+      await test.step('I should be taken to "Your catch records"', async () => {
+        await recordsPage.expectOnPage();
+      });
+
+      await test.step('I should not be asked to sign in again', async () => {
+        await expect(signInPage.pageHeading(), 'Sign in heading to be hidden').toBeHidden();
       });
     }
   );

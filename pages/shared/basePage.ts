@@ -44,6 +44,8 @@ export abstract class BasePage {
     backLink: (): Locator => this.page.getByTestId('app-page-navigation-back-link'),
     saveAndContinueButton: (): Locator => this.page.getByRole('button', { name: this.t('common.saveAndContinue') }),
     phaseBanner: (): Locator => this.page.locator('.govuk-phase-banner'),
+    phaseBannerFeedbackLink: (): Locator =>
+      this.common.phaseBanner().getByRole('link', { name: this.t('signIn.feedbackLink') }),
     workflowPageCaption: (): Locator =>
       this.page.locator('.govuk-caption-l').filter({ hasText: this.t('common.newCatchRecordCaption') }),
     languageEnglish: (): Locator => this.page.getByTestId('app-page-navigation-language-current'),
@@ -183,8 +185,16 @@ export abstract class BasePage {
     }).toPass({ timeout: 15_000 });
   }
 
-  async expectTitle(title: string) {
+  async expectTitle(title: string | RegExp) {
     await expect(this.page, `Page to have title ${title}`).toHaveTitle(title);
+  }
+
+  /** HTTP status of the link's destination after redirects; used for external links that cannot be page objects. */
+  async linkDestinationStatus(link: Locator): Promise<number> {
+    const href = await link.getAttribute('href');
+    if (!href) throw new Error('Link has no href');
+    const response = await this.page.request.get(new URL(href, this.page.url()).toString());
+    return response.status();
   }
 
   async expectOnPage() {
@@ -289,6 +299,11 @@ export abstract class PortSelectionPage extends BasePage {
   public readonly portRadios = (): Locator => this.page.getByRole('radio');
   public readonly checkedPortRadios = (): Locator => this.page.getByRole('radio', { checked: true });
   public readonly addPortLink = (): Locator => this.page.getByRole('link', { name: this.t('common.addPort') });
+  public readonly portLabels = (): Locator => this.page.locator('.govuk-radios__label');
+
+  async getPortOptionNames(): Promise<string[]> {
+    return (await this.portLabels().allInnerTexts()).map((name) => name.trim());
+  }
 
   async selectPort(portName: string) {
     await this.portRadio(portName).check();

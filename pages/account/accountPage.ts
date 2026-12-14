@@ -25,6 +25,14 @@ export class AccountPage extends BasePage {
       name: new RegExp(`^${escapeRegExp(vesselName)}\\s*\\(`)
     });
 
+  // Each linked vessel is a level-3 heading in the form "NAME (PLN)"
+  public readonly vesselHeadings = (): Locator =>
+    this.page.getByRole('heading', { level: 3, name: /^.+\s\([^)]+\)\s*$/ });
+
+  async getVesselNames(): Promise<string[]> {
+    return (await this.vesselHeadings().allInnerTexts()).map((heading) => heading.replace(/\s*\([^)]+\)\s*$/, ''));
+  }
+
   /** Summary list under a vessel heading; defaults to the configured test vessel. */
   public readonly vesselSummary = (vesselName: string = vessels.testVessel): Locator =>
     this.vesselNameHeading(vesselName).locator('xpath=following-sibling::dl[1]');

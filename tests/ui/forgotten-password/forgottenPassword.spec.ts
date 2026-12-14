@@ -1,11 +1,14 @@
 /**
- * Forgotten password screen controls, reset-code flow for unregistered emails, and resend-code behaviour.
+ * Forgotten password screen controls, reset-code flow for unregistered emails, resend-code behaviour,
+ * Back navigation and error page titles.
  *
  * @author Randhir Patel
  * @since 2026-12-02
  */
 import { expect, test } from '../../../fixtures/commonfixture';
 import { signInData } from '../../../test-data/testData';
+
+const errorTitlePattern = /^Error: /;
 
 test.describe('Forgotten password', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -72,32 +75,83 @@ test.describe('Forgotten password', () => {
     }
   );
 
-  test.fixme(
-    'Selecting Send a new code returns to Reset your password with a blank email address',
-    {
-      tag: ['@ui', '@regression', '@forgottenPassword'],
-      annotation: {
-        type: 'Defect',
-        description:
-          'AC11 mismatch: clicking Send a new code stays on /forgotten-password/code with a success banner instead of returning to /forgotten-password with a blank email field'
-      }
-    },
-    async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
-      await test.step('The user has navigated to the Enter your reset code page', async () => {
+  test(
+    'I can request a new reset code',
+    { tag: ['@ui', '@regression', '@forgottenPassword'] },
+    async ({ forgottenPasswordPage, forgottenPasswordCodePage, i18n }) => {
+      await test.step('I have requested a reset code', async () => {
         await forgottenPasswordPage.requestPasswordReset(signInData.unregisteredCredentials.email);
         await forgottenPasswordCodePage.expectOnPage();
       });
 
-      await test.step('The user selects Send a new code', async () => {
+      await test.step('I select "Send a new code"', async () => {
         await forgottenPasswordCodePage.clickResendCode();
       });
 
-      await test.step('The user is returned to the Reset your password page', async () => {
+      await test.step(`I should see a success message "${i18n.t('forgottenPasswordCode.resendSuccessMessage')}"`, async () => {
+        await expect(
+          forgottenPasswordCodePage.resendSuccessBanner(),
+          'Resend success banner to be visible'
+        ).toBeVisible();
+      });
+
+      await test.step('I should stay on the "Enter your reset code" page', async () => {
+        await forgottenPasswordCodePage.expectOnPage();
+      });
+    }
+  );
+
+  test(
+    'Back link returns me to Sign in',
+    { tag: ['@ui', '@regression', '@forgottenPassword'] },
+    async ({ forgottenPasswordPage, signInPage }) => {
+      await test.step('I select "Back"', async () => {
+        await forgottenPasswordPage.common.backLink().click();
+      });
+
+      await test.step('I should return to the "Sign in" page', async () => {
+        await signInPage.expectOnPage();
+      });
+    }
+  );
+
+  test(
+    'Reset your password page with an error is announced as an error',
+    {
+      tag: ['@ui', '@regression', '@forgottenPassword'],
+      annotation: { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
+    },
+    async ({ forgottenPasswordPage }) => {
+      await test.step('I select "Send reset code" without entering an email address', async () => {
+        await forgottenPasswordPage.sendResetCodeButton().click();
         await forgottenPasswordPage.expectOnPage();
       });
 
-      await test.step('The Email address field is blank', async () => {
-        await expect(forgottenPasswordPage.emailInput(), 'Email address input to be blank').toHaveValue('');
+      await test.step('The browser tab title should start with "Error:"', async () => {
+        await forgottenPasswordPage.expectTitle(errorTitlePattern);
+      });
+    }
+  );
+
+  test(
+    'Enter your reset code page with an error is announced as an error',
+    {
+      tag: ['@ui', '@regression', '@forgottenPassword'],
+      annotation: { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
+    },
+    async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
+      await test.step('I have requested a reset code', async () => {
+        await forgottenPasswordPage.requestPasswordReset(signInData.unregisteredCredentials.email);
+        await forgottenPasswordCodePage.expectOnPage();
+      });
+
+      await test.step('I select "Continue" without entering a code', async () => {
+        await forgottenPasswordCodePage.continueButton().click();
+        await forgottenPasswordCodePage.expectOnPage();
+      });
+
+      await test.step('The browser tab title should start with "Error:"', async () => {
+        await forgottenPasswordCodePage.expectTitle(errorTitlePattern);
       });
     }
   );

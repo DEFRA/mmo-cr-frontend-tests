@@ -6,7 +6,7 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
-import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
+import { type Favourites, type GearCatch, daysAgo } from '../helpers/catchRecordFlow';
 import { amendReason, areas, catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
@@ -215,6 +215,108 @@ test.describe('Welsh Language', () => {
             tripDatePage.errorMessage(),
             `Error message to contain text ${i18n.t('tripDate.errors.sameDayRequired')}`
           ).toContainText(i18n.t('tripDate.errors.sameDayRequired'));
+        });
+      }
+    );
+
+    test(
+      'Vessel question works in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage, i18n }) => {
+        void createdRecords;
+
+        await test.step('I am signed in', async () => {
+          await navigationFlow.openRecords();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I open "Which vessel did you use?" and continue without choosing', async () => {
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+          await selectVesselPage.clickSaveAndContinue();
+        });
+
+        await test.step('The question, button and error message should be in Welsh', async () => {
+          await selectVesselPage.expectLanguage('cy');
+          await expect(
+            selectVesselPage.pageHeading(),
+            `Vessel question to be ${i18n.t('selectVessel.heading')}`
+          ).toBeVisible();
+          await expect(
+            selectVesselPage.common.saveAndContinueButton(),
+            `Button to be ${i18n.t('common.saveAndContinue')}`
+          ).toBeVisible();
+          await expect(
+            selectVesselPage.errorSummary(),
+            `Error summary to contain ${i18n.t('selectVessel.errors.vesselRequired')}`
+          ).toContainText(i18n.t('selectVessel.errors.vesselRequired'));
+          await expect(
+            selectVesselPage.errorMessage(),
+            `Inline error to contain ${i18n.t('selectVessel.errors.vesselRequired')}`
+          ).toContainText(i18n.t('selectVessel.errors.vesselRequired'));
+        });
+      }
+    );
+
+    test(
+      'Trip date pages work in Welsh',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      async ({
+        createdRecords,
+        navigationFlow,
+        recordsPage,
+        catchRecordFlow,
+        tripDatePage,
+        tripDepartureDatePage,
+        tripReturnDatePage,
+        i18n
+      }) => {
+        void createdRecords;
+        const referenceDate = new Date();
+        let departureError = '';
+        let returnError = '';
+
+        await test.step('I am signed in', async () => {
+          await navigationFlow.openRecords();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I answer the trip date questions and make an error on each', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await tripDatePage.selectSameDate(false);
+          await tripDatePage.clickSaveAndContinue();
+          await tripDepartureDatePage.expectOnPage();
+          await tripDepartureDatePage.clickSaveAndContinue();
+          departureError = await tripDepartureDatePage.errorSummary().innerText();
+          await tripDepartureDatePage.enterDateFrom(daysAgo(2, referenceDate));
+          await tripDepartureDatePage.clickSaveAndContinue();
+          await tripReturnDatePage.expectOnPage();
+          await tripReturnDatePage.enterDateFrom(daysAgo(3, referenceDate));
+          await tripReturnDatePage.clickSaveAndContinue();
+          returnError = await tripReturnDatePage.errorSummary().innerText();
+        });
+
+        await test.step('The questions, field labels and error messages should be in Welsh', async () => {
+          await tripReturnDatePage.expectLanguage('cy');
+          await expect(
+            tripReturnDatePage.pageHeading(),
+            `Return date question to be ${i18n.t('tripDate.returnHeading')}`
+          ).toBeVisible();
+          await expect(tripReturnDatePage.dayInput(), `Day label to be ${i18n.t('common.day')}`).toBeVisible();
+          await expect(tripReturnDatePage.monthInput(), `Month label to be ${i18n.t('common.month')}`).toBeVisible();
+          await expect(tripReturnDatePage.yearInput(), `Year label to be ${i18n.t('common.year')}`).toBeVisible();
+          expect(departureError, `Departure error to contain ${i18n.t('tripDate.errors.departureRequired')}`).toContain(
+            i18n.t('tripDate.errors.departureRequired')
+          );
+          expect(returnError, `Return error to contain ${i18n.t('tripDate.errors.returnBeforeDeparture')}`).toContain(
+            i18n.t('tripDate.errors.returnBeforeDeparture')
+          );
         });
       }
     );

@@ -484,6 +484,31 @@ test.describe('Select a previously used port or add another port', () => {
     );
 
     test(
+      'Previously used ports are listed in alphabetical order with none selected',
+      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      async ({ catchRecordFlow, departurePortPage }) => {
+        await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+        });
+
+        await test.step('The "Select the port you set off from" screen is displayed', async () => {
+          await departurePortPage.expectOnPage();
+        });
+
+        await test.step('My previously used ports are listed in alphabetical order', async () => {
+          const portNames = await departurePortPage.getPortOptionNames();
+          const alphabetical = [...portNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+          expect(portNames, `Ports to be listed as ${alphabetical.join(', ')}`).toEqual(alphabetical);
+        });
+
+        await test.step('No port is selected', async () => {
+          await expect(departurePortPage.checkedPortRadios(), 'Checked departure port radios to be 0').toHaveCount(0);
+        });
+      }
+    );
+
+    test(
       'A previously used port is offered again on my next new catch record',
       { tag: ['@ui', '@regression', '@favouritePorts'] },
       async ({ catchRecordFlow, departurePortPage }) => {

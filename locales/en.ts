@@ -22,7 +22,8 @@ export const en = {
     day: 'Day',
     month: 'Month',
     year: 'Year',
-    addPort: 'Add port'
+    addPort: 'Add port',
+    phaseBannerText: 'This is a new service – your feedback will help us to improve it.'
   },
   footer: {
     licence: 'Open Government Licence v3.0',
@@ -37,6 +38,22 @@ export const en = {
     startNow: 'Start now',
     privacyPolicy: 'Privacy policy',
     privacyNotice: 'Privacy notice',
+    printThisPage: 'Print this page',
+    publishers: {
+      defra: 'Department for Environment, Food & Rural Affairs',
+      mmo: 'Marine Management Organisation'
+    },
+    whenToCreate: {
+      intro: 'Create your record before you move your catch off the boat if:',
+      quotaCondition: 'You caught any species with catch limits (quota)',
+      icesCondition: 'You crossed an ICES area boundary while fishing',
+      nonQuotaCondition: 'You caught only non-quota species'
+    },
+    howToCreate: {
+      intro: 'Use the web service or download the Android or Apple app.',
+      androidLink: 'Android',
+      appleLink: 'Apple'
+    },
     contents: {
       whatWeNeedFromYou: 'What we need from you',
       whenToCreateYourRecord: 'When to create your record',
