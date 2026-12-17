@@ -11,7 +11,7 @@ import { vessels, ports, gears, catchSpecies, checkAnswers, errorMessages } from
 
 const testFavourites: Favourites = {
   ports: [ports.first],
-  gears: [gears.seineNets.name],
+  gears: [gears.seineNets.name, gears.setLonglines.name],
   species: [catchSpecies.cod.name, catchSpecies.mackerel.name]
 };
 
@@ -26,7 +26,13 @@ test.describe('Catch Not Landed', () => {
     'Record catch not landed straight away',
     {
       tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-11' }
+      annotation: [
+        { type: 'Scenario', description: 'I am asked whether any catch will not be landed straight away' },
+        { type: 'Scenario', description: 'Some catch is not landed straight away' },
+        { type: 'Scenario', description: 'Ticking a species asks for the weight kept' },
+        { type: 'Scenario', description: 'I can record catch kept onboard' },
+        { type: 'Scenario', description: 'Catch not landed shows the species and weight kept' }
+      ]
     },
     async ({
       createdRecords,
@@ -86,7 +92,16 @@ test.describe('Catch Not Landed', () => {
 
   test(
     'Not landed validation, weight limits, Back preservation, and Yes-to-No clearing',
-    { tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I must answer the not landed question' },
+        { type: 'Scenario', description: 'Weight kept onboard is required' },
+        { type: 'Scenario', description: 'Weight kept onboard limits' },
+        { type: 'Scenario', description: 'Changing my answer from Yes to No clears the species' },
+        { type: 'Scenario', description: 'Back returns me to the previous question' }
+      ]
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -190,7 +205,10 @@ test.describe('Catch Not Landed', () => {
 
   test(
     'Record multiple species kept onboard with separate weights',
-    { tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: { type: 'Scenario', description: 'Several species can be kept onboard' }
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -231,6 +249,180 @@ test.describe('Catch Not Landed', () => {
         );
         await expect(checkAnswersPage.notLandedSummary(), 'Review shows 10 kg').toContainText('10');
         await expect(checkAnswersPage.notLandedSummary(), 'Review shows 12.5 kg').toContainText('12.5');
+      });
+    }
+  );
+
+  test(
+    'Only species recorded on this trip are offered on Species not landed and at least one must be chosen',
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Only species recorded on this trip are offered' },
+        { type: 'Scenario', description: 'I must choose at least one species' },
+        {
+          type: 'Gap',
+          description: 'GAP-L01 / GAP-L02: unrecorded vessel species exclusion and empty selection validation'
+        }
+      ]
+    },
+    async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, speciesNotLandedPage }) => {
+      void createdRecords;
+      const port = accountFavourites.port(0);
+      const gear = accountFavourites.gear(0);
+      const recordedSpecies = accountFavourites.speciesCatch(0);
+      const unrecordedSpecies = accountFavourites.speciesCatch(1);
+
+      await test.step('I record only one of my saved species on this trip and select Yes for catch not landed', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([gear]);
+        await catchRecordFlow.enterCatchDetailsForEachGear([{ gear, species: [recordedSpecies] }]);
+        await catchNotLandedPage.selectCatchNotLanded(true);
+        await catchNotLandedPage.clickSaveAndContinue();
+        await speciesNotLandedPage.expectOnPage();
+      });
+
+      await test.step('Only the recorded species is offered on Species not landed', async () => {
+        await expect(
+          speciesNotLandedPage.speciesCheckbox(recordedSpecies.name),
+          `${recordedSpecies.name} should be offered`
+        ).toBeVisible();
+        await expect(
+          speciesNotLandedPage.speciesCheckbox(unrecordedSpecies.name),
+          `${unrecordedSpecies.name} should not be offered`
+        ).toHaveCount(0);
+      });
+
+      await test.step('Submitting without choosing any species keeps me on the page with an error', async () => {
+        await speciesNotLandedPage.clickSaveAndContinue();
+        await speciesNotLandedPage.expectOnPage();
+        await expect(speciesNotLandedPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Species caught with two gears appears once on Species not landed and preserves answers on Back',
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Species caught with two gears' },
+        { type: 'Scenario', description: 'My answers are kept when I come back' },
+        { type: 'Gap', description: 'GAP-L03: combined weight limit across gears to be confirmed' }
+      ]
+    },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      catchNotLandedPage,
+      speciesNotLandedPage,
+      checkAnswersPage
+    }) => {
+      void createdRecords;
+      const port = accountFavourites.port(0);
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const cod = accountFavourites.speciesCatch(0);
+
+      await test.step('I record 50kg of the same species against two different gears', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([firstGear, secondGear]);
+        await catchRecordFlow.enterCatchDetailsForEachGear([
+          { gear: firstGear, species: [{ ...cod, weight: '50' }] },
+          { gear: secondGear, species: [{ ...cod, weight: '50' }] }
+        ]);
+        await catchNotLandedPage.selectCatchNotLanded(true);
+        await catchNotLandedPage.clickSaveAndContinue();
+        await speciesNotLandedPage.expectOnPage();
+      });
+
+      await test.step('The species is offered once and accepts combined weight 80kg', async () => {
+        await expect(
+          speciesNotLandedPage.speciesCheckbox(cod.name),
+          `${cod.name} checkbox should appear once`
+        ).toHaveCount(1);
+        await speciesNotLandedPage.selectSpecies(cod.name);
+        await speciesNotLandedPage.enterWeightKeptOnboardFor(cod.code, '80');
+        await speciesNotLandedPage.clickSaveAndContinue();
+        await checkAnswersPage.expectOnPage();
+      });
+
+      await test.step('Returning via Back preserves my not-landed selection and kept weight', async () => {
+        await checkAnswersPage.common.backLink().click();
+        await catchNotLandedPage.expectOnPage();
+        await expect(catchNotLandedPage.yesRadio(), 'Yes radio to remain selected').toBeChecked();
+        await catchNotLandedPage.clickSaveAndContinue();
+        await speciesNotLandedPage.expectOnPage();
+        await expect(
+          speciesNotLandedPage.speciesCheckbox(cod.name),
+          `${cod.name} checkbox to remain checked`
+        ).toBeChecked();
+        await expect(
+          speciesNotLandedPage.weightKeptOnboardInputFor(cod.code),
+          'Kept onboard weight to remain 80'
+        ).toHaveValue('80');
+      });
+    }
+  );
+
+  test(
+    'Removing a species from the catch removes it from catch not landed',
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Removing a species from the catch removes it from not landed' },
+        { type: 'Gap', description: 'GAP-L04: removing species clears it from not landed' }
+      ]
+    },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      catchNotLandedPage,
+      speciesNotLandedPage,
+      speciesSelectionPage,
+      checkAnswersPage
+    }) => {
+      void createdRecords;
+      const port = accountFavourites.port(0);
+      const gear = accountFavourites.gear(0);
+      const cod = accountFavourites.speciesCatch(0);
+      const mackerel = { ...accountFavourites.speciesCatch(1), weight: catchSpecies.mackerel.weight };
+
+      await test.step('I record two species and mark both as kept onboard', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(port, port);
+        await catchRecordFlow.selectGears([gear]);
+        await catchRecordFlow.enterCatchDetailsForEachGear([{ gear, species: [cod, mackerel] }]);
+        await catchNotLandedPage.selectCatchNotLanded(true);
+        await catchNotLandedPage.clickSaveAndContinue();
+        await speciesNotLandedPage.selectSpecies(cod.name);
+        await speciesNotLandedPage.enterWeightKeptOnboardFor(cod.code, '10');
+        await speciesNotLandedPage.selectSpecies(mackerel.name);
+        await speciesNotLandedPage.enterWeightKeptOnboardFor(mackerel.code, '10');
+        await speciesNotLandedPage.clickSaveAndContinue();
+        await checkAnswersPage.expectOnPage();
+      });
+
+      await test.step('I untick Mackerel from species caught and continue to review', async () => {
+        await checkAnswersPage.gearSummaryChangeLink(gear.name, checkAnswers.summaryKeys.speciesCaught).click();
+        await speciesSelectionPage.expectOnPage();
+        await speciesSelectionPage.speciesCheckbox(mackerel.name).uncheck();
+        await speciesSelectionPage.clickSaveAndContinue();
+        await catchRecordFlow.continueSavedAnswersToReview();
+      });
+
+      await test.step('Mackerel is no longer shown under Species not landed', async () => {
+        await expect(checkAnswersPage.notLandedSummary(), 'Not landed shows Cod').toContainText(cod.name);
+        await expect(checkAnswersPage.notLandedSummary(), 'Not landed no longer shows Mackerel').not.toContainText(
+          mackerel.name
+        );
       });
     }
   );

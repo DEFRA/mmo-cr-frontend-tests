@@ -26,7 +26,12 @@ test.describe('Fishing Gear', () => {
     'Catch using multiple gears',
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-07' }
+      annotation: [
+        { type: 'Scenario', description: 'I can choose more than one gear' },
+        { type: 'Scenario', description: 'Catch area is asked for each gear in turn' },
+        { type: 'Scenario', description: 'The question comes after every gear has been recorded' },
+        { type: 'Scenario', description: 'Every gear I used is listed' }
+      ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {
       const port = accountFavourites.port(0);
@@ -85,7 +90,13 @@ test.describe('Fishing Gear', () => {
 
   test(
     'Requires at least one gear and Back returns to return port with selection preserved',
-    { tag: ['@ui', '@regression', '@fishingGear', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I must choose at least one gear' },
+        { type: 'Scenario', description: 'Back returns me to the return port question' }
+      ]
+    },
     async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, returnPortPage }) => {
       const port = accountFavourites.port(0);
 
@@ -115,7 +126,13 @@ test.describe('Fishing Gear', () => {
 
   test(
     'Two gears keep distinct catch areas and unticking a gear removes its catch from review',
-    { tag: ['@ui', '@regression', '@fishingGear', '@catchLocation', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@fishingGear', '@catchLocation', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Removing a gear from the trip removes its catch' },
+        { type: 'Scenario', description: 'Each gear keeps its own area' }
+      ]
+    },
     async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, checkAnswersPage }) => {
       const port = accountFavourites.port(0);
       const firstGear = accountFavourites.gear(0);
@@ -184,7 +201,14 @@ test.describe('Traps trip gear details', () => {
 
   test(
     'Traps hauled and left in water are retained on return and displayed on review',
-    { tag: ['@ui', '@regression', '@fishingGear', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Pots and traps ask how many were hauled and left in the water' },
+        { type: 'Scenario', description: 'Trip gear details are kept when I return to the page' },
+        { type: 'Scenario', description: 'Pots shows the pots hauled and pots left in the water' }
+      ]
+    },
     async ({ createdRecords, catchRecordFlow, gearSelectionPage, statisticalAreaPage, checkAnswersPage }) => {
       test.slow();
 
@@ -225,6 +249,179 @@ test.describe('Traps trip gear details', () => {
           'Review shows 4 pots or traps left in water'
         ).toHaveText('4');
       });
+    }
+  );
+
+  for (const invalidInput of [
+    { label: 'empty', hauled: '', inWater: '1' },
+    { label: 'zero', hauled: '0', inWater: '0' },
+    { label: 'decimal', hauled: '1.5', inWater: '1' },
+    { label: 'negative', hauled: '-1', inWater: '0' },
+    { label: 'non-numeric', hauled: 'abc', inWater: '1' }
+  ]) {
+    test(
+      `Traps validation rejects ${invalidInput.label} pots hauled input`,
+      {
+        tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'Pots and traps numbers are validated' },
+          { type: 'Gap', description: 'GAP-G02: traps validation error wording not yet in design' }
+        ]
+      },
+      async ({ createdRecords, catchRecordFlow, gearSelectionPage }) => {
+        void createdRecords;
+
+        await test.step('I reach gear selection and select Traps', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await catchRecordFlow.selectPorts(ports.first, ports.first);
+          await gearSelectionPage.gearCheckbox(gears.traps.name).check();
+        });
+
+        await test.step(`I enter ${invalidInput.label} pots hauled and continue`, async () => {
+          await gearSelectionPage.enterTrapsDetails(invalidInput.hauled, invalidInput.inWater);
+          await gearSelectionPage.clickSaveAndContinue();
+        });
+
+        await test.step('I stay on gear selection with a validation error', async () => {
+          await gearSelectionPage.expectOnPage();
+          await expect(gearSelectionPage.errorSummary(), 'Traps validation error summary to be visible').toBeVisible();
+        });
+      }
+    );
+  }
+
+  test(
+    'Pots left in water cannot exceed pots hauled',
+    {
+      tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Pots left in water cannot exceed pots hauled' },
+        { type: 'Gap', description: 'GAP-G03: left in water vs hauled rule to be confirmed' }
+      ]
+    },
+    async ({ createdRecords, catchRecordFlow, gearSelectionPage }) => {
+      void createdRecords;
+
+      await test.step('I reach gear selection and select Traps', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+        await catchRecordFlow.selectPorts(ports.first, ports.first);
+        await gearSelectionPage.gearCheckbox(gears.traps.name).check();
+      });
+
+      await test.step('I enter 10 pots hauled and 12 left in water and continue', async () => {
+        await gearSelectionPage.enterTrapsDetails('10', '12');
+        await gearSelectionPage.clickSaveAndContinue();
+      });
+
+      await test.step('I stay on gear selection with a validation error', async () => {
+        await gearSelectionPage.expectOnPage();
+        await expect(gearSelectionPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+      });
+    }
+  );
+});
+
+test.describe('Vessel gear removal and empty-list behaviour', () => {
+  test.use({
+    testFavourites: { ports: [ports.first], gears: [gears.setLonglines.name], species: [catchSpecies.cod.name] },
+    reuseExistingFavourites: false
+  });
+
+  test(
+    'Removing gear from vessel does not change already submitted records',
+    {
+      tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
+      annotation: { type: 'Scenario', description: 'Removing gear does not change submitted records' }
+    },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      favouritesFlow,
+      recordsPage,
+      submittedRecordPage
+    }) => {
+      test.slow();
+      void createdRecords;
+      const gear = accountFavourites.gear(0);
+
+      const reference = await catchRecordFlow.completeRecordToReview({
+        vesselName: vessels.testVessel,
+        departurePort: accountFavourites.port(0),
+        returnPort: accountFavourites.port(0),
+        gearCatches: [{ gear, areaCode: areas.validCode, species: [accountFavourites.speciesCatch(0)] }]
+      });
+      await checkAnswersPage.clickAcceptAndSubmit();
+      await confirmationPage.expectOnPage();
+
+      await test.step('I remove the gear from my vessel in Your account', async () => {
+        await navigationFlow.openAccount();
+        await favouritesFlow.removeGearFromAccount(gear.name);
+      });
+
+      await test.step('The submitted record still shows the gear and its catch', async () => {
+        await navigationFlow.openRecords();
+        await recordsPage.openRecord(reference);
+        await submittedRecordPage.expectOnPage();
+        await expect(
+          submittedRecordPage.summaryValue(checkAnswers.summaryKeys.gearType),
+          `Submitted record still lists ${gear.name}`
+        ).toContainText(gear.name);
+      });
+    }
+  );
+
+  test(
+    'When no gear is saved for my vessel I am asked to search for gear',
+    {
+      tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'No gear saved for my vessel' },
+        { type: 'Gap', description: 'GAP-G01: first-time empty gear state to be confirmed' }
+      ]
+    },
+    async ({
+      createdRecords,
+      navigationFlow,
+      accountPage,
+      favouritesFlow,
+      catchRecordFlow,
+      addGearPage,
+      gearSelectionPage
+    }) => {
+      void createdRecords;
+      let removedGears: string[] = [];
+
+      await test.step('My vessel has no saved gears', async () => {
+        await navigationFlow.openAccount();
+        removedGears = await accountPage.getGearsOnboard();
+        await favouritesFlow.removeGearsFromAccount(removedGears);
+      });
+
+      try {
+        await test.step('I reach the gear question in a new catch record', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await catchRecordFlow.selectPorts(ports.first, ports.first);
+        });
+
+        await test.step('I can search the gear catalogue directly or via Add gear', async () => {
+          await expect(
+            addGearPage.gearInput().or(gearSelectionPage.addGearLink()),
+            'Gear search box or Add gear link to be visible'
+          ).toBeVisible();
+        });
+      } finally {
+        await navigationFlow.openAccount();
+        for (const gearName of removedGears) {
+          await favouritesFlow.ensureGearAdded(gearName);
+        }
+      }
     }
   );
 });

@@ -14,6 +14,11 @@ export class SelectVesselPage extends BasePage {
     this.page.getByRole('radio', { name: vesselName, exact: true });
 
   public readonly vesselRadios = (): Locator => this.page.getByRole('radio');
+  public readonly vesselLabels = (): Locator => this.page.locator('.govuk-radios__label');
+
+  async getVesselNames(): Promise<string[]> {
+    return (await this.vesselLabels().allInnerTexts()).map((name) => name.trim());
+  }
 
   async selectVessel(vesselName: string) {
     await this.vesselRadio(vesselName).check();

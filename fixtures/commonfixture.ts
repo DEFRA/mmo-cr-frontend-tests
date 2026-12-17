@@ -4,12 +4,13 @@ import { SigninPage } from '../pages/account/sign-in.page';
 import { ForgottenPasswordPage } from '../pages/account/forgottenPasswordPage';
 import { ForgottenPasswordCodePage } from '../pages/account/forgottenPasswordCodePage';
 import { HomePage } from '../pages/account/homePage';
+import { PrivacyNoticePage } from '../pages/account/privacyNoticePage';
+import { CookiesPage } from '../pages/account/cookiesPage';
+import { NotFoundPage } from '../pages/account/notFoundPage';
 import { RecordsPage } from '../pages/records/recordsPage';
 import { DraftRecordPage } from '../pages/records/draftRecordPage';
 import { SelectVesselPage } from '../pages/trip/selectVesselPage';
 import { HealthApi } from '../services/health.api';
-import { ReferenceDataApi } from '../services/referenceData.api';
-import { createApiContext } from '../services/apiContext';
 import { TripDatePage } from '../pages/trip/tripDatePage';
 import { TripDepartureDatePage } from '../pages/trip/tripDepartureDatePage';
 import { TripReturnDatePage } from '../pages/trip/tripReturnDatePage';
@@ -37,6 +38,7 @@ import { type AppLanguage, createTestI18n, type TestI18n } from '../utils/i18n';
 import {
   ensureAuthStorageFile,
   getAuthFilePath,
+  getEnvironmentName,
   getNamedTestAccount,
   getTestAccount,
   type TestAccount
@@ -91,11 +93,13 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   forgottenPasswordPage: ForgottenPasswordPage;
   forgottenPasswordCodePage: ForgottenPasswordCodePage;
   homePage: HomePage;
+  privacyNoticePage: PrivacyNoticePage;
+  cookiesPage: CookiesPage;
+  notFoundPage: NotFoundPage;
   recordsPage: RecordsPage;
   draftRecordPage: DraftRecordPage;
   selectVesselPage: SelectVesselPage;
   healthApi: HealthApi;
-  referenceDataApi: ReferenceDataApi;
   tripDatePage: TripDatePage;
   tripDepartureDatePage: TripDepartureDatePage;
   tripReturnDatePage: TripReturnDatePage;
@@ -160,7 +164,7 @@ export const test = base.extend<CommonFixtures>({
   },
   testUser: [undefined, { option: true }],
   storageState: async ({ testUser }, use, testInfo) => {
-    const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
+    const environmentName = getEnvironmentName();
     const accountId = testUser ?? getTestAccount(testInfo.parallelIndex)?.id ?? 'user1';
     const authFile = getAuthFilePath(environmentName, accountId);
     ensureAuthStorageFile(authFile);
@@ -172,7 +176,7 @@ export const test = base.extend<CommonFixtures>({
   },
   allureContext: [
     async ({}, use, testInfo) => {
-      await allure.parameter('Environment', process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test');
+      await allure.parameter('Environment', getEnvironmentName());
       await allure.parameter('Project', testInfo.project.name);
       await use();
     },
@@ -404,6 +408,9 @@ export const test = base.extend<CommonFixtures>({
   forgottenPasswordPage: pageObject(ForgottenPasswordPage),
   forgottenPasswordCodePage: pageObject(ForgottenPasswordCodePage),
   homePage: pageObject(HomePage),
+  privacyNoticePage: pageObject(PrivacyNoticePage),
+  cookiesPage: pageObject(CookiesPage),
+  notFoundPage: pageObject(NotFoundPage),
   recordsPage: pageObject(RecordsPage),
   draftRecordPage: pageObject(DraftRecordPage),
   selectVesselPage: pageObject(SelectVesselPage),
@@ -431,19 +438,6 @@ export const test = base.extend<CommonFixtures>({
   removePortPage: pageObject(RemovePortPage),
   healthApi: async ({ request }: { request: APIRequestContext }, use) => {
     await use(new HealthApi(request));
-  },
-  // Own request context so UI projects (whose baseURL is the frontend) can also reach the API host
-  referenceDataApi: async ({ playwright }, use) => {
-    const apiBaseURL = process.env.CATCH_RECORDING_API_BASE_URL;
-
-    if (!apiBaseURL) {
-      throw new Error('CATCH_RECORDING_API_BASE_URL must be set to use referenceDataApi');
-    }
-
-    const apiRequest = await createApiContext(playwright.request, apiBaseURL);
-
-    await use(new ReferenceDataApi(apiRequest));
-    await apiRequest.dispose();
   }
 });
 

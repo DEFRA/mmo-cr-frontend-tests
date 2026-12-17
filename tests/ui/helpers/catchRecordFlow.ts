@@ -319,18 +319,15 @@ export class CatchRecordFlow {
   }
 
   async enterSameDayTrip(): Promise<void> {
-    const { tripDatePage, departurePortPage, addPortPage } = this.pages;
+    const { tripDatePage } = this.pages;
 
     await tripDatePage.selectSameDate(true);
     await tripDatePage.clickSaveAndContinue();
-    await expect(
-      departurePortPage.pageHeading().or(addPortPage.pageHeading()),
-      'Departure port heading to be visible'
-    ).toBeVisible();
+    await this.navigationFlow.expectDeparturePortPrompt();
   }
 
   async enterMultiDayTrip({ departureDate, returnDate }: TripDates): Promise<void> {
-    const { tripDatePage, tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage } = this.pages;
+    const { tripDatePage, tripDepartureDatePage, tripReturnDatePage } = this.pages;
 
     await tripDatePage.selectSameDate(false);
     await tripDatePage.clickSaveAndContinue();
@@ -340,10 +337,7 @@ export class CatchRecordFlow {
     await tripReturnDatePage.expectOnPage();
     await tripReturnDatePage.enterDateFrom(returnDate);
     await tripReturnDatePage.clickSaveAndContinue();
-    await expect(
-      departurePortPage.pageHeading().or(addPortPage.pageHeading()),
-      'Departure port heading to be visible'
-    ).toBeVisible();
+    await this.navigationFlow.expectDeparturePortPrompt();
   }
 
   // The port must be a favourite so the radio list is shown; waits for the return-port screen

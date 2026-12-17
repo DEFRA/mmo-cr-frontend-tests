@@ -27,7 +27,13 @@ test.describe('Remove Items During Journey', () => {
 
   test(
     'Remove a gear before submitting',
-    { tag: ['@ui', '@regression', '@removeItems', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@removeItems', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I can remove gear I no longer use' },
+        { type: 'Scenario', description: 'Removing a gear from the trip removes its catch' }
+      ]
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -88,7 +94,13 @@ test.describe('Remove Items During Journey', () => {
 
   test(
     'Remove a species before submitting',
-    { tag: ['@ui', '@regression', '@removeItems', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@removeItems', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I can remove species I no longer catch' },
+        { type: 'Scenario', description: 'Only species I chose appear on Check your details' }
+      ]
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -149,7 +161,13 @@ test.describe('Remove Items During Journey', () => {
 
   test(
     'Removing the only species requires a species to be added',
-    { tag: ['@ui', '@regression', '@removeItems', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@removeItems', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I must choose at least one species' },
+        { type: 'Scenario', description: 'I can remove species I no longer catch' }
+      ]
+    },
     async ({ createdRecords, accountFavourites, catchRecordFlow, speciesSelectionPage, removeSpeciesPage }) => {
       void createdRecords;
       const port = accountFavourites.port(0);

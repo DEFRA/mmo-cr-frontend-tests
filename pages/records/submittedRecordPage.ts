@@ -26,6 +26,8 @@ export class SubmittedRecordPage extends BasePage {
 
   public readonly editCatchRecordButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('submittedRecord.editCatchRecord') });
+  public readonly deleteCatchRecordOption = (): Locator =>
+    this.mainContent().getByText(this.t('draftRecord.deleteCatchRecord'));
 
   public readonly downloadPdfButton = (): Locator =>
     this.page.getByRole('button', { name: this.t('submittedRecord.downloadPdf') });
@@ -35,7 +37,6 @@ export class SubmittedRecordPage extends BasePage {
   }
 
   async downloadPdfAndWait() {
-    const [download] = await Promise.all([this.page.waitForEvent('download'), this.downloadPdfButton().click()]);
-    return download;
+    return this.downloadAndWait(this.downloadPdfButton());
   }
 }

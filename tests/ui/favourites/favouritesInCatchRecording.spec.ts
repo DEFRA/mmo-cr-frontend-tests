@@ -6,33 +6,32 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { type Favourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies } from '../../../test-data/testData';
 
-test.describe('Favourites offered during catch recording', () => {
-  test.beforeEach(async ({ navigationFlow }) => {
-    await test.step('I am signed in and on the account page', async () => {
-      await navigationFlow.signInAndOpenAccount({
-        requiredCredentialsMessage:
-          'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD are required for favourites UI tests'
-      });
-    });
-  });
+// Favourites modified by the tests; removed at sign-in and restored after each test if already saved
+const absentFavourites: Favourites = {
+  ports: [ports.first, ports.second, ports.third],
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
-  // Page fixtures are per test, so clean-up runs after each test rather than in afterAll
-  test.afterEach(async ({ navigationFlow, favouritesFlow, catchRecordFlow }) => {
-    try {
-      await catchRecordFlow.deleteCreatedDrafts();
-    } finally {
+test.describe('Favourites offered during catch recording', () => {
+  test.use({ absentFavourites });
+
+  test.beforeEach(async ({ createdRecords, navigationFlow }) => {
+    void createdRecords;
+    await test.step('I am signed in and on the account page', async () => {
       await navigationFlow.openAccount();
-      await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
-      await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
-    }
+    });
   });
 
   test(
     'Displays favourite gear before the wider catalogue is searched',
-    { tag: ['@ui', '@smoke', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@smoke', '@favouriteGear'],
+      annotation: { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
+    },
     async ({ favouritesFlow, navigationFlow, gearSelectionPage, addGearPage }) => {
       await test.step('I have previously saved favourite gear', async () => {
         await favouritesFlow.ensureGearAdded(gears.setLonglines.name);
@@ -61,7 +60,10 @@ test.describe('Favourites offered during catch recording', () => {
 
   test(
     'Displays favourite species before the wider catalogue is searched',
-    { tag: ['@ui', '@smoke', '@favouriteSpecies'] },
+    {
+      tag: ['@ui', '@smoke', '@favouriteSpecies'],
+      annotation: { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
+    },
     async ({ favouritesFlow, speciesSelectionPage, navigationFlow, addSpeciesPage }) => {
       await test.step('I have previously saved a favourite species', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
@@ -90,7 +92,13 @@ test.describe('Favourites offered during catch recording', () => {
 
   test(
     'Prevents progression when a favourite species has no mandatory catch weight',
-    { tag: ['@ui', '@regression', '@favouriteSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteSpecies'],
+      annotation: [
+        { type: 'Scenario', description: 'Weight above minimum size is required' },
+        { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
+      ]
+    },
     async ({ favouritesFlow, navigationFlow, speciesSelectionPage }) => {
       await test.step('I have a saved favourite species', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
@@ -137,7 +145,16 @@ test.describe('Favourites offered during catch recording', () => {
   for (const portType of ['departure', 'return'] as const) {
     test(
       `Suggests favourite ports before searching during ${portType}-port entry`,
-      { tag: ['@ui', '@smoke', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@smoke', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description:
+            portType === 'departure'
+              ? 'Returning user chooses from previously used ports; My favourites are offered first when I record a catch'
+              : 'Returning user chooses from previously used ports; My favourites are offered first when I record a catch'
+        }
+      },
       async ({ favouritesFlow, navigationFlow, addPortPage, departurePortPage, returnPortPage }) => {
         const portPage = portType === 'departure' ? departurePortPage : returnPortPage;
 

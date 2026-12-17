@@ -39,6 +39,10 @@ export const cy: DeepPartialStrings<typeof en> = {
     caption: 'Canllawiau',
     startNow: 'Dechrau nawr',
     privacyPolicy: 'Polisi preifatrwydd',
+    howToCreate: {
+      androidLink: 'Android',
+      appleLink: 'Apple'
+    },
     contents: {
       whatWeNeedFromYou: 'Beth sydd ei angen arnom gennych',
       whenToCreateYourRecord: 'Pryd i greu eich cofnod',
@@ -87,7 +91,15 @@ export const cy: DeepPartialStrings<typeof en> = {
     createNewRecord: 'Creu cofnod dalfa newydd',
     home: 'Hafan',
     yourAccount: 'Eich cyfrif',
-    signOut: 'Allgofnodi'
+    signOut: 'Allgofnodi',
+    columns: {
+      tripEndDate: 'Dyddiad gorffen y daith',
+      vessel: 'Llong',
+      status: 'Statws',
+      createdBy: 'Crëwyd gan'
+    },
+    helpWithCatchRecording: 'Help gyda chofnodi dalfa',
+    catchRecordStatuses: 'Statysau cofnodion dalfa'
   },
   recordStatuses: {
     draft: 'Drafft',
@@ -236,5 +248,8 @@ export const cy: DeepPartialStrings<typeof en> = {
       notLandedSpecies: 'Rhywogaeth',
       weightKeptOnboard: 'Pwysau uwch na’r maint lleiaf a gedwir ar fwrdd neu mewn potiau cadw (kg)'
     }
+  },
+  commonPages: {
+    privacyNoticeHeading: 'Hysbysiad preifatrwydd'
   }
 };

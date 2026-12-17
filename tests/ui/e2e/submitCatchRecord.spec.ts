@@ -40,7 +40,12 @@ test.describe('Submit Catch Record', () => {
     'Confirm and submit completed record',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-15' }
+      annotation: [
+        { type: 'Scenario', description: 'I submit my completed record' },
+        { type: 'Scenario', description: 'I am told my record has been submitted' },
+        { type: 'Scenario', description: 'Same-day and multi-day trips are both submitted' },
+        { type: 'Scenario', description: 'A submitted record is no longer a draft' }
+      ]
     },
     async ({
       createdRecords,
@@ -96,7 +101,7 @@ test.describe('Submit Catch Record', () => {
     'Cannot submit without confirming the declaration',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-16' }
+      annotation: { type: 'Scenario', description: 'I see the declaration before submitting' }
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage }) => {
       void createdRecords;
@@ -124,7 +129,16 @@ test.describe('Submit Catch Record', () => {
 
   test(
     'Going back after submitting does not create a duplicate',
-    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
+      annotation: [
+        {
+          type: 'Scenario',
+          description: 'A submitted record cannot be submitted again from my browser history'
+        },
+        { type: 'Scenario', description: 'Back does not let me submit the record again' }
+      ]
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -166,7 +180,10 @@ test.describe('Submit Catch Record', () => {
 
   test(
     'Double-clicking Accept and submit trip details submits only one record',
-    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
+      annotation: { type: 'Scenario', description: 'Selecting submit twice sends one record' }
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -198,7 +215,10 @@ test.describe('Submit Catch Record', () => {
 
   test(
     'Submission failure preserves the catch record as a draft',
-    { tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
+      annotation: { type: 'Scenario', description: 'Submission fails' }
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -226,6 +246,158 @@ test.describe('Submit Catch Record', () => {
         await expect(recordsPage.recordStatus(reference), `Record ${reference} should remain a Draft`).toHaveText(
           recordStatuses.draft
         );
+      });
+    }
+  );
+
+  test(
+    'Confirmation displays matching reference, guidance, PDF download, and navigation links',
+    {
+      tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I am told my record has been submitted' },
+        { type: 'Scenario', description: 'The reference matches the record I submitted' },
+        { type: 'Scenario', description: 'I am told what happens next' },
+        { type: 'Scenario', description: 'I can go to my catch records' },
+        { type: 'Scenario', description: 'I can download a PDF of my record' },
+        { type: 'Scenario', description: 'Refreshing the confirmation does not submit again' },
+        { type: 'Scenario', description: 'The header links work after submitting' }
+      ]
+    },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      recordsPage,
+      accountPage
+    }) => {
+      void createdRecords;
+      test.slow();
+      const reviewRecord = buildReviewRecord(accountFavourites);
+      let reference = '';
+
+      await test.step('I complete and submit a catch record', async () => {
+        reference = await catchRecordFlow.completeRecordToReview(reviewRecord);
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('Confirmation panel shows the matching record reference and What happens next', async () => {
+        await expect(confirmationPage.confirmationPanel(), 'Confirmation panel to be visible').toBeVisible();
+        await expect(
+          confirmationPage.referenceText(),
+          `Confirmation panel reference to contain ${reference}`
+        ).toContainText(reference);
+        await expect(
+          confirmationPage.whatHappensNextHeading(),
+          'What happens next heading to be visible'
+        ).toBeVisible();
+        await expect(confirmationPage.whatHappensNextList(), 'What happens next guidance to be visible').toBeVisible();
+      });
+
+      await test.step('I can download a PDF of my submitted record from confirmation', async () => {
+        const download = await confirmationPage.downloadPdfAndWait();
+        expect(download.suggestedFilename(), 'Downloaded confirmation PDF filename to end with .pdf').toMatch(
+          /\.pdf$/i
+        );
+      });
+
+      await test.step('Refreshing the confirmation page does not create a duplicate record', async () => {
+        await confirmationPage.reload();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('Header links and View your catch records navigate cleanly and show a single Submitted row', async () => {
+        await expect(confirmationPage.header.homeLink(), 'Home header link to be visible').toBeVisible();
+        await expect(confirmationPage.header.accountLink(), 'Your account header link to be visible').toBeVisible();
+        await confirmationPage.header.accountLink().click();
+        await accountPage.expectOnPage();
+        await confirmationPage.goBack();
+        await confirmationPage.expectOnPage();
+
+        await confirmationPage.viewCatchRecordsAction().click();
+        await recordsPage.expectOnPage();
+        await expect(recordsPage.recordRow(reference), `Record ${reference} appears once`).toHaveCount(1);
+        await expect(
+          recordsPage.recordStatus(reference),
+          `Record ${reference} status is ${recordStatuses.submitted}`
+        ).toHaveText(recordStatuses.submitted);
+      });
+    }
+  );
+
+  test(
+    'Starting a new catch record after submitting starts empty without previous answers',
+    {
+      tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
+      annotation: { type: 'Scenario', description: 'My next record starts empty' }
+    },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      tripDatePage,
+      departurePortPage,
+      returnPortPage,
+      gearSelectionPage
+    }) => {
+      void createdRecords;
+      test.slow();
+      const reviewRecord = buildReviewRecord(accountFavourites);
+
+      await test.step('I complete and submit a first catch record', async () => {
+        await catchRecordFlow.completeRecordToReview(reviewRecord);
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('I start a second catch record', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await tripDatePage.expectOnPage();
+      });
+
+      await test.step('Previous answers are not pre-filled in the new record', async () => {
+        await expect(tripDatePage.yesRadio(), 'Same-day Yes radio should start unchecked').not.toBeChecked();
+        await expect(tripDatePage.noRadio(), 'Same-day No radio should start unchecked').not.toBeChecked();
+        await catchRecordFlow.enterSameDayTrip();
+        await expect(departurePortPage.checkedPortRadios(), 'No departure port should be pre-selected').toHaveCount(0);
+        await catchRecordFlow.selectDeparturePort(reviewRecord.departurePort);
+        await returnPortPage.expectOnPage();
+        await expect(returnPortPage.checkedPortRadios(), 'No return port should be pre-selected').toHaveCount(0);
+        await returnPortPage.selectPort(reviewRecord.returnPort);
+        await returnPortPage.clickSaveAndContinue();
+        await gearSelectionPage.expectOnPage();
+        await expect(
+          gearSelectionPage.gearCheckbox(reviewRecord.gearCatches[0]!.gear.name),
+          'Previously used gear should start unchecked'
+        ).not.toBeChecked();
+      });
+    }
+  );
+
+  test(
+    'Confirmation page cannot be opened directly for an unsubmitted draft',
+    {
+      tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
+      annotation: { type: 'Scenario', description: 'The confirmation cannot be opened without submitting' }
+    },
+    async ({ createdRecords, catchRecordFlow, navigationFlow, confirmationPage }) => {
+      void createdRecords;
+
+      await test.step('I have started a draft record without submitting it', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+      });
+
+      await test.step('I open the confirmation address directly', async () => {
+        await navigationFlow.openPath('/confirmation');
+      });
+
+      await test.step('I should not be told the record has been submitted', async () => {
+        await expect(confirmationPage.pageHeading(), 'Confirmation heading must not appear for a draft').toBeHidden();
       });
     }
   );

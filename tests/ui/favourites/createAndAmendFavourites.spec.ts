@@ -7,6 +7,7 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { type Favourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies, errorMessages } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
 import { type AccountPage } from '../../../pages/account/accountPage';
@@ -23,6 +24,13 @@ import { type SpeciesFlow } from '../helpers/speciesFlow';
 const duplicateSpeciesError = `${catchSpecies.cod.name}${errorMessages.species.duplicateSuffix}`;
 const duplicateGearError = `${gears.setLonglines.name}${errorMessages.gears.duplicateSuffix}`;
 
+// Favourites modified by the tests; removed at sign-in and restored after each test if already saved
+const absentFavourites: Favourites = {
+  ports: [ports.first, ports.second, ports.third],
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
+
 type SaveFixtures = {
   favouritesFlow: FavouritesFlow;
   accountPage: AccountPage;
@@ -32,6 +40,7 @@ const saveableFavourites = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'I add a favourite species',
     searchStep: 'I search for and save an approved species',
     removeExisting: ({ favouritesFlow }: SaveFixtures) =>
       favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name),
@@ -40,6 +49,7 @@ const saveableFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'I add favourite gear with its measurements',
     searchStep: 'I search for and save approved gear with its required measurements',
     removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removeGearFromAccount(gears.setLonglines.name),
     addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addGearToAccount(gears.setLonglines.name)
@@ -47,6 +57,7 @@ const saveableFavourites = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'I add a favourite port',
     searchStep: 'I search for and save an approved port',
     removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removePortFromAccount(ports.first),
     addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addPortToAccount(ports.first)
@@ -67,6 +78,7 @@ const duplicateFavouriteCases = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'I cannot add the same gear or species twice',
     errorMatcher: duplicateSpeciesError as string | RegExp,
     ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name),
     attemptDuplicate: async ({ accountPage, speciesFlow }: DuplicateFixtures) => {
@@ -86,6 +98,7 @@ const duplicateFavouriteCases = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'I cannot add the same gear or species twice',
     errorMatcher: duplicateGearError as string | RegExp,
     ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
     attemptDuplicate: async ({ accountPage, addGearPage }: DuplicateFixtures) => {
@@ -103,6 +116,7 @@ const duplicateFavouriteCases = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'I cannot add the same port twice',
     errorMatcher: /already/i as string | RegExp,
     ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensurePortAdded(ports.first),
     attemptDuplicate: async ({ accountPage, addPortPage }: DuplicateFixtures) => {
@@ -134,6 +148,7 @@ const removableFavourites = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'I remove favourite gear and species',
     name: catchSpecies.cod.name,
     haveStep: 'I have a favourite species',
     ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name),
@@ -147,6 +162,7 @@ const removableFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'I remove favourite gear and species',
     name: gears.setLonglines.name,
     haveStep: 'I have favourite gear',
     ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
@@ -160,6 +176,7 @@ const removableFavourites = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'I remove a favourite port',
     name: ports.first,
     haveStep: 'I have a favourite port',
     ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensurePortAdded(ports.first),
@@ -183,6 +200,7 @@ const unapprovedFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'Gear must be chosen from the catalogue',
     trySaveStep: 'I try to save gear outside the approved catalogue',
     rejectedStep: 'I must select valid gear from the list',
     error: errorMessages.gears.unapproved,
@@ -194,6 +212,7 @@ const unapprovedFavourites = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'Species must be chosen from the catalogue',
     trySaveStep: 'I try to save a species outside the approved catalogue',
     rejectedStep: 'I cannot save the unapproved species',
     error: errorMessages.species.unapprovedFavourite,
@@ -209,6 +228,7 @@ const unapprovedFavourites = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'I can only add ports from the list',
     trySaveStep: 'I try to save a port outside the approved catalogue',
     rejectedStep: 'I must select a valid port from the list',
     error: errorMessages.ports.unapproved,
@@ -221,30 +241,21 @@ const unapprovedFavourites = [
 ];
 
 test.describe('Create and amend favourites', () => {
-  test.beforeEach(async ({ navigationFlow }) => {
-    await test.step('I am signed in and on the account page', async () => {
-      await navigationFlow.signInAndOpenAccount({
-        requiredCredentialsMessage:
-          'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD are required for favourites UI tests'
-      });
-    });
-  });
+  test.use({ absentFavourites });
 
-  // Page fixtures are per test, so clean-up runs after each test rather than in afterAll
-  test.afterEach(async ({ navigationFlow, favouritesFlow, catchRecordFlow }) => {
-    try {
-      await catchRecordFlow.deleteCreatedDrafts();
-    } finally {
+  test.beforeEach(async ({ createdRecords, navigationFlow }) => {
+    void createdRecords;
+    await test.step('I am signed in and on the account page', async () => {
       await navigationFlow.openAccount();
-      await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
-      await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
-    }
+    });
   });
 
   test(
     'Displays saved favourites grouped by species, ports and gear',
-    { tag: ['@ui', '@regression', '@favouriteSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteSpecies'],
+      annotation: { type: 'Scenario', description: 'My vessel details are shown' }
+    },
     async ({ accountPage }) => {
       await test.step('My account displays species, ports and gear in separate groups', async () => {
         await expect(accountPage.summaryRow('Species caught'), 'Summary row to be visible').toBeVisible();
@@ -257,7 +268,10 @@ test.describe('Create and amend favourites', () => {
   for (const favourite of saveableFavourites) {
     test(
       `Saves a ${favourite.kind} favourite when an approved catalogue entry is selected`,
-      { tag: ['@ui', '@smoke', favourite.tag] },
+      {
+        tag: ['@ui', '@smoke', favourite.tag],
+        annotation: { type: 'Scenario', description: favourite.scenario }
+      },
       async ({ favouritesFlow, accountPage }) => {
         const fixtures = { favouritesFlow, accountPage };
 
@@ -275,7 +289,10 @@ test.describe('Create and amend favourites', () => {
   for (const duplicate of duplicateFavouriteCases) {
     test(
       `Displays an error and prevents duplicates when an existing ${duplicate.kind} favourite is added again`,
-      { tag: ['@ui', '@regression', duplicate.tag] },
+      {
+        tag: ['@ui', '@regression', duplicate.tag],
+        annotation: { type: 'Scenario', description: duplicate.scenario }
+      },
       async ({
         favouritesFlow,
         speciesFlow,
@@ -322,7 +339,10 @@ test.describe('Create and amend favourites', () => {
   for (const favourite of removableFavourites) {
     test(
       `Removes a ${favourite.kind} favourite when removal is confirmed`,
-      { tag: ['@ui', '@regression', favourite.tag] },
+      {
+        tag: ['@ui', '@regression', favourite.tag],
+        annotation: { type: 'Scenario', description: favourite.scenario }
+      },
       async ({ favouritesFlow, accountPage, removeSpeciesPage, removeGearPage, removePortPage }) => {
         const fixtures = { favouritesFlow, accountPage, removeSpeciesPage, removeGearPage, removePortPage };
 
@@ -352,7 +372,14 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Saves the replacement port when an existing favourite is removed and another is added',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: [
+        { type: 'Scenario', description: 'I add a favourite port' },
+        { type: 'Scenario', description: 'I remove a favourite port' },
+        { type: 'Scenario', description: 'A removed port is no longer offered but can still be found' }
+      ]
+    },
     async ({ favouritesFlow, accountPage }) => {
       await test.step('I have a favourite port', async () => {
         await favouritesFlow.ensurePortAdded(ports.first);
@@ -377,7 +404,10 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Suggests matching approved ports when part of a port name is entered',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Scenario', description: 'I add a favourite port' }
+    },
     async ({ accountPage, addPortPage }) => {
       await test.step('I am adding a port favourite', async () => {
         await accountPage.addPortLink().click();
@@ -399,7 +429,10 @@ test.describe('Create and amend favourites', () => {
   for (const favourite of unapprovedFavourites) {
     test(
       `Rejects ${favourite.kind} favourites when free text is outside the approved catalogue`,
-      { tag: ['@ui', '@regression', favourite.tag] },
+      {
+        tag: ['@ui', '@regression', favourite.tag],
+        annotation: { type: 'Scenario', description: favourite.scenario }
+      },
       async ({ accountPage, addGearPage, addSpeciesPage, addPortPage }) => {
         const pages = { accountPage, addGearPage, addSpeciesPage, addPortPage };
 
@@ -425,7 +458,10 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Preserves saved favourites when the account page is reloaded',
-    { tag: ['@ui', '@regression', '@favourites'] },
+    {
+      tag: ['@ui', '@regression', '@favourites'],
+      annotation: { type: 'Scenario', description: 'My favourites are kept' }
+    },
     async ({ favouritesFlow, accountPage }) => {
       await test.step('I have saved species, gear and port favourites', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
@@ -449,6 +485,68 @@ test.describe('Create and amend favourites', () => {
         await expect(accountPage.portsUsedValue(), `Ports used value to contain text ${ports.first}`).toContainText(
           ports.first
         );
+      });
+    }
+  );
+
+  test(
+    'Removes multiple favourite ports at once while keeping unselected ports',
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Scenario', description: 'I remove several ports at once' }
+    },
+    async ({ favouritesFlow, accountPage, removePortPage }) => {
+      await test.step('I have three favourite ports saved', async () => {
+        await favouritesFlow.ensurePortAdded(ports.first);
+        await favouritesFlow.ensurePortAdded(ports.second);
+        await favouritesFlow.ensurePortAdded(ports.third);
+      });
+
+      await test.step('I select two ports on Remove ports from your favourites and continue', async () => {
+        await accountPage.removePortLink().click();
+        await removePortPage.expectOnPage();
+        await removePortPage.removePorts(ports.first, ports.second);
+      });
+
+      await test.step('Only the unselected third port remains saved', async () => {
+        await accountPage.expectOnPage();
+        await expect(accountPage.portsUsedValue(), `${ports.first} should be removed`).not.toContainText(ports.first);
+        await expect(accountPage.portsUsedValue(), `${ports.second} should be removed`).not.toContainText(ports.second);
+        await expect(accountPage.portsUsedValue(), `${ports.third} should remain`).toContainText(ports.third);
+      });
+    }
+  );
+
+  test(
+    'Submitting Remove ports without choosing a port keeps all saved ports',
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: [
+        { type: 'Scenario', description: 'I must choose a port to remove' },
+        { type: 'Gap', description: 'GAP-U06: empty remove ports behaviour not designed' }
+      ]
+    },
+    async ({ favouritesFlow, accountPage, removePortPage }) => {
+      await test.step('I have a favourite port saved', async () => {
+        await favouritesFlow.ensurePortAdded(ports.first);
+      });
+
+      await test.step('I open Remove ports and select Continue without ticking a port', async () => {
+        await accountPage.removePortLink().click();
+        await removePortPage.expectOnPage();
+        await removePortPage.clickContinue();
+      });
+
+      await test.step('Either a validation error is shown or I return to account with the port kept', async () => {
+        await expect(
+          removePortPage.errorSummary().or(accountPage.pageHeading()),
+          'Shows error summary or returns to Your account'
+        ).toBeVisible();
+        if (await removePortPage.errorSummary().isVisible()) {
+          await removePortPage.common.backLink().click();
+          await accountPage.expectOnPage();
+        }
+        await expect(accountPage.portsUsedValue(), `${ports.first} remains saved`).toContainText(ports.first);
       });
     }
   );

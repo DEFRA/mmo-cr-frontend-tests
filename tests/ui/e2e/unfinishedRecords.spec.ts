@@ -62,7 +62,14 @@ test.describe('Unfinished Records', () => {
     'Resume unfinished catch record',
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-19' }
+      annotation: [
+        { type: 'Scenario', description: 'Opening a draft lets me decide what to do with it' },
+        { type: 'Scenario', description: 'Draft record page shows my two choices' },
+        { type: 'Scenario', description: 'I can see which draft I am working on' },
+        { type: 'Scenario', description: 'I can continue a draft with my answers kept' },
+        { type: 'Scenario', description: 'I continue from where I left off' },
+        { type: 'Scenario', description: 'A fisher leaves part way and finishes later' }
+      ]
     },
     async ({
       createdRecords,
@@ -137,7 +144,10 @@ test.describe('Unfinished Records', () => {
     'Delete unwanted draft',
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-20' }
+      annotation: [
+        { type: 'Scenario', description: 'I can delete a draft I no longer need' },
+        { type: 'Scenario', description: 'A fisher deletes a draft they no longer need' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, navigationFlow }) => {
       let reference = '';
@@ -176,7 +186,11 @@ test.describe('Unfinished Records', () => {
     'Multiple drafts remain independent',
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-28' }
+      annotation: [
+        { type: 'Scenario', description: 'I can see which draft I am working on' },
+        { type: 'Scenario', description: 'Opening one draft does not change another' },
+        { type: 'Scenario', description: 'Several drafts are kept separate' }
+      ]
     },
     async ({
       createdRecords,
@@ -238,7 +252,13 @@ test.describe('Unfinished Records', () => {
 
   test(
     'Draft action selection is required and Back returns to catch records without changing the draft',
-    { tag: ['@ui', '@regression', '@draftRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I must choose an option' },
+        { type: 'Scenario', description: 'Back link returns me to my catch records' }
+      ]
+    },
     async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, navigationFlow }) => {
       let reference = '';
 
@@ -283,7 +303,13 @@ test.describe('Unfinished Records', () => {
 
   test(
     'Selecting an option after the inline validation error resumes the draft',
-    { tag: ['@ui', '@regression', '@draftRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I must choose an option' },
+        { type: 'Scenario', description: 'I can continue a draft with my answers kept' }
+      ]
+    },
     async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, tripDatePage, navigationFlow }) => {
       let reference = '';
 
@@ -314,7 +340,15 @@ test.describe('Unfinished Records', () => {
 
   test(
     'Trip dates and both ports are preserved when leaving a partial draft after port selection',
-    { tag: ['@ui', '@regression', '@draftRecords', '@tripDetails', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@draftRecords', '@tripDetails', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I can continue a draft with my answers kept' },
+        { type: 'Scenario', description: 'My trip dates are kept when I return to the record' },
+        { type: 'Scenario', description: 'My departure port is kept when I return to the record' },
+        { type: 'Scenario', description: 'Trip details are saved once both ports are chosen' }
+      ]
+    },
     async ({
       createdRecords,
       catchRecordFlow,

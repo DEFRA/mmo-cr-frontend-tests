@@ -54,7 +54,10 @@ test.describe('Catch Record Statuses', () => {
     'A started catch record that has not been submitted is displayed as Draft',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC1' }
+      annotation: [
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Jira', description: 'CRAR-400 AC1' }
+      ]
     },
     async ({ catchRecordFlow, navigationFlow, recordsPage }) => {
       let reference = '';
@@ -80,7 +83,11 @@ test.describe('Catch Record Statuses', () => {
     'A completed catch record that has not been submitted is displayed as Draft',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC1' }
+      annotation: [
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'The record stays a draft until I submit it' },
+        { type: 'Jira', description: 'CRAR-400 AC1' }
+      ]
     },
     async ({ accountFavourites, catchRecordFlow, checkAnswersPage, navigationFlow, recordsPage }) => {
       const referenceDate = new Date();
@@ -108,7 +115,12 @@ test.describe('Catch Record Statuses', () => {
     'A successfully submitted catch record is displayed as Submitted',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC2' }
+      annotation: [
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'A newly submitted record appears with the right status' },
+        { type: 'Scenario', description: 'A submitted record is no longer a draft' },
+        { type: 'Jira', description: 'CRAR-400 AC2' }
+      ]
     },
     async ({ accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage, navigationFlow, recordsPage }) => {
       test.slow();
@@ -141,7 +153,11 @@ test.describe('Catch Record Statuses', () => {
     'A submitted catch record that has been edited and re-submitted is displayed as Amended',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC5' }
+      annotation: [
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'I resubmit my edited record' },
+        { type: 'Jira', description: 'CRAR-400 AC5' }
+      ]
     },
     async ({
       accountFavourites,
@@ -198,7 +214,11 @@ test.describe('Catch Record Statuses', () => {
     'A submitted catch record with edits that have not been re-submitted is displayed as Submitted',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC5' }
+      annotation: [
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'Leaving an edit without resubmitting keeps the submitted record' },
+        { type: 'Jira', description: 'CRAR-400 AC5' }
+      ]
     },
     async ({
       accountFavourites,
@@ -250,7 +270,10 @@ test.describe('Catch Record Statuses', () => {
     'The dashboard only displays statuses supported on the web',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC8' }
+      annotation: [
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Jira', description: 'CRAR-400 AC8' }
+      ]
     },
     async ({ catchRecordFlow, navigationFlow, recordsPage }) => {
       await test.step('I have started a catch record without submitting it', async () => {
@@ -275,7 +298,10 @@ test.describe('Catch Record Statuses', () => {
     'Draft and Submitted statuses are displayed in Welsh',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@welshLanguage', '@e2e'],
-      annotation: { type: 'Jira', description: 'CRAR-400 AC1, AC2' }
+      annotation: [
+        { type: 'Scenario', description: 'Dashboard works in Welsh' },
+        { type: 'Jira', description: 'CRAR-400 AC1, AC2' }
+      ]
     },
     async ({
       accountFavourites,

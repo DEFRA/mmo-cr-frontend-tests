@@ -17,7 +17,33 @@ const testFavourites: Favourites = {
 
 type AnswerTarget = 'return date' | 'departure port' | 'return port' | 'catch area' | 'catch weight';
 
-const answerCases: AnswerTarget[] = ['return date', 'departure port', 'return port', 'catch area', 'catch weight'];
+const answerCases: { target: AnswerTarget; scenario: string }[] = [
+  {
+    target: 'return date',
+    scenario:
+      'Each answer I can change takes me to the right question; Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'departure port',
+    scenario:
+      'Each answer I can change takes me to the right question; Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'return port',
+    scenario:
+      'Changing the return port from Check your details; Each answer I can change takes me to the right question; Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'catch area',
+    scenario:
+      'Changing the area from Check your details; Each answer I can change takes me to the right question; Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'catch weight',
+    scenario:
+      'Each answer I can change takes me to the right question; Changing an answer brings me back to my review with the new value'
+  }
+];
 
 test.describe('Change Answers', () => {
   test.use({ testFavourites, reuseExistingFavourites: true });
@@ -53,10 +79,13 @@ test.describe('Change Answers', () => {
     });
   });
 
-  for (const answer of answerCases) {
+  for (const { target: answer, scenario } of answerCases) {
     test(
       `Change ${answer} from the review`,
-      { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+        annotation: { type: 'Scenario', description: scenario }
+      },
       async ({
         accountFavourites,
         catchRecordFlow,
@@ -166,7 +195,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Add another gear from the review',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Changing gear from Check your details' },
+        { type: 'Scenario', description: 'Adding a gear asks for its details before I return to my review' }
+      ]
+    },
     async ({ accountFavourites, catchRecordFlow, checkAnswersPage, gearSelectionPage }) => {
       const firstGear = accountFavourites.gear(0);
       const secondGear = accountFavourites.gear(1);
@@ -211,7 +246,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Changed answers are submitted',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: {
+        type: 'Scenario',
+        description: 'Changing an answer brings me back to my review with the new value'
+      }
+    },
     async ({
       checkAnswersPage,
       confirmationPage,
@@ -247,7 +288,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Change departure date and species selection from review, and Back keeps original answer',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'Each answer I can change takes me to the right question' },
+        { type: 'Scenario', description: 'Leaving a Change question without saving keeps my answer' }
+      ]
+    },
     async ({
       accountFavourites,
       catchRecordFlow,
@@ -302,6 +349,82 @@ test.describe('Change Answers', () => {
           checkAnswersPage.speciesSection(firstSpecies.name, gear.name),
           'Original species remains shown'
         ).toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Changing departure port keeps the return port consistent on Check your details',
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: {
+        type: 'Scenario',
+        description: 'Changing the departure port keeps the return port consistent'
+      }
+    },
+    async ({ accountFavourites, checkAnswersPage, departurePortPage, returnPortPage }) => {
+      const newDeparturePort = accountFavourites.port(2);
+
+      await test.step('I select Change next to Port left from', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.departurePort).click();
+        await departurePortPage.expectOnPage();
+      });
+
+      await test.step('I choose a different departure port and save', async () => {
+        await departurePortPage.selectPort(newDeparturePort);
+        await departurePortPage.clickSaveAndContinue();
+        if (await returnPortPage.pageHeading().isVisible()) {
+          await returnPortPage.selectPort(baseRecord.returnPort);
+          await returnPortPage.clickSaveAndContinue();
+        }
+      });
+
+      await test.step('Check your details shows the new departure port and valid return port', async () => {
+        await checkAnswersPage.expectOnPage();
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
+          `Departure port to be ${newDeparturePort}`
+        ).toHaveText(newDeparturePort);
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+          `Return port to remain ${baseRecord.returnPort}`
+        ).toHaveText(baseRecord.returnPort);
+      });
+    }
+  );
+
+  test(
+    'Using browser Back and Forward buttons keeps my latest answers on Check your details',
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: {
+        type: 'Scenario',
+        description: 'Using the browser back and forward buttons keeps my answers'
+      }
+    },
+    async ({ accountFavourites, checkAnswersPage, returnPortPage }) => {
+      const updatedReturnPort = accountFavourites.port(2);
+
+      await test.step('I open Change return port and go back and forward in the browser', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnPort).click();
+        await returnPortPage.expectOnPage();
+        await returnPortPage.goBack();
+        await checkAnswersPage.expectOnPage();
+        await checkAnswersPage.goForward();
+        await returnPortPage.expectOnPage();
+      });
+
+      await test.step('I change the return port and save', async () => {
+        await returnPortPage.selectPort(updatedReturnPort);
+        await returnPortPage.clickSaveAndContinue();
+      });
+
+      await test.step('Check your details displays only my latest return port answer', async () => {
+        await checkAnswersPage.expectOnPage();
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+          `Return port to reflect latest answer ${updatedReturnPort}`
+        ).toHaveText(updatedReturnPort);
       });
     }
   );

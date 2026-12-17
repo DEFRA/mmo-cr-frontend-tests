@@ -40,7 +40,15 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
     test(
       `Add a ${portType} port from the "${screenName}" screen`,
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description: isDeparture
+            ? 'I can add a port that is not in my list'
+            : 'I can add a return port that is not in my list'
+        }
+      },
       async ({
         catchRecordFlow,
         departurePortPage,
@@ -114,7 +122,13 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
     test(
       `Port search on ${portType} port rejects empty and unapproved input`,
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description: isDeparture ? 'Port must be chosen from the list' : 'Return port must be chosen from the list'
+        }
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage, addPortPage }) => {
         await test.step(`I open Add port for ${portType} port`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -154,7 +168,15 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
     test(
       `Back from Add port on ${portType} port returns to port selection`,
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description: isDeparture
+            ? 'Back returns me to the previous question'
+            : 'Back returns me to the departure port question'
+        }
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage, addPortPage }) => {
         const portPage = isDeparture ? departurePortPage : returnPortPage;
 
@@ -181,7 +203,14 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
   test(
     'Adding a new departure port offers it on return port selection, and adding a new return port offers both on the next record',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: [
+        { type: 'Scenario', description: 'A port I use is offered on my next record' },
+        { type: 'Scenario', description: 'A return port I use is offered on my next record' },
+        { type: 'Scenario', description: 'A port added during a trip is remembered' }
+      ]
+    },
     async ({
       catchRecordFlow,
       departurePortPage,
@@ -216,6 +245,39 @@ test.describe('Add a port that is not among my previously used ports', () => {
         await departurePortPage.expectOnPage();
         await expect(departurePortPage.portRadio(ports.third), `Port ${ports.third} to be offered`).toBeVisible();
         await expect(departurePortPage.portRadio(ports.fourth), `Port ${ports.fourth} to be offered`).toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'A port can be searched for and chosen using only the keyboard',
+    {
+      tag: ['@ui', '@regression', '@favouritePorts', '@accessibility'],
+      annotation: { type: 'Scenario', description: 'Departure port meets accessibility standards' }
+    },
+    async ({ catchRecordFlow, departurePortPage, addPortPage, returnPortPage }) => {
+      await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+      });
+
+      await test.step('I open "Add port" using the keyboard', async () => {
+        await departurePortPage.tabUntilFocused(departurePortPage.addPortLink(), 30);
+        await departurePortPage.pressKey('Enter');
+        await addPortPage.expectOnPage();
+      });
+
+      await test.step(`I search for and choose "${ports.third}" using the keyboard`, async () => {
+        await addPortPage.searchAndSelectPortUsingKeyboard(ports.third);
+      });
+
+      await test.step('I select "Save and continue" using the keyboard', async () => {
+        await addPortPage.saveAndContinueUsingKeyboard();
+      });
+
+      await test.step(`"${ports.third}" is offered as a port I returned to`, async () => {
+        await returnPortPage.expectOnPage();
+        await expect(returnPortPage.portRadio(ports.third), `Return port ${ports.third} to be offered`).toBeVisible();
       });
     }
   );

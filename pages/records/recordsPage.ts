@@ -24,6 +24,7 @@ export class RecordsPage extends BasePage {
     this.page.getByRole('button', { name: this.t('records.createNewRecord') });
 
   public readonly catchRecordsTable = (): Locator => this.page.getByTestId('app-records-table');
+  public readonly columnHeaders = (): Locator => this.catchRecordsTable().getByRole('columnheader');
 
   // Data rows contain cells; the header row only contains column headers
   public readonly recordRows = (): Locator =>
@@ -54,6 +55,7 @@ export class RecordsPage extends BasePage {
     this.recordRow(reference).getByTestId('app-records-created-by');
 
   public readonly draftRecordLinks = (): Locator => this.draftRecordRows().getByRole('link');
+  public readonly recordRowLinks = (): Locator => this.recordRows().getByRole('link');
 
   async openRecord(reference: string) {
     await this.recordLink(reference).click();
@@ -80,4 +82,10 @@ export class RecordsPage extends BasePage {
   public readonly catchRecordStatusesDetails = (): Locator =>
     this.howToRecordDetails().filter({ has: this.page.getByTestId('app-status-help') });
   public readonly statusHelpItems = (): Locator => this.page.getByTestId('app-status-help');
+
+  async ensureDetailsOpen(details: Locator): Promise<void> {
+    if ((await details.getAttribute('open')) === null) {
+      await details.locator('summary').click();
+    }
+  }
 }

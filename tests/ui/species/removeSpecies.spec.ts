@@ -47,7 +47,10 @@ test.describe('Remove species', () => {
 
   test(
     'Displays saved species and allows selecting them for removal',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'I can remove species I no longer catch' }
+    },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('The user selects Remove Species', async () => {
         await speciesSelectionPage.clickRemoveSpecies();
@@ -85,7 +88,10 @@ test.describe('Remove species', () => {
 
   test(
     'Removes selected species and their catch weights when removal is confirmed',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'I can remove species I no longer catch' }
+    },
     async ({ navigationFlow, addSpeciesPage, speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('The user has multiple species selected', async () => {
         // The Remove Species page lists the vessel's saved species, so the third species is added to the vessel first
@@ -147,7 +153,10 @@ test.describe('Remove species', () => {
 
   test(
     'Preserves species and catch weights when removal is cancelled',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'Leaving Remove species keeps all my species' }
+    },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('The user has selected Remove Species', async () => {
         await speciesSelectionPage.clickRemoveSpecies();
@@ -178,7 +187,10 @@ test.describe('Remove species', () => {
 
   test(
     'Preserves the remaining species when a previously saved species is removed',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'I can remove species I no longer catch' }
+    },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('Previously selected species are displayed', async () => {
         await expect(
@@ -203,6 +215,32 @@ test.describe('Remove species', () => {
           speciesSelectionPage.speciesCheckbox(catchSpecies.mackerel.name),
           'Species checkbox to be visible'
         ).toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Requires selecting at least one species before continuing on Remove species',
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: [
+        { type: 'Scenario', description: 'I must choose species to remove' },
+        { type: 'Gap', description: 'GAP-S08: empty removal validation wording not designed' }
+      ]
+    },
+    async ({ speciesSelectionPage, removeSpeciesPage }) => {
+      await test.step('I open Remove species from vessel', async () => {
+        await speciesSelectionPage.clickRemoveSpecies();
+        await removeSpeciesPage.expectOnPage();
+      });
+
+      await test.step('I select Save and continue without choosing a species', async () => {
+        await removeSpeciesPage.clickSaveAndContinue();
+      });
+
+      await test.step('I remain on Remove species with an error shown', async () => {
+        await removeSpeciesPage.expectOnPage();
+        await expect(removeSpeciesPage.errorSummary(), 'Error summary to be visible').toBeVisible();
       });
     }
   );

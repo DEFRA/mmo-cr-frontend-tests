@@ -7,9 +7,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { expect, test as setup } from '../fixtures/commonfixture';
-import { getAuthFilePath, getConfiguredTestAccounts } from '../utils/testAccounts';
+import { getAuthFilePath, getConfiguredTestAccounts, getEnvironmentName } from '../utils/testAccounts';
 
-const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
+const environmentName = getEnvironmentName();
 const configuredAccounts = getConfiguredTestAccounts();
 
 setup.use({ storageState: { cookies: [], origins: [] } });

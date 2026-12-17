@@ -17,7 +17,7 @@ test.describe('Access Catch Recording', () => {
     'Fisher signs in successfully',
     {
       tag: ['@ui', '@smoke', '@signIn', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-01' }
+      annotation: { type: 'Scenario', description: 'Registered fisher signs in' }
     },
     async ({ testAccount, navigationFlow, signInPage, recordsPage }) => {
       await test.step('I am a registered user', async () => {
@@ -56,7 +56,7 @@ test.describe('Access Catch Recording', () => {
     'Incorrect sign-in details',
     {
       tag: ['@ui', '@regression', '@signIn', '@e2e'],
-      annotation: [{ type: 'UAT', description: 'UAT-02' }]
+      annotation: { type: 'Scenario', description: 'Incorrect sign-in details are rejected' }
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('I am on the Sign in screen', async () => {
@@ -97,7 +97,10 @@ test.describe('Access Catch Recording', () => {
   // UNVERIFIED (OQ-G5): requires disposable account and email/API reset-code retrieval
   test.fixme(
     'Reset a forgotten password and sign in',
-    { tag: ['@ui', '@regression', '@forgottenPassword', '@signIn', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@forgottenPassword', '@signIn', '@e2e'],
+      annotation: { type: 'Scenario', description: 'I can create a new password' }
+    },
     async ({ navigationFlow, forgottenPasswordPage, forgottenPasswordCodePage, recordsPage }) => {
       await test.step('I am a registered user who has forgotten my password', async () => {
         await navigationFlow.openForgottenPassword();
