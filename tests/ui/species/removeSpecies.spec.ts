@@ -206,4 +206,27 @@ test.describe('Remove species', () => {
       });
     }
   );
+
+  test(
+    'Requires selecting at least one species before continuing on Remove species',
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Gap', description: 'GAP-S08: empty removal validation wording not designed' }
+    },
+    async ({ speciesSelectionPage, removeSpeciesPage }) => {
+      await test.step('I open Remove species from vessel', async () => {
+        await speciesSelectionPage.clickRemoveSpecies();
+        await removeSpeciesPage.expectOnPage();
+      });
+
+      await test.step('I select Save and continue without choosing a species', async () => {
+        await removeSpeciesPage.clickSaveAndContinue();
+      });
+
+      await test.step('I remain on Remove species with an error shown', async () => {
+        await removeSpeciesPage.expectOnPage();
+        await expect(removeSpeciesPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+      });
+    }
+  );
 });

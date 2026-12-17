@@ -159,6 +159,29 @@ test.describe('Account Access', () => {
         });
       }
     );
+
+    test(
+      'My account favourites remain saved after signing out and back in',
+      { tag: ['@ui', '@regression', '@signOut', '@favourites', '@e2e'] },
+      async ({ createdRecords, accountFavourites, navigationFlow, accountPage, recordsPage, signInPage }) => {
+        void createdRecords;
+        const savedPort = accountFavourites.port(0);
+
+        await test.step('I have a saved favourite port on my account and sign out', async () => {
+          await navigationFlow.openAccount();
+          await expect(accountPage.portsUsedValue(), `Account shows saved port ${savedPort}`).toContainText(savedPort);
+          await accountPage.header.signOutButton().click();
+          await signInPage.signedOutHeading().waitFor();
+        });
+
+        await test.step('When I sign back in, my favourite port is still saved', async () => {
+          await navigationFlow.signIn();
+          await recordsPage.expectOnPage();
+          await navigationFlow.openAccount();
+          await expect(accountPage.portsUsedValue(), `Account keeps saved port ${savedPort}`).toContainText(savedPort);
+        });
+      }
+    );
   });
 
   // UNVERIFIED (OQ-G6): confirm session timeout duration, timeout page (/session-timeout), and Unsent vs Draft status

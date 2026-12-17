@@ -92,6 +92,16 @@ export class NavigationFlow {
     await this.pages.recordsPage.goto(path);
   }
 
+  /** Navigate directly to a public or service path (e.g. /cookies, /privacy-notice, or an invalid route). */
+  async openPath(path: string): Promise<void> {
+    await this.pages.homePage.goto(path);
+  }
+
+  /** Return the current browser URL path and query string without exposing raw page.url() in specs. */
+  async currentUrl(): Promise<string> {
+    return this.pages.homePage.page.url();
+  }
+
   async signIn(options: SignInOptions = {}): Promise<void> {
     const { signInPage, recordsPage } = this.pages;
 

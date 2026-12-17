@@ -30,7 +30,8 @@ export const en = {
     copyright: 'Crown copyright',
     feedback: 'Feedback',
     privacyPolicy: 'Privacy policy',
-    accessibilityStatement: 'Accessibility Statement'
+    accessibilityStatement: 'Accessibility Statement',
+    cookies: 'Cookies'
   },
   home: {
     heading: 'How to record your catch',
@@ -122,7 +123,12 @@ export const en = {
     portsUsed: 'Ports used',
     addPort: 'Add port',
     removePort: 'Remove port',
-    viewAllCatchRecords: 'View all catch records'
+    viewAllCatchRecords: 'View all catch records',
+    skippers: 'Skippers',
+    emailAddress: 'Email address',
+    password: 'Password',
+    address: 'Address',
+    contactNumber: 'Contact number'
   },
   records: {
     heading: 'Your catch records',
@@ -160,6 +166,9 @@ export const en = {
   },
   editReason: {
     heading: 'Why are you editing this catch record?',
+    importantPrefix: 'Important',
+    warningText:
+      'You must have a valid reason for editing this catch record. Editing a catch record without a valid reason may be an offence and could result in enforcement action.',
     errors: {
       required: 'Enter a reason for editing this catch record (2000 characters or fewer)'
     }
@@ -294,6 +303,8 @@ export const en = {
     warningText:
       'By submitting your catch record you are confirming the weight of fish you have landed. Please be aware that fishing authorities may take action in respect of inaccurate catch recording.',
     acceptAndSubmit: 'Accept and submit trip details',
+    incompleteTripNotice:
+      'Trip answers have not been saved yet. Complete the trip dates and both ports before submitting.',
     summaryKeys: {
       vessel: 'Vessel',
       departureDate: 'Date left',
@@ -319,6 +330,15 @@ export const en = {
     }
   },
   confirmation: {
-    heading: 'Your catch record has been submitted'
+    heading: 'Your catch record has been submitted',
+    referenceLabel: 'Your reference number',
+    whatHappensNextHeading: 'What happens next',
+    viewCatchRecords: 'View your catch records',
+    downloadPdf: 'Download PDF'
+  },
+  commonPages: {
+    privacyNoticeHeading: 'Privacy notice',
+    cookiesHeading: 'Cookies',
+    notFoundHeading: 'Page not found'
   }
 } as const;

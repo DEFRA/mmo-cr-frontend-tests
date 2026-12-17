@@ -29,7 +29,9 @@ test.describe('Account details and selections', () => {
       catchRecordFlow,
       departurePortPage,
       gearSelectionPage,
-      speciesSelectionPage
+      speciesSelectionPage,
+      recordsPage,
+      i18n
     }) => {
       test.slow();
       void createdRecords;
@@ -40,14 +42,27 @@ test.describe('Account details and selections', () => {
 
       await test.step('My account displays my personal and vessel details', async () => {
         await expect(accountPage.personalDetailsHeading(), 'Personal details heading is visible').toBeVisible();
+        await expect(
+          accountPage.personalSummaryRow(i18n.t('account.emailAddress')),
+          'Email address row is visible'
+        ).toBeVisible();
+        await expect(
+          accountPage.personalSummaryRow(i18n.t('account.password')),
+          'Password row is visible'
+        ).toBeVisible();
         await expect(accountPage.vesselDetailsHeading(), 'Vessel details heading is visible').toBeVisible();
         await expect(
           accountPage.vesselNameHeading(vessels.testVessel),
           `Vessel heading ${vessels.testVessel} is visible`
         ).toBeVisible();
+        await expect(accountPage.summaryRow(i18n.t('account.skippers')), 'Skippers row is visible').toBeVisible();
         await expect(accountPage.summaryRow('Ports used'), 'Ports used row is visible').toBeVisible();
         await expect(accountPage.summaryRow('Gear onboard'), 'Gear onboard row is visible').toBeVisible();
         await expect(accountPage.summaryRow('Species caught'), 'Species caught row is visible').toBeVisible();
+      });
+
+      await test.step('Your account meets WCAG 2.2 AA accessibility standards', async () => {
+        await accountPage.expectNoAccessibilityViolations();
       });
 
       await test.step('Empty groups still provide an add action', async () => {
@@ -109,6 +124,11 @@ test.describe('Account details and selections', () => {
         );
         await expect(accountPage.getGearOnboardText(), 'Gear onboard restored to original').resolves.toBe(originalGear);
         await expect(accountPage.getPortsUsed(), 'Ports used restored to original').resolves.toEqual(originalPorts);
+      });
+
+      await test.step('I can navigate to Your catch records via View all catch records', async () => {
+        await accountPage.viewAllCatchRecordsButton().click();
+        await recordsPage.expectOnPage();
       });
     }
   );

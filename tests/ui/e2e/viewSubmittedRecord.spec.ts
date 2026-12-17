@@ -11,8 +11,8 @@ import { areas, catchSpecies, checkAnswers, gears, ports, recordStatuses, vessel
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
-  gears: [gears.setLonglines.name],
-  species: [catchSpecies.cod.name]
+  gears: [gears.setLonglines.name, gears.trollingLines.name],
+  species: [catchSpecies.cod.name, catchSpecies.mackerel.name]
 };
 
 test.describe('View Submitted Record', () => {
@@ -147,6 +147,64 @@ test.describe('View Submitted Record', () => {
           submittedRecordPage.deleteCatchRecordOption(),
           'Delete catch record option to be hidden'
         ).toBeHidden();
+      });
+    }
+  );
+
+  test(
+    'Submitted record with two gears shows each gear separately with its own area and species',
+    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    async ({
+      accountFavourites,
+      catchRecordFlow,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage,
+      submittedRecordPage
+    }) => {
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const firstSpecies = accountFavourites.speciesCatch(0);
+      const secondSpecies = { ...accountFavourites.speciesCatch(1), weight: catchSpecies.mackerel.weight };
+
+      const multiGearRef = await catchRecordFlow.completeRecordToReview({
+        vesselName: vessels.testVessel,
+        departurePort: accountFavourites.port(0),
+        returnPort: accountFavourites.port(1),
+        gearCatches: [
+          { gear: firstGear, areaCode: areas.validCode, species: [firstSpecies] },
+          { gear: secondGear, areaCode: areas.validCode, species: [secondSpecies] }
+        ]
+      });
+      await checkAnswersPage.clickAcceptAndSubmit();
+      await confirmationPage.expectOnPage();
+
+      await test.step('I open the two-gear submitted record from my catch records', async () => {
+        await navigationFlow.openRecords();
+        await recordsPage.openRecord(multiGearRef);
+        await submittedRecordPage.expectOnPage();
+      });
+
+      await test.step('Both gears, their catch areas, species and weights are displayed', async () => {
+        await expect(submittedRecordPage.mainContent(), `Shows first gear ${firstGear.name}`).toContainText(
+          firstGear.name
+        );
+        await expect(submittedRecordPage.mainContent(), `Shows second gear ${secondGear.name}`).toContainText(
+          secondGear.name
+        );
+        await expect(submittedRecordPage.mainContent(), `Shows first species ${firstSpecies.name}`).toContainText(
+          firstSpecies.name
+        );
+        await expect(submittedRecordPage.mainContent(), `Shows second species ${secondSpecies.name}`).toContainText(
+          secondSpecies.name
+        );
+        await expect(submittedRecordPage.mainContent(), `Shows first weight ${firstSpecies.weight}`).toContainText(
+          firstSpecies.weight
+        );
+        await expect(submittedRecordPage.mainContent(), `Shows second weight ${secondSpecies.weight}`).toContainText(
+          secondSpecies.weight
+        );
       });
     }
   );

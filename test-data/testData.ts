@@ -132,6 +132,8 @@ export const catchSpecies = {
 
 export const areas = {
   validCode: '46D86',
+  lowercaseValidCode: '46d86',
+  nonExistentCode: '99Z99',
   invalidCode: 'ZZZZZ',
   otherOption: en.statisticalArea.other,
   mapControls: {
@@ -153,6 +155,7 @@ export const checkAnswers = {
   },
   declarationText: en.checkAnswers.declarationText,
   warningText: en.checkAnswers.warningText,
+  incompleteTripNotice: en.checkAnswers.incompleteTripNotice,
   answers: {
     yes: en.common.yes,
     no: en.common.no
@@ -219,6 +222,7 @@ export const signInData = {
     password: 'current-password'
   },
   protectedRoutes: ['/records', '/account', '/select-vessel', '/check-answers'],
+  additionalProtectedRoutes: ['/confirmation'],
   signInHeading: en.signIn.heading,
   recordsPageTitle: en.records.title,
   createAccountGuidance: {

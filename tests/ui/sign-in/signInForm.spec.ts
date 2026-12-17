@@ -199,7 +199,7 @@ test.describe('Sign in form', () => {
     }
   );
 
-  for (const path of signInData.protectedRoutes) {
+  for (const path of [...signInData.protectedRoutes, ...signInData.additionalProtectedRoutes]) {
     test(
       `Redirects unauthenticated user to Sign In from ${path}`,
       { tag: ['@ui', '@regression', '@signIn'] },
@@ -214,6 +214,30 @@ test.describe('Sign in form', () => {
       }
     );
   }
+
+  test(
+    'After signing in I return to the protected page I originally requested',
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Decision', description: 'DEC-008: verify post-login redirect returns to /account' }
+    },
+    async ({ testAccount, navigationFlow, signInPage, accountPage }) => {
+      test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
+
+      await test.step('I am signed out and request "Your account" directly', async () => {
+        await navigationFlow.openProtectedPage('/account');
+        await signInPage.expectOnPage();
+      });
+
+      await test.step('I sign in with valid credentials', async () => {
+        await signInPage.login(testAccount!.email, testAccount!.password);
+      });
+
+      await test.step('I should be taken directly to "Your account"', async () => {
+        await accountPage.expectOnPage();
+      });
+    }
+  );
 
   test(
     'Displays the Sign in page without horizontal overflow on a 320px mobile screen',

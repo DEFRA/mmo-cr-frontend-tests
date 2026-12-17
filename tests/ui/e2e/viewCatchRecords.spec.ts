@@ -94,9 +94,21 @@ test.describe('View Catch Records', () => {
       await test.step('Pagination navigates cleanly when multiple pages of records exist', async () => {
         if (await recordsPage.pagination().isVisible()) {
           await expect(recordsPage.recordRows(), 'Dashboard displays at most 10 records per page').toHaveCount(10);
+          await expect(recordsPage.resultsSummary(), 'Results summary shows record range').toContainText(
+            /Showing \d+ to \d+ of \d+/i
+          );
           if (await recordsPage.nextPaginationLink().isVisible()) {
+            const firstPageLinks = await recordsPage.recordRowLinks().allInnerTexts();
             await recordsPage.nextPaginationLink().click();
             await recordsPage.expectOnPage();
+            const secondPageLinks = await recordsPage.recordRowLinks().allInnerTexts();
+            for (const linkText of secondPageLinks) {
+              expect(firstPageLinks, `Record "${linkText}" should not repeat across pages`).not.toContain(linkText);
+            }
+            if (await recordsPage.previousPaginationLink().isVisible()) {
+              await recordsPage.previousPaginationLink().click();
+              await recordsPage.expectOnPage();
+            }
           }
         }
       });
@@ -126,6 +138,42 @@ test.describe('View Catch Records', () => {
         await expect(recordsPage.catchRecordsTable(), 'Catch records table to be visible').toBeVisible();
         await recordsPage.expectNoHorizontalOverflow();
         await recordsPage.expectNoAccessibilityViolations();
+      });
+    }
+  );
+
+  test(
+    'Dashboard help and status explanations match service guidance',
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
+      annotation: {
+        type: 'Defect',
+        description:
+          'GAP-D02 / GAP-D06: dashboard help shows 8am to 6pm instead of 9am to 5pm and status help explains Unsent instead of Draft'
+      }
+    },
+    async ({ createdRecords, recordsPage, navigationFlow }) => {
+      void createdRecords;
+
+      await test.step('I open my catch records', async () => {
+        await navigationFlow.openRecords();
+      });
+
+      await test.step('Help with catch recording shows guidance and 9am to 5pm helpline hours', async () => {
+        const helpDetails = recordsPage.helpWithCatchRecordingDetails();
+        await recordsPage.ensureDetailsOpen(helpDetails);
+        await expect(helpDetails, 'Dashboard help shows helpline number').toContainText('0300 020 3788');
+        await expect(helpDetails, 'Dashboard help matches homepage 9am to 5pm hours').toContainText(
+          'Monday to Friday, 9am to 5pm'
+        );
+      });
+
+      await test.step('Catch record statuses explains Draft, Submitted, Amended and Late', async () => {
+        const statusDetails = recordsPage.catchRecordStatusesDetails();
+        await recordsPage.ensureDetailsOpen(statusDetails);
+        for (const statusName of ['Draft', 'Submitted', 'Amended', 'Late']) {
+          await expect(statusDetails, `Status help explains ${statusName}`).toContainText(statusName);
+        }
       });
     }
   );

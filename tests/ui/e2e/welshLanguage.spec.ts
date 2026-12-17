@@ -517,5 +517,133 @@ test.describe('Welsh Language', () => {
         });
       }
     );
+
+    test(
+      'Gear, catch area, species, catch not landed and account pages display Welsh headings and errors',
+      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      async ({
+        createdRecords,
+        accountFavourites,
+        navigationFlow,
+        catchRecordFlow,
+        recordsPage,
+        accountPage,
+        gearSelectionPage,
+        addGearPage,
+        removeGearPage,
+        statisticalAreaPage,
+        statisticalAreaOtherPage,
+        speciesSelectionPage,
+        addSpeciesPage,
+        removeSpeciesPage,
+        catchNotLandedPage,
+        speciesNotLandedPage,
+        i18n
+      }) => {
+        void createdRecords;
+        test.slow();
+        const port = accountFavourites.port(0);
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+
+        await test.step('I switch to Welsh and verify Your account labels', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.switchToWelsh();
+          await navigationFlow.openAccount();
+          await accountPage.expectLanguage('cy');
+          await accountPage.expectOnPage();
+          await expect(
+            accountPage.personalDetailsHeading(),
+            `Personal details heading to be ${i18n.t('account.personalDetailsHeading')}`
+          ).toBeVisible();
+          await expect(
+            accountPage.vesselDetailsHeading(),
+            `Vessel details heading to be ${i18n.t('account.vesselDetailsHeading')}`
+          ).toBeVisible();
+        });
+
+        await test.step('Gear selection, Add gear and Remove gear show Welsh headings and errors', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await catchRecordFlow.selectPorts(port, port);
+          await gearSelectionPage.expectLanguage('cy');
+          await gearSelectionPage.expectOnPage();
+          await gearSelectionPage.clickSaveAndContinue();
+          await expect(gearSelectionPage.errorSummary(), 'Welsh gear required error shown').toContainText(
+            i18n.t('gears.errors.selectionRequired')
+          );
+
+          await gearSelectionPage.addGearLink().click();
+          await addGearPage.expectOnPage();
+          await addGearPage.clickSaveAndContinue();
+          await expect(addGearPage.errorSummary(), 'Welsh add gear error shown').toContainText(
+            i18n.t('gears.errors.noneSelected')
+          );
+          await addGearPage.common.backLink().click();
+
+          await gearSelectionPage.removeGearLink().click();
+          await removeGearPage.expectOnPage();
+          await removeGearPage.common.backLink().click();
+        });
+
+        await test.step('Catch area map and Other show Welsh headings, controls and errors', async () => {
+          await catchRecordFlow.selectGears([gear]);
+          await statisticalAreaPage.expectLanguage('cy');
+          await statisticalAreaPage.expectOnPage();
+          await expect(statisticalAreaPage.zoomInButton(), 'Welsh Zoom in button visible').toBeVisible();
+          await expect(statisticalAreaPage.zoomOutButton(), 'Welsh Zoom out button visible').toBeVisible();
+
+          await statisticalAreaPage.clickOther();
+          await statisticalAreaOtherPage.expectOnPage();
+          await statisticalAreaOtherPage.selectAreaRadio(i18n.t('statisticalAreaOther.otherOption'));
+          await statisticalAreaOtherPage.clickSaveAndContinue();
+          await expect(statisticalAreaOtherPage.errorSummary(), 'Welsh area required error shown').toContainText(
+            i18n.t('statisticalAreaOther.errors.alternativeRequired')
+          );
+          await statisticalAreaOtherPage.searchAndSelectAlternativeArea(areas.validCode);
+          await statisticalAreaOtherPage.clickSaveAndContinue();
+        });
+
+        await test.step('Species selection, Add species and Remove species show Welsh headings and errors', async () => {
+          await speciesSelectionPage.expectLanguage('cy');
+          await speciesSelectionPage.expectOnPage();
+          await speciesSelectionPage.clickSaveAndContinue();
+          await expect(speciesSelectionPage.errorSummary(), 'Welsh species required error shown').toContainText(
+            i18n.t('species.errors.noneSelected')
+          );
+
+          await speciesSelectionPage.clickAddSpecies();
+          await addSpeciesPage.expectOnPage();
+          await addSpeciesPage.clickSaveAndContinue();
+          await expect(addSpeciesPage.errorSummary(), 'Welsh add species error shown').toContainText(
+            i18n.t('species.errors.unapproved')
+          );
+          await addSpeciesPage.common.backLink().click();
+
+          await speciesSelectionPage.clickRemoveSpecies();
+          await removeSpeciesPage.expectOnPage();
+          await removeSpeciesPage.common.backLink().click();
+          await catchRecordFlow.enterSpeciesForCurrentGear([species]);
+        });
+
+        await test.step('Catch not landed and Species not landed show Welsh headings and errors', async () => {
+          await catchNotLandedPage.expectLanguage('cy');
+          await catchNotLandedPage.expectOnPage();
+          await catchNotLandedPage.clickSaveAndContinue();
+          await expect(catchNotLandedPage.errorSummary(), 'Welsh catch not landed error shown').toContainText(
+            i18n.t('catchNotLanded.errors.selectionRequired')
+          );
+
+          await catchNotLandedPage.selectCatchNotLanded(true);
+          await catchNotLandedPage.clickSaveAndContinue();
+          await speciesNotLandedPage.expectOnPage();
+          await speciesNotLandedPage.selectSpecies(species.name);
+          await speciesNotLandedPage.clickSaveAndContinue();
+          await expect(speciesNotLandedPage.errorSummary(), 'Welsh weight kept onboard error shown').toContainText(
+            i18n.t('speciesNotLanded.errors.weightRequired')
+          );
+        });
+      }
+    );
   });
 });

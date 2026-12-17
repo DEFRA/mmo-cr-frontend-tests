@@ -16,6 +16,15 @@ export class AccountPage extends BasePage {
   public readonly personalDetailsHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('account.personalDetailsHeading') });
 
+  public readonly personalSummary = (): Locator =>
+    this.personalDetailsHeading().locator('xpath=following-sibling::dl[1]');
+
+  public readonly personalSummaryRow = (key: string): Locator =>
+    this.summaryRowIn(this.personalSummary(), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
+
+  public readonly personalSummaryValue = (key: string): Locator =>
+    this.summaryValueIn(this.personalSummary(), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
+
   public readonly vesselDetailsHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('account.vesselDetailsHeading') });
 

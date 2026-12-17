@@ -4,6 +4,9 @@ import { SigninPage } from '../pages/account/sign-in.page';
 import { ForgottenPasswordPage } from '../pages/account/forgottenPasswordPage';
 import { ForgottenPasswordCodePage } from '../pages/account/forgottenPasswordCodePage';
 import { HomePage } from '../pages/account/homePage';
+import { PrivacyNoticePage } from '../pages/account/privacyNoticePage';
+import { CookiesPage } from '../pages/account/cookiesPage';
+import { NotFoundPage } from '../pages/account/notFoundPage';
 import { RecordsPage } from '../pages/records/recordsPage';
 import { DraftRecordPage } from '../pages/records/draftRecordPage';
 import { SelectVesselPage } from '../pages/trip/selectVesselPage';
@@ -91,6 +94,9 @@ type CommonFixtures = CatchRecordSessionFixtures & {
   forgottenPasswordPage: ForgottenPasswordPage;
   forgottenPasswordCodePage: ForgottenPasswordCodePage;
   homePage: HomePage;
+  privacyNoticePage: PrivacyNoticePage;
+  cookiesPage: CookiesPage;
+  notFoundPage: NotFoundPage;
   recordsPage: RecordsPage;
   draftRecordPage: DraftRecordPage;
   selectVesselPage: SelectVesselPage;
@@ -404,6 +410,9 @@ export const test = base.extend<CommonFixtures>({
   forgottenPasswordPage: pageObject(ForgottenPasswordPage),
   forgottenPasswordCodePage: pageObject(ForgottenPasswordCodePage),
   homePage: pageObject(HomePage),
+  privacyNoticePage: pageObject(PrivacyNoticePage),
+  cookiesPage: pageObject(CookiesPage),
+  notFoundPage: pageObject(NotFoundPage),
   recordsPage: pageObject(RecordsPage),
   draftRecordPage: pageObject(DraftRecordPage),
   selectVesselPage: pageObject(SelectVesselPage),

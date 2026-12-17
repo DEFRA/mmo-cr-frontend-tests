@@ -248,5 +248,8 @@ export const cy: DeepPartialStrings<typeof en> = {
       notLandedSpecies: 'Rhywogaeth',
       weightKeptOnboard: 'Pwysau uwch na’r maint lleiaf a gedwir ar fwrdd neu mewn potiau cadw (kg)'
     }
+  },
+  commonPages: {
+    privacyNoticeHeading: 'Hysbysiad preifatrwydd'
   }
 };

@@ -264,4 +264,27 @@ test.describe('Remove favourite gear', () => {
       });
     }
   );
+
+  test(
+    'Requires selecting at least one gear before continuing on Remove gear',
+    {
+      tag: ['@ui', '@regression', '@favouriteGear'],
+      annotation: { type: 'Gap', description: 'GAP-G06: empty removal validation wording not designed' }
+    },
+    async ({ accountPage, removeGearPage }) => {
+      await test.step('I am on Remove gear from vessel', async () => {
+        await accountPage.clickRemoveGear();
+        await removeGearPage.expectOnPage();
+      });
+
+      await test.step('I select Continue without choosing any gear', async () => {
+        await removeGearPage.clickContinue();
+      });
+
+      await test.step('I remain on Remove gear with an error shown', async () => {
+        await removeGearPage.expectOnPage();
+        await expect(removeGearPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+      });
+    }
+  );
 });

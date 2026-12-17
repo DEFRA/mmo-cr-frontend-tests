@@ -305,4 +305,68 @@ test.describe('Change Answers', () => {
       });
     }
   );
+
+  test(
+    'Changing departure port keeps the return port consistent on Check your details',
+    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    async ({ accountFavourites, checkAnswersPage, departurePortPage, returnPortPage }) => {
+      const newDeparturePort = accountFavourites.port(2);
+
+      await test.step('I select Change next to Port left from', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.departurePort).click();
+        await departurePortPage.expectOnPage();
+      });
+
+      await test.step('I choose a different departure port and save', async () => {
+        await departurePortPage.selectPort(newDeparturePort);
+        await departurePortPage.clickSaveAndContinue();
+        if (await returnPortPage.pageHeading().isVisible()) {
+          await returnPortPage.selectPort(baseRecord.returnPort);
+          await returnPortPage.clickSaveAndContinue();
+        }
+      });
+
+      await test.step('Check your details shows the new departure port and valid return port', async () => {
+        await checkAnswersPage.expectOnPage();
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.departurePort),
+          `Departure port to be ${newDeparturePort}`
+        ).toHaveText(newDeparturePort);
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+          `Return port to remain ${baseRecord.returnPort}`
+        ).toHaveText(baseRecord.returnPort);
+      });
+    }
+  );
+
+  test(
+    'Using browser Back and Forward buttons keeps my latest answers on Check your details',
+    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    async ({ accountFavourites, checkAnswersPage, returnPortPage }) => {
+      const updatedReturnPort = accountFavourites.port(2);
+
+      await test.step('I open Change return port and go back and forward in the browser', async () => {
+        await checkAnswersPage.changeLinkNamed(checkAnswers.changeLinks.returnPort).click();
+        await returnPortPage.expectOnPage();
+        await returnPortPage.goBack();
+        await checkAnswersPage.expectOnPage();
+        await checkAnswersPage.goForward();
+        await returnPortPage.expectOnPage();
+      });
+
+      await test.step('I change the return port and save', async () => {
+        await returnPortPage.selectPort(updatedReturnPort);
+        await returnPortPage.clickSaveAndContinue();
+      });
+
+      await test.step('Check your details displays only my latest return port answer', async () => {
+        await checkAnswersPage.expectOnPage();
+        await expect(
+          checkAnswersPage.summaryValue(checkAnswers.summaryKeys.returnPort),
+          `Return port to reflect latest answer ${updatedReturnPort}`
+        ).toHaveText(updatedReturnPort);
+      });
+    }
+  );
 });

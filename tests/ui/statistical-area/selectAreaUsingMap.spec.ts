@@ -431,6 +431,10 @@ test.describe('ICES statistical sub-rectangle map', () => {
       await test.step('The visible map area is updated', async () => {
         await expect.poll(() => statisticalAreaPage.canvasFingerprint()).not.toBe(initialImage);
       });
+
+      await test.step('The user can reach "Other" using the keyboard', async () => {
+        await statisticalAreaPage.tabUntilFocused(statisticalAreaPage.otherButton(), 10);
+      });
     }
   );
 

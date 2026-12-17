@@ -73,7 +73,8 @@ export abstract class BasePage {
     privacyPolicyLink: (): Locator =>
       this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.privacyPolicy') }),
     accessibilityStatementLink: (): Locator =>
-      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.accessibilityStatement') })
+      this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.accessibilityStatement') }),
+    cookiesLink: (): Locator => this.page.getByRole('contentinfo').getByRole('link', { name: this.t('footer.cookies') })
   };
 
   async goto(url: string) {
@@ -82,6 +83,10 @@ export abstract class BasePage {
 
   async goBack() {
     await this.page.goBack();
+  }
+
+  async goForward() {
+    await this.page.goForward();
   }
 
   async reload() {

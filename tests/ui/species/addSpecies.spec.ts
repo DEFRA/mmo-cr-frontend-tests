@@ -347,4 +347,22 @@ test.describe('Add species to a catch record', () => {
       });
     }
   );
+
+  test(
+    'Back from species selection returns to catch area with the selected area kept',
+    { tag: ['@ui', '@regression', '@addSpecies'] },
+    async ({ speciesSelectionPage, statisticalAreaPage }) => {
+      await test.step('I select Back from the species question', async () => {
+        await speciesSelectionPage.common.backLink().click();
+      });
+
+      await test.step('I return to the catch area map with my selected area kept', async () => {
+        await statisticalAreaPage.expectOnPage();
+        await expect(statisticalAreaPage.mapRegion(), 'Map retains previously selected area').toHaveAttribute(
+          'data-selected-area',
+          /\d{2}[A-Z]\d{2}/
+        );
+      });
+    }
+  );
 });

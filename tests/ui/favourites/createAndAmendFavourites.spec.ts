@@ -452,4 +452,60 @@ test.describe('Create and amend favourites', () => {
       });
     }
   );
+
+  test(
+    'Removes multiple favourite ports at once while keeping unselected ports',
+    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    async ({ favouritesFlow, accountPage, removePortPage }) => {
+      await test.step('I have three favourite ports saved', async () => {
+        await favouritesFlow.ensurePortAdded(ports.first);
+        await favouritesFlow.ensurePortAdded(ports.second);
+        await favouritesFlow.ensurePortAdded(ports.third);
+      });
+
+      await test.step('I select two ports on Remove ports from your favourites and continue', async () => {
+        await accountPage.removePortLink().click();
+        await removePortPage.expectOnPage();
+        await removePortPage.removePorts(ports.first, ports.second);
+      });
+
+      await test.step('Only the unselected third port remains saved', async () => {
+        await accountPage.expectOnPage();
+        await expect(accountPage.portsUsedValue(), `${ports.first} should be removed`).not.toContainText(ports.first);
+        await expect(accountPage.portsUsedValue(), `${ports.second} should be removed`).not.toContainText(ports.second);
+        await expect(accountPage.portsUsedValue(), `${ports.third} should remain`).toContainText(ports.third);
+      });
+    }
+  );
+
+  test(
+    'Submitting Remove ports without choosing a port keeps all saved ports',
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Gap', description: 'GAP-U06: empty remove ports behaviour not designed' }
+    },
+    async ({ favouritesFlow, accountPage, removePortPage }) => {
+      await test.step('I have a favourite port saved', async () => {
+        await favouritesFlow.ensurePortAdded(ports.first);
+      });
+
+      await test.step('I open Remove ports and select Continue without ticking a port', async () => {
+        await accountPage.removePortLink().click();
+        await removePortPage.expectOnPage();
+        await removePortPage.clickContinue();
+      });
+
+      await test.step('Either a validation error is shown or I return to account with the port kept', async () => {
+        await expect(
+          removePortPage.errorSummary().or(accountPage.pageHeading()),
+          'Shows error summary or returns to Your account'
+        ).toBeVisible();
+        if (await removePortPage.errorSummary().isVisible()) {
+          await removePortPage.common.backLink().click();
+          await accountPage.expectOnPage();
+        }
+        await expect(accountPage.portsUsedValue(), `${ports.first} remains saved`).toContainText(ports.first);
+      });
+    }
+  );
 });

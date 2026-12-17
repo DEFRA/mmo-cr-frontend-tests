@@ -18,8 +18,8 @@ import { vessels, ports, gears, catchSpecies, recordStatuses, errorMessages } fr
 
 const testFavourites: Favourites = {
   ports: [ports.third, ports.fourth],
-  gears: [gears.setLonglines.name],
-  species: [catchSpecies.cod.name]
+  gears: [gears.setLonglines.name, gears.trollingLines.name],
+  species: [catchSpecies.cod.name, catchSpecies.mackerel.name]
 };
 
 type TripScenario = {
@@ -131,6 +131,75 @@ test.describe('Create Catch Record', () => {
       }
     );
   }
+
+  test(
+    'Submit a multi-day trip with two gears and catch not landed end to end',
+    { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+    async ({
+      createdRecords,
+      accountFavourites,
+      catchRecordFlow,
+      catchNotLandedPage,
+      speciesNotLandedPage,
+      checkAnswersPage,
+      confirmationPage,
+      navigationFlow,
+      recordsPage,
+      submittedRecordPage
+    }) => {
+      void createdRecords;
+      const referenceDate = new Date();
+      const departurePort = accountFavourites.port(0);
+      const returnPort = accountFavourites.port(1);
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const cod = accountFavourites.speciesCatch(0);
+      const mackerel = { ...accountFavourites.speciesCatch(1), weight: catchSpecies.mackerel.weight };
+      let reference = '';
+
+      await test.step('I create a multi-day catch record with two gears and species weights', async () => {
+        reference = await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterMultiDayTrip({
+          departureDate: daysAgo(2, referenceDate),
+          returnDate: daysAgo(1, referenceDate)
+        });
+        await catchRecordFlow.selectPorts(departurePort, returnPort);
+        await catchRecordFlow.selectGears([firstGear, secondGear]);
+        await catchRecordFlow.enterCatchDetailsForEachGear([
+          { gear: firstGear, species: [cod] },
+          { gear: secondGear, species: [mackerel] }
+        ]);
+      });
+
+      await test.step('I record catch kept onboard and submit the record', async () => {
+        await catchNotLandedPage.selectCatchNotLanded(true);
+        await catchNotLandedPage.clickSaveAndContinue();
+        await speciesNotLandedPage.selectSpecies(cod.name);
+        await speciesNotLandedPage.enterWeightKeptOnboardFor(cod.code, catchSpecies.weights.keptOnboard);
+        await speciesNotLandedPage.clickSaveAndContinue();
+        await checkAnswersPage.expectOnPage();
+        await checkAnswersPage.clickAcceptAndSubmit();
+        await confirmationPage.expectOnPage();
+      });
+
+      await test.step('The submitted record shows both gears, species, weights and catch kept onboard', async () => {
+        await navigationFlow.openRecords();
+        await expect(recordsPage.recordStatus(reference), `Record status to be ${recordStatuses.submitted}`).toHaveText(
+          recordStatuses.submitted
+        );
+        await recordsPage.openRecord(reference);
+        await submittedRecordPage.expectOnPage();
+        await expect(submittedRecordPage.mainContent(), `Shows ${firstGear.name}`).toContainText(firstGear.name);
+        await expect(submittedRecordPage.mainContent(), `Shows ${secondGear.name}`).toContainText(secondGear.name);
+        await expect(submittedRecordPage.mainContent(), `Shows ${cod.name}`).toContainText(cod.name);
+        await expect(submittedRecordPage.mainContent(), `Shows ${mackerel.name}`).toContainText(mackerel.name);
+        await expect(
+          submittedRecordPage.mainContent(),
+          `Shows kept onboard weight ${catchSpecies.weights.keptOnboard}`
+        ).toContainText(catchSpecies.weights.keptOnboard);
+      });
+    }
+  );
 
   test.describe('Multi-vessel account selection', () => {
     test.use({ testFavourites, reuseExistingFavourites: true });
@@ -311,10 +380,33 @@ test.describe('Create Catch Record', () => {
 
         await test.step("I should only see the vessels listed in my account's vessel details", async () => {
           expect(accountVessels.length, 'Account to list at least one vessel').toBeGreaterThan(0);
-          expect(
-            (await selectVesselPage.getVesselNames()).sort(),
-            `Vessel options to be ${accountVessels.join(', ')}`
-          ).toEqual([...accountVessels].sort());
+          const displayedVessels = await selectVesselPage.getVesselNames();
+          expect(displayedVessels.sort(), `Vessel options to be ${accountVessels.join(', ')}`).toEqual(
+            [...accountVessels].sort()
+          );
+        });
+      }
+    );
+
+    test(
+      'Vessels are listed in alphabetical order',
+      { tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'] },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
+        void createdRecords;
+
+        await test.step('I open "Which vessel did you use?"', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+        });
+
+        await test.step('The vessels should be listed in alphabetical order', async () => {
+          const displayedVessels = await selectVesselPage.getVesselNames();
+          expect(displayedVessels.length, 'At least one vessel option to be listed').toBeGreaterThan(0);
+          const alphabetical = [...displayedVessels].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+          expect(displayedVessels, `Vessels to be listed alphabetically as ${alphabetical.join(', ')}`).toEqual(
+            alphabetical
+          );
         });
       }
     );
