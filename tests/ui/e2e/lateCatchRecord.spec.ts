@@ -41,8 +41,7 @@ test.describe('Late Catch Record', () => {
       annotation: [
         { type: 'Scenario', description: 'Late trips are identified' },
         { type: 'Scenario', description: 'A late record is flagged before I submit' },
-        { type: 'Scenario', description: 'A late record is recorded as late' },
-        { type: 'UAT', description: 'UAT-17' }
+        { type: 'Scenario', description: 'A late record is recorded as late' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
@@ -83,8 +82,7 @@ test.describe('Late Catch Record', () => {
       tag: ['@ui', '@regression', '@lateCatchRecord', '@e2e'],
       annotation: [
         { type: 'Scenario', description: 'Late trips are identified' },
-        { type: 'Scenario', description: 'A late record is flagged before I submit' },
-        { type: 'UAT', description: 'UAT-18' }
+        { type: 'Scenario', description: 'A late record is flagged before I submit' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage, tripReturnDatePage }) => {

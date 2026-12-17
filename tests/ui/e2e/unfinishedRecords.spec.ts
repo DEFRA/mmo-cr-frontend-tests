@@ -68,8 +68,7 @@ test.describe('Unfinished Records', () => {
         { type: 'Scenario', description: 'I can see which draft I am working on' },
         { type: 'Scenario', description: 'I can continue a draft with my answers kept' },
         { type: 'Scenario', description: 'I continue from where I left off' },
-        { type: 'Scenario', description: 'A fisher leaves part way and finishes later' },
-        { type: 'UAT', description: 'UAT-19' }
+        { type: 'Scenario', description: 'A fisher leaves part way and finishes later' }
       ]
     },
     async ({
@@ -147,8 +146,7 @@ test.describe('Unfinished Records', () => {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
       annotation: [
         { type: 'Scenario', description: 'I can delete a draft I no longer need' },
-        { type: 'Scenario', description: 'A fisher deletes a draft they no longer need' },
-        { type: 'UAT', description: 'UAT-20' }
+        { type: 'Scenario', description: 'A fisher deletes a draft they no longer need' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, navigationFlow }) => {
@@ -191,8 +189,7 @@ test.describe('Unfinished Records', () => {
       annotation: [
         { type: 'Scenario', description: 'I can see which draft I am working on' },
         { type: 'Scenario', description: 'Opening one draft does not change another' },
-        { type: 'Scenario', description: 'Several drafts are kept separate' },
-        { type: 'UAT', description: 'UAT-28' }
+        { type: 'Scenario', description: 'Several drafts are kept separate' }
       ]
     },
     async ({

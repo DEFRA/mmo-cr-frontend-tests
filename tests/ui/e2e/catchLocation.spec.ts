@@ -24,8 +24,7 @@ test.describe('Catch Location', () => {
       tag: ['@ui', '@regression', '@catchLocation', '@e2e'],
       annotation: [
         { type: 'Scenario', description: 'I can choose a sub-rectangle at sea' },
-        { type: 'Scenario', description: 'Continuing saves the area and moves to species' },
-        { type: 'UAT', description: 'UAT-08' }
+        { type: 'Scenario', description: 'Continuing saves the area and moves to species' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, speciesSelectionPage }) => {

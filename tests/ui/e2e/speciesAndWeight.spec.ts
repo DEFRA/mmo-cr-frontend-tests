@@ -26,10 +26,7 @@ test.describe('Species and Weight', () => {
     'Record species and catch weight',
     {
       tag: ['@ui', '@regression', '@catchWeightRecording', '@e2e'],
-      annotation: [
-        { type: 'Scenario', description: 'I can record a species and its weight' },
-        { type: 'UAT', description: 'UAT-09' }
-      ]
+      annotation: { type: 'Scenario', description: 'I can record a species and its weight' }
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, speciesSelectionPage, checkAnswersPage }) => {
       const port = accountFavourites.port(0);
@@ -82,8 +79,7 @@ test.describe('Species and Weight', () => {
       tag: ['@ui', '@regression', '@catchWeightRecording', '@e2e'],
       annotation: [
         { type: 'Scenario', description: 'The same species can be recorded against two gears' },
-        { type: 'Scenario', description: 'The same species caught with two gears is shown for each gear' },
-        { type: 'UAT', description: 'UAT-10' }
+        { type: 'Scenario', description: 'The same species caught with two gears is shown for each gear' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {

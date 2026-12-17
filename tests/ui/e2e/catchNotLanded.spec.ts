@@ -31,8 +31,7 @@ test.describe('Catch Not Landed', () => {
         { type: 'Scenario', description: 'Some catch is not landed straight away' },
         { type: 'Scenario', description: 'Ticking a species asks for the weight kept' },
         { type: 'Scenario', description: 'I can record catch kept onboard' },
-        { type: 'Scenario', description: 'Catch not landed shows the species and weight kept' },
-        { type: 'UAT', description: 'UAT-11' }
+        { type: 'Scenario', description: 'Catch not landed shows the species and weight kept' }
       ]
     },
     async ({

@@ -30,8 +30,7 @@ test.describe('Fishing Gear', () => {
         { type: 'Scenario', description: 'I can choose more than one gear' },
         { type: 'Scenario', description: 'Catch area is asked for each gear in turn' },
         { type: 'Scenario', description: 'The question comes after every gear has been recorded' },
-        { type: 'Scenario', description: 'Every gear I used is listed' },
-        { type: 'UAT', description: 'UAT-07' }
+        { type: 'Scenario', description: 'Every gear I used is listed' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {

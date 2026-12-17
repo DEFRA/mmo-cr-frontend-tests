@@ -21,8 +21,7 @@ test.describe('View Catch Records', () => {
       annotation: [
         { type: 'Scenario', description: 'Signed-in fisher sees their catch records' },
         { type: 'Scenario', description: 'Each record shows its key details' },
-        { type: 'Scenario', description: 'Each record shows a recognised status' },
-        { type: 'UAT', description: 'UAT-03' }
+        { type: 'Scenario', description: 'Each record shows a recognised status' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, recordsPage, navigationFlow }) => {

@@ -55,8 +55,7 @@ test.describe('Review Catch Record', () => {
         { type: 'Scenario', description: 'Each gear shows its own area and species' },
         { type: 'Scenario', description: 'Weights are shown for each species' },
         { type: 'Scenario', description: 'The vessel cannot be changed from my review' },
-        { type: 'Scenario', description: 'I see the declaration before submitting' },
-        { type: 'UAT', description: 'UAT-13' }
+        { type: 'Scenario', description: 'I see the declaration before submitting' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {

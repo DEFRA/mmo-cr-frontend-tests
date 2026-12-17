@@ -36,8 +36,7 @@ test.describe('Trip Dates', () => {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: [
         { type: 'Scenario', description: 'I can enter the date I set off' },
-        { type: 'Scenario', description: 'I can enter the date I returned' },
-        { type: 'UAT', description: 'UAT-26' }
+        { type: 'Scenario', description: 'I can enter the date I returned' }
       ]
     },
     async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage }) => {
@@ -62,10 +61,7 @@ test.describe('Trip Dates', () => {
     'A future departure date is not accepted',
     {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
-      annotation: [
-        { type: 'Scenario', description: 'Date set off cannot be in the future' },
-        { type: 'UAT', description: 'UAT-26' }
-      ]
+      annotation: { type: 'Scenario', description: 'Date set off cannot be in the future' }
     },
     async ({ tripDepartureDatePage }) => {
       const tomorrow = daysAgo(-1);
@@ -85,10 +81,7 @@ test.describe('Trip Dates', () => {
     'A return date before the departure date is not accepted',
     {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
-      annotation: [
-        { type: 'Scenario', description: 'Date returned cannot be before the date I set off' },
-        { type: 'UAT', description: 'UAT-26' }
-      ]
+      annotation: { type: 'Scenario', description: 'Date returned cannot be before the date I set off' }
     },
     async ({ tripDepartureDatePage, tripReturnDatePage }) => {
       const referenceDate = new Date();

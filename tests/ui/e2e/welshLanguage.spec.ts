@@ -260,8 +260,7 @@ test.describe('Welsh Language', () => {
         annotation: [
           { type: 'Scenario', description: 'Check your details works in Welsh' },
           { type: 'Scenario', description: 'The confirmation works in Welsh' },
-          { type: 'Scenario', description: 'The whole journey works in Welsh' },
-          { type: 'UAT', description: 'UAT-31' }
+          { type: 'Scenario', description: 'The whole journey works in Welsh' }
         ]
       },
       async ({

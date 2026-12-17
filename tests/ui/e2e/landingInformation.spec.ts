@@ -25,8 +25,7 @@ test.describe('Landing Information', () => {
       annotation: [
         { type: 'Scenario', description: 'I am asked whether any catch will not be landed straight away' },
         { type: 'Scenario', description: 'All catch is landed straight away' },
-        { type: 'Scenario', description: 'Catch not landed shows No when all catch was landed' },
-        { type: 'UAT', description: 'UAT-12' }
+        { type: 'Scenario', description: 'Catch not landed shows No when all catch was landed' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {

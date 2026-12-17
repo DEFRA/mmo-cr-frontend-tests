@@ -22,10 +22,7 @@ test.describe('Trip Information', () => {
     'Different departure and return ports',
     {
       tag: ['@ui', '@regression', '@tripDetails', '@e2e'],
-      annotation: [
-        { type: 'Scenario', description: 'I can choose a different port from the one I set off from' },
-        { type: 'UAT', description: 'UAT-06' }
-      ]
+      annotation: { type: 'Scenario', description: 'I can choose a different port from the one I set off from' }
     },
     async ({
       createdRecords,

@@ -32,10 +32,7 @@ test.describe('Account Access', () => {
     'Sign out',
     {
       tag: ['@ui', '@regression', '@signOut', '@e2e'],
-      annotation: [
-        { type: 'Scenario', description: 'I can sign out' },
-        { type: 'UAT', description: 'UAT-30' }
-      ]
+      annotation: { type: 'Scenario', description: 'I can sign out' }
     },
     async ({ navigationFlow, recordsPage, signInPage }) => {
       await test.step('I am signed in', async () => {

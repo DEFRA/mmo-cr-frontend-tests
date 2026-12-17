@@ -24,7 +24,6 @@ const testFavourites: Favourites = {
 
 type TripScenario = {
   tripType: string;
-  uat: string;
   scenario: string;
   multiDayOffsets?: { departure: number; return: number };
   tripStepTitle: string;
@@ -33,14 +32,12 @@ type TripScenario = {
 const tripScenarios: TripScenario[] = [
   {
     tripType: 'same-day',
-    uat: 'UAT-04',
     scenario:
       'Vessel question shows the vessels I can record for; I can choose my vessel and continue; Choosing a vessel creates a draft with a reference; Record reference has the agreed format; A same-day trip shows the same date for leaving and returning; I am told my record has been submitted; Same-day and multi-day trips are both submitted; A fisher records and submits a same-day trip',
     tripStepTitle: 'My trip started and finished today'
   },
   {
     tripType: 'multi-day',
-    uat: 'UAT-05',
     scenario:
       'Vessel question shows the vessels I can record for; I can choose my vessel and continue; Choosing a vessel creates a draft with a reference; Record reference has the agreed format; I am told my record has been submitted; Same-day and multi-day trips are both submitted',
     // Departure two days ago, return yesterday
@@ -56,15 +53,12 @@ test.describe('Create Catch Record', () => {
     test.slow();
   });
 
-  for (const { tripType, uat, scenario, multiDayOffsets, tripStepTitle } of tripScenarios) {
+  for (const { tripType, scenario, multiDayOffsets, tripStepTitle } of tripScenarios) {
     test(
       `Submit a ${tripType} trip`,
       {
         tag: ['@ui', '@smoke', '@createCatchRecord', '@e2e'],
-        annotation: [
-          { type: 'Scenario', description: scenario },
-          { type: 'UAT', description: uat }
-        ]
+        annotation: { type: 'Scenario', description: scenario }
       },
       async ({
         createdRecords,

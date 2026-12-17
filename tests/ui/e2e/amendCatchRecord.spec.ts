@@ -82,8 +82,7 @@ test.describe('Amend Catch Record', () => {
         { type: 'Scenario', description: 'I change an answer' },
         { type: 'Scenario', description: 'I resubmit my edited record' },
         { type: 'Scenario', description: 'The record shows my changes after resubmitting' },
-        { type: 'Scenario', description: 'A fisher corrects a submitted record' },
-        { type: 'UAT', description: 'UAT-14' }
+        { type: 'Scenario', description: 'A fisher corrects a submitted record' }
       ]
     },
     async ({

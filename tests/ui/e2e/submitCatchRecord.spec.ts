@@ -44,8 +44,7 @@ test.describe('Submit Catch Record', () => {
         { type: 'Scenario', description: 'I submit my completed record' },
         { type: 'Scenario', description: 'I am told my record has been submitted' },
         { type: 'Scenario', description: 'Same-day and multi-day trips are both submitted' },
-        { type: 'Scenario', description: 'A submitted record is no longer a draft' },
-        { type: 'UAT', description: 'UAT-15' }
+        { type: 'Scenario', description: 'A submitted record is no longer a draft' }
       ]
     },
     async ({
@@ -102,10 +101,7 @@ test.describe('Submit Catch Record', () => {
     'Cannot submit without confirming the declaration',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: [
-        { type: 'Scenario', description: 'I see the declaration before submitting' },
-        { type: 'UAT', description: 'UAT-16' }
-      ]
+      annotation: { type: 'Scenario', description: 'I see the declaration before submitting' }
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage }) => {
       void createdRecords;
