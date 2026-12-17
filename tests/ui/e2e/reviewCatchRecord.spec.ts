@@ -49,7 +49,15 @@ test.describe('Review Catch Record', () => {
     'Review completed information',
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-13' }
+      annotation: [
+        { type: 'Scenario', description: 'CYR-01: I review my whole record before submitting' },
+        { type: 'Scenario', description: 'CYR-02: Trip details are shown as I entered them' },
+        { type: 'Scenario', description: 'CYR-05: Each gear shows its own area and species' },
+        { type: 'Scenario', description: 'CYR-08: Weights are shown for each species' },
+        { type: 'Scenario', description: 'CYR-16: The vessel cannot be changed from my review' },
+        { type: 'Scenario', description: 'CYR-18: I see the declaration before submitting' },
+        { type: 'UAT', description: 'UAT-13' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
       await test.step('I have completed all required catch information', async () => {
@@ -132,7 +140,13 @@ test.describe('Review Catch Record', () => {
 
   test(
     'Same-day trip shows today for both dates and Back returns to Catch not landed',
-    { tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'CYR-03: A same-day trip shows the same date for leaving and returning' },
+        { type: 'Scenario', description: 'CYR-29: Back returns me to the not landed question' }
+      ]
+    },
     async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
       const referenceDate = new Date();
       const todayText = reviewDate(daysAgo(0, referenceDate));
@@ -176,10 +190,14 @@ test.describe('Review Catch Record', () => {
     'Each Change link identifies what it changes including multi-gear species',
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@accessibility', '@e2e'],
-      annotation: {
-        type: 'Defect',
-        description: 'GAP-C08: Change links may read "Change Change Date left" with duplicated Change text'
-      }
+      annotation: [
+        { type: 'Scenario', description: 'CYR-09: The same species caught with two gears is shown for each gear' },
+        { type: 'Scenario', description: 'CYR-17: Each Change link says what it changes' },
+        {
+          type: 'Defect',
+          description: 'GAP-C08: Change links may read "Change Change Date left" with duplicated Change text'
+        }
+      ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {
       void createdRecords;
@@ -229,10 +247,14 @@ test.describe('Review Catch Record', () => {
     'Incomplete draft opened at Check your details cannot be submitted and shows no undefined values',
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
-      annotation: {
-        type: 'Gap',
-        description: 'GAP-C10 / GAP-T11: direct check-answers access before ports/gear are saved'
-      }
+      annotation: [
+        { type: 'Scenario', description: 'CYR-20: I cannot submit until the trip dates and ports are saved' },
+        { type: 'Scenario', description: 'CYR-25: My review only shows answers I gave' },
+        {
+          type: 'Gap',
+          description: 'GAP-C10 / GAP-T11: direct check-answers access before ports/gear are saved'
+        }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, navigationFlow, checkAnswersPage }) => {
       void createdRecords;

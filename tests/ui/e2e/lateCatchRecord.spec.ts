@@ -38,7 +38,12 @@ test.describe('Late Catch Record', () => {
     'Trip ended over 24 hours ago',
     {
       tag: ['@ui', '@regression', '@lateCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-17' }
+      annotation: [
+        { type: 'Scenario', description: 'TRIP-20: Late trips are identified' },
+        { type: 'Scenario', description: 'CYR-24: A late record is flagged before I submit' },
+        { type: 'Scenario', description: 'E2E-11: A late record is recorded as late' },
+        { type: 'UAT', description: 'UAT-17' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
       await test.step('My trip ended more than 24 hours ago', async () => {
@@ -76,7 +81,11 @@ test.describe('Late Catch Record', () => {
     'Correct trip end date after warning',
     {
       tag: ['@ui', '@regression', '@lateCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-18' }
+      annotation: [
+        { type: 'Scenario', description: 'TRIP-20: Late trips are identified' },
+        { type: 'Scenario', description: 'CYR-24: A late record is flagged before I submit' },
+        { type: 'UAT', description: 'UAT-18' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage, tripReturnDatePage }) => {
       const correctedReturnDate = daysAgo(0);

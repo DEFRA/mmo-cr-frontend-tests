@@ -45,7 +45,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Displays matching gear and required measurement fields when a catalogue entry is selected',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' }
+    },
     async ({ navigationFlow, gearFlow, addGearPage }) => {
       await test.step('I am on the add gear page', async () => {
         await navigationFlow.openAddGear();
@@ -74,7 +77,13 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Displays approved gear search results and rejects entries outside the catalogue',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' },
+        { type: 'Scenario', description: 'GEAR-11: Gear must be chosen from the catalogue' }
+      ]
+    },
     async ({ navigationFlow, addGearPage }) => {
       let firstResult: string | undefined;
 
@@ -108,7 +117,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Displays an error when no gear type is selected',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-11: Gear must be chosen from the catalogue' }
+    },
     async ({ navigationFlow, addGearPage }) => {
       await test.step('I am on the add gear page', async () => {
         await navigationFlow.openAddGear();
@@ -130,7 +142,14 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Makes favourite gear available for catch recording when saved with measurements',
-    { tag: ['@ui', '@smoke', '@addGear'] },
+    {
+      tag: ['@ui', '@smoke', '@addGear'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-01: Gear question lists the gear saved for my vessel' },
+        { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' },
+        { type: 'Scenario', description: 'ACC-15: I add favourite gear with its measurements' }
+      ]
+    },
     async ({ navigationFlow, gearFlow, accountPage, gearSelectionPage }) => {
       await test.step('I am on the add gear page', async () => {
         await navigationFlow.openAddGear();
@@ -160,7 +179,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Displays the saved gear dimension measurement in account favourites',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'ACC-15: I add favourite gear with its measurements' }
+    },
     async ({ navigationFlow, gearFlow, accountPage }) => {
       await test.step('I am on the add gear page', async () => {
         await navigationFlow.openAddGear();
@@ -184,7 +206,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Excludes gear from search results when it is already a favourite',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-14: The same gear cannot be added twice' }
+    },
     async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
       await test.step('I have saved a gear as a favourite', async () => {
         await navigationFlow.openAddGear();
@@ -204,7 +229,13 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Displays an error and preserves the saved configuration when duplicate gear is submitted',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-14: The same gear cannot be added twice' },
+        { type: 'Scenario', description: 'ACC-17: I cannot add the same gear or species twice' }
+      ]
+    },
     async ({ navigationFlow, gearFlow, addGearPage, accountPage, removeGearPage }) => {
       await test.step('I have saved a gear as a favourite', async () => {
         await navigationFlow.openAddGear();
@@ -248,7 +279,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Preserves both favourites when different gear types are saved',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' }
+    },
     async ({ navigationFlow, gearFlow, accountPage }) => {
       await test.step('I have saved gear with measurements as a favourite', async () => {
         await navigationFlow.openAddGear();
@@ -276,7 +310,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Prevents saving gear when required measurements are missing',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-12: Required measurements must be entered' }
+    },
     async ({ navigationFlow, gearFlow, addGearPage }) => {
       await test.step('I have selected gear that requires measurements', async () => {
         await navigationFlow.openAddGear();
@@ -304,7 +341,10 @@ test.describe('Add favourite gear', () => {
   for (const invalidMeasurement of invalidMeasurements) {
     test(
       `Displays an error when a gear measurement is ${invalidMeasurement.description}`,
-      { tag: ['@ui', '@regression', '@addGear'] },
+      {
+        tag: ['@ui', '@regression', '@addGear'],
+        annotation: { type: 'Scenario', description: 'GEAR-13: Measurements must be whole numbers' }
+      },
       async ({ navigationFlow, gearFlow, addGearPage }) => {
         await test.step('I have selected gear that requires measurements', async () => {
           await navigationFlow.openAddGear();
@@ -326,7 +366,10 @@ test.describe('Add favourite gear', () => {
 
   test(
     'Saves the selected gear when Enter is pressed in the input fields',
-    { tag: ['@ui', '@regression', '@addGear'] },
+    {
+      tag: ['@ui', '@regression', '@addGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' }
+    },
     async ({ navigationFlow, gearFlow, addGearPage, accountPage }) => {
       await test.step('I have selected a gear type', async () => {
         await navigationFlow.openAddGear();

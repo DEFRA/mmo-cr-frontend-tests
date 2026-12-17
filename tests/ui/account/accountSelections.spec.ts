@@ -20,7 +20,18 @@ test.describe('Account details and selections', () => {
 
   test(
     'Displays account details, manages selections and offers them in a catch-record journey',
-    { tag: ['@ui', '@regression', '@account'] },
+    {
+      tag: ['@ui', '@regression', '@account'],
+      annotation: [
+        { type: 'Scenario', description: 'ACC-01: I open my account' },
+        { type: 'Scenario', description: 'ACC-04: My vessel details are shown' },
+        { type: 'Scenario', description: 'ACC-06: I can go to my catch records from my account' },
+        { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' },
+        { type: 'Scenario', description: 'ACC-21: An empty list still lets me add' },
+        { type: 'Scenario', description: 'ACC-31: Your account meets accessibility standards' },
+        { type: 'Scenario', description: 'E2E-07: Favourites from my account are used when I record a catch' }
+      ]
+    },
     async ({
       createdRecords,
       accountPage,

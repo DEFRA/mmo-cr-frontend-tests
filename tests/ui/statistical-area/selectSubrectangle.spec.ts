@@ -51,7 +51,10 @@ test.describe('ICES statistical sub-rectangle selection', () => {
   ]) {
     test(
       seaCoverage.title,
-      { tag: ['@ui', seaCoverage.tag, '@statisticalAreaMap'] },
+      {
+        tag: ['@ui', seaCoverage.tag, '@statisticalAreaMap'],
+        annotation: { type: 'Scenario', description: 'AREA-07: I can choose a sub-rectangle at sea' }
+      },
       async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
         let label: MapLabel | undefined;
 
@@ -99,7 +102,10 @@ test.describe('ICES statistical sub-rectangle selection', () => {
 
   test(
     'Excludes sub-rectangles from selection when they are entirely on land',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaMap'],
+      annotation: { type: 'Scenario', description: 'AREA-08: Sub-rectangles entirely on land cannot be chosen' }
+    },
     async ({ mapFlow, statisticalAreaPage }) => {
       let seaCodes = new Set<string>();
       let landOnlyCodes = new Set<string>();
@@ -131,7 +137,13 @@ test.describe('ICES statistical sub-rectangle selection', () => {
 
   test(
     'Highlights and retains a sub-rectangle when it is selected',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaMap'],
+      annotation: [
+        { type: 'Scenario', description: 'AREA-07: I can choose a sub-rectangle at sea' },
+        { type: 'Scenario', description: 'AREA-18: My area is kept when I return to the question' }
+      ]
+    },
     async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
       let label: MapLabel | undefined;
 
@@ -166,7 +178,10 @@ test.describe('ICES statistical sub-rectangle selection', () => {
 
   test(
     'Stores the selected sub-rectangle against the catch record when continuing',
-    { tag: ['@ui', '@regression', '@statisticalAreaMap'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaMap'],
+      annotation: { type: 'Scenario', description: 'AREA-10: Continuing saves the area and moves to species' }
+    },
     async ({ catchRecordFlow, mapFlow, statisticalAreaPage, checkAnswersPage, speciesSelectionPage }) => {
       let label: MapLabel | undefined;
 

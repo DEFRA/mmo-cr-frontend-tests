@@ -19,7 +19,10 @@ test.describe('Complete Catch Record', () => {
     'Required information missing',
     {
       tag: ['@ui', '@regression', '@requiredInformation', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-25' }
+      annotation: [
+        { type: 'Scenario', description: 'TRIP-04: I must answer the same-day question' },
+        { type: 'UAT', description: 'UAT-25' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, tripDatePage, departurePortPage }) => {
       await test.step('I am creating a catch record', async () => {

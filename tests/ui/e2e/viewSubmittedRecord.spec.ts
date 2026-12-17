@@ -50,7 +50,16 @@ test.describe('View Submitted Record', () => {
 
   test(
     'View all details of a submitted record',
-    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'DASH-09: Opening a submitted record shows its details' },
+        { type: 'Scenario', description: 'AMEND-01: I open a submitted record' },
+        { type: 'Scenario', description: 'AMEND-02: The submitted record shows what I submitted' },
+        { type: 'Scenario', description: 'AMEND-04: A submitted record cannot be changed without editing it' },
+        { type: 'Scenario', description: 'AMEND-05: The record status is shown' }
+      ]
+    },
     async ({ navigationFlow, recordsPage, submittedRecordPage }) => {
       const firstCatch = submittedRecord.gearCatches[0];
       if (!firstCatch) throw new Error('Expected at least one gear catch on submittedRecord');
@@ -110,7 +119,10 @@ test.describe('View Submitted Record', () => {
 
   test(
     'Download a submitted record as a PDF',
-    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
+      annotation: { type: 'Scenario', description: 'AMEND-06: I can download a PDF of a submitted record' }
+    },
     async ({ navigationFlow, recordsPage, submittedRecordPage }) => {
       let downloadedFilename = '';
 
@@ -133,7 +145,10 @@ test.describe('View Submitted Record', () => {
 
   test(
     'Submitted records cannot be deleted',
-    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
+      annotation: { type: 'Scenario', description: 'DRAFT-11: Submitted records cannot be deleted' }
+    },
     async ({ navigationFlow, recordsPage, submittedRecordPage, draftRecordPage }) => {
       await test.step('I open it', async () => {
         await navigationFlow.openRecords();
@@ -153,7 +168,10 @@ test.describe('View Submitted Record', () => {
 
   test(
     'Submitted record with two gears shows each gear separately with its own area and species',
-    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
+      annotation: { type: 'Scenario', description: 'AMEND-03: A record with two gears shows each gear separately' }
+    },
     async ({
       accountFavourites,
       catchRecordFlow,

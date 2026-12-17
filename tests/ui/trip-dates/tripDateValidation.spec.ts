@@ -16,6 +16,7 @@ type TripDateCase = {
   offsets: TripDateOffsets;
   outcome: 'accepted' | 'departureError' | 'returnError';
   expectedError?: RegExp | string;
+  scenario: string;
 };
 
 const datePartsAtOffset = (offset: number, referenceDate: Date): DateParts => {
@@ -28,39 +29,64 @@ const datePartsAtOffset = (offset: number, referenceDate: Date): DateParts => {
 };
 
 const validationCases: TripDateCase[] = [
-  { title: 'Accepts a valid trip', offsets: { start: -10, end: -5 }, outcome: 'accepted' },
-  { title: 'Accepts the 365-day boundary', offsets: { start: -365, end: -365 }, outcome: 'accepted' },
-  { title: 'Accepts the 30-day boundary', offsets: { start: -40, end: -10 }, outcome: 'accepted' },
-  { title: 'Accepts a same-day trip', offsets: { start: -3, end: -3 }, outcome: 'accepted' },
+  {
+    title: 'Accepts a valid trip',
+    offsets: { start: -10, end: -5 },
+    outcome: 'accepted',
+    scenario: 'TRIP-07: I can enter the date I set off; TRIP-12: I can enter the date I returned'
+  },
+  {
+    title: 'Accepts the 365-day boundary',
+    offsets: { start: -365, end: -365 },
+    outcome: 'accepted',
+    scenario: 'TRIP-11: Date set off can be up to 365 days ago'
+  },
+  {
+    title: 'Accepts the 30-day boundary',
+    offsets: { start: -40, end: -10 },
+    outcome: 'accepted',
+    scenario: 'TRIP-16: Trip can be up to 30 days long'
+  },
+  {
+    title: 'Accepts a same-day trip',
+    offsets: { start: -3, end: -3 },
+    outcome: 'accepted',
+    scenario: 'TRIP-16: Trip can be up to 30 days long'
+  },
   {
     title: 'Rejects a trip start date more than 365 days ago',
     offsets: { start: -366, end: -366 },
     outcome: 'departureError',
-    expectedError: /365|year/i
+    expectedError: /365|year/i,
+    scenario: 'TRIP-11: Date set off can be up to 365 days ago'
   },
   {
     title: 'Rejects a future trip start date',
     offsets: { start: 1, end: 1 },
     outcome: 'departureError',
-    expectedError: 'Date you left for your trip must be today or in the past'
+    expectedError: 'Date you left for your trip must be today or in the past',
+    scenario: 'TRIP-10: Date set off cannot be in the future'
   },
   {
     title: 'Rejects a trip longer than 30 days',
     offsets: { start: -40, end: -9 },
     outcome: 'returnError',
-    expectedError: /30 days/i
+    expectedError: /30 days/i,
+    scenario: 'TRIP-16: Trip can be up to 30 days long'
   },
   {
     title: 'Rejects an end date before the start date',
     offsets: { start: -5, end: -6 },
     outcome: 'returnError',
-    expectedError: /before|earlier|after/i
+    expectedError: /before|earlier|after/i,
+    scenario: 'TRIP-15: Date returned cannot be before the date I set off'
   },
   {
     title: 'Rejects a future trip end date',
     offsets: { start: 0, end: 1 },
     outcome: 'returnError',
-    expectedError: 'Date you returned from your trip must be today or in the past'
+    expectedError: 'Date you returned from your trip must be today or in the past',
+    scenario: 'TRIP-14: Date returned cannot be in the future'
   }
 ];
 
@@ -76,7 +102,10 @@ const expectDateValidationError = async (datePage: DateInputPage, expected: RegE
 test.describe('Same-day trip question validation', () => {
   test(
     'Same-day trip question requires an answer before continuing',
-    { tag: ['@ui', '@regression', '@tripDateValidation'] },
+    {
+      tag: ['@ui', '@regression', '@tripDateValidation'],
+      annotation: { type: 'Scenario', description: 'TRIP-04: I must answer the same-day question' }
+    },
     async ({ createdRecords, catchRecordFlow, tripDatePage, departurePortPage, addPortPage }) => {
       void createdRecords;
       await test.step('I start a new catch record and reach the same-day trip question', async () => {
@@ -127,10 +156,13 @@ test.describe('Trip date validation', () => {
     });
   });
 
-  for (const { title, offsets, outcome, expectedError } of validationCases) {
+  for (const { title, offsets, outcome, expectedError, scenario } of validationCases) {
     test(
       title,
-      { tag: ['@ui', '@regression', '@tripDateValidation'] },
+      {
+        tag: ['@ui', '@regression', '@tripDateValidation'],
+        annotation: { type: 'Scenario', description: scenario }
+      },
       async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage }) => {
         const start = datePartsAtOffset(offsets.start, referenceDate);
         const end = datePartsAtOffset(offsets.end, referenceDate);
@@ -172,7 +204,13 @@ test.describe('Trip date validation', () => {
 
   test(
     'Displays Day, Month and Year fields with example hint and supports Back to vessel selection',
-    { tag: ['@ui', '@regression', '@tripDateValidation'] },
+    {
+      tag: ['@ui', '@regression', '@tripDateValidation'],
+      annotation: [
+        { type: 'Scenario', description: 'TRIP-05: Back from the same-day question returns to the vessel question' },
+        { type: 'Scenario', description: 'TRIP-06: Date set off question explains the format' }
+      ]
+    },
     async ({ tripDepartureDatePage, tripDatePage, selectVesselPage }) => {
       await test.step('Departure date page displays Day, Month and Year fields', async () => {
         await tripDepartureDatePage.expectOnPage();
@@ -221,7 +259,10 @@ test.describe('Trip date validation', () => {
   for (const { name, parts, expected } of missingDepartureCases) {
     test(
       `Rejects incomplete departure date with ${name}`,
-      { tag: ['@ui', '@regression', '@tripDateValidation'] },
+      {
+        tag: ['@ui', '@regression', '@tripDateValidation'],
+        annotation: { type: 'Scenario', description: 'TRIP-08: Date set off must be complete' }
+      },
       async ({ tripDepartureDatePage }) => {
         const valid = datePartsAtOffset(-5, referenceDate);
         const { day, month, year } = parts(valid);
@@ -242,7 +283,10 @@ test.describe('Trip date validation', () => {
   for (const { name, parts } of invalidDateFormats) {
     test(
       `Rejects invalid departure date format (${name})`,
-      { tag: ['@ui', '@regression', '@tripDateValidation'] },
+      {
+        tag: ['@ui', '@regression', '@tripDateValidation'],
+        annotation: { type: 'Scenario', description: 'TRIP-09: Date set off must be a real date' }
+      },
       async ({ tripDepartureDatePage }) => {
         const valid = datePartsAtOffset(-5, referenceDate);
         const { day, month, year } = parts(valid);
@@ -256,7 +300,10 @@ test.describe('Trip date validation', () => {
   for (const { name, parts } of invalidDateFormats) {
     test(
       `Rejects invalid return date format (${name})`,
-      { tag: ['@ui', '@regression', '@tripDateValidation'] },
+      {
+        tag: ['@ui', '@regression', '@tripDateValidation'],
+        annotation: { type: 'Scenario', description: 'TRIP-09: Date set off must be a real date' }
+      },
       async ({ tripDepartureDatePage, tripReturnDatePage }) => {
         const validStart = datePartsAtOffset(-5, referenceDate);
         await tripDepartureDatePage.enterDate(validStart.day, validStart.month, validStart.year);
@@ -285,7 +332,10 @@ test.describe('Trip date validation', () => {
   for (const { name, parts, pattern } of missingReturnCases) {
     test(
       `Rejects return date with ${name}`,
-      { tag: ['@ui', '@regression', '@tripDateValidation'] },
+      {
+        tag: ['@ui', '@regression', '@tripDateValidation'],
+        annotation: { type: 'Scenario', description: 'TRIP-13: Date returned must be complete' }
+      },
       async ({ tripDepartureDatePage, tripReturnDatePage }) => {
         const validStart = datePartsAtOffset(-5, referenceDate);
         await tripDepartureDatePage.enterDate(validStart.day, validStart.month, validStart.year);
@@ -310,7 +360,10 @@ test.describe('Changing same-day trip answer after entering multi-day dates', ()
 
   test(
     'Switching from multi-day dates back to Yes records today for both dates on review',
-    { tag: ['@ui', '@regression', '@tripDateValidation'] },
+    {
+      tag: ['@ui', '@regression', '@tripDateValidation'],
+      annotation: { type: 'Scenario', description: 'TRIP-18: Changing my answer to the same-day question' }
+    },
     async ({
       createdRecords,
       accountFavourites,

@@ -47,7 +47,10 @@ test.describe('Remove species', () => {
 
   test(
     'Displays saved species and allows selecting them for removal',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-15: I can remove species I no longer catch' }
+    },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('The user selects Remove Species', async () => {
         await speciesSelectionPage.clickRemoveSpecies();
@@ -85,7 +88,10 @@ test.describe('Remove species', () => {
 
   test(
     'Removes selected species and their catch weights when removal is confirmed',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-15: I can remove species I no longer catch' }
+    },
     async ({ navigationFlow, addSpeciesPage, speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('The user has multiple species selected', async () => {
         // The Remove Species page lists the vessel's saved species, so the third species is added to the vessel first
@@ -147,7 +153,10 @@ test.describe('Remove species', () => {
 
   test(
     'Preserves species and catch weights when removal is cancelled',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-16: Leaving Remove species keeps all my species' }
+    },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('The user has selected Remove Species', async () => {
         await speciesSelectionPage.clickRemoveSpecies();
@@ -178,7 +187,10 @@ test.describe('Remove species', () => {
 
   test(
     'Preserves the remaining species when a previously saved species is removed',
-    { tag: ['@ui', '@regression', '@removeSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@removeSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-15: I can remove species I no longer catch' }
+    },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('Previously selected species are displayed', async () => {
         await expect(
@@ -211,7 +223,10 @@ test.describe('Remove species', () => {
     'Requires selecting at least one species before continuing on Remove species',
     {
       tag: ['@ui', '@regression', '@removeSpecies'],
-      annotation: { type: 'Gap', description: 'GAP-S08: empty removal validation wording not designed' }
+      annotation: [
+        { type: 'Scenario', description: 'SPEC-17: I must choose species to remove' },
+        { type: 'Gap', description: 'GAP-S08: empty removal validation wording not designed' }
+      ]
     },
     async ({ speciesSelectionPage, removeSpeciesPage }) => {
       await test.step('I open Remove species from vessel', async () => {

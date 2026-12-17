@@ -17,7 +17,33 @@ const testFavourites: Favourites = {
 
 type AnswerTarget = 'return date' | 'departure port' | 'return port' | 'catch area' | 'catch weight';
 
-const answerCases: AnswerTarget[] = ['return date', 'departure port', 'return port', 'catch area', 'catch weight'];
+const answerCases: { target: AnswerTarget; scenario: string }[] = [
+  {
+    target: 'return date',
+    scenario:
+      'CYR-12: Each answer I can change takes me to the right question; CYR-13: Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'departure port',
+    scenario:
+      'CYR-12: Each answer I can change takes me to the right question; CYR-13: Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'return port',
+    scenario:
+      'RET-17: Changing the return port from Check your details; CYR-12: Each answer I can change takes me to the right question; CYR-13: Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'catch area',
+    scenario:
+      'AREA-19: Changing the area from Check your details; CYR-12: Each answer I can change takes me to the right question; CYR-13: Changing an answer brings me back to my review with the new value'
+  },
+  {
+    target: 'catch weight',
+    scenario:
+      'CYR-12: Each answer I can change takes me to the right question; CYR-13: Changing an answer brings me back to my review with the new value'
+  }
+];
 
 test.describe('Change Answers', () => {
   test.use({ testFavourites, reuseExistingFavourites: true });
@@ -53,10 +79,13 @@ test.describe('Change Answers', () => {
     });
   });
 
-  for (const answer of answerCases) {
+  for (const { target: answer, scenario } of answerCases) {
     test(
       `Change ${answer} from the review`,
-      { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+        annotation: { type: 'Scenario', description: scenario }
+      },
       async ({
         accountFavourites,
         catchRecordFlow,
@@ -166,7 +195,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Add another gear from the review',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-21: Changing gear from Check your details' },
+        { type: 'Scenario', description: 'CYR-14: Adding a gear asks for its details before I return to my review' }
+      ]
+    },
     async ({ accountFavourites, catchRecordFlow, checkAnswersPage, gearSelectionPage }) => {
       const firstGear = accountFavourites.gear(0);
       const secondGear = accountFavourites.gear(1);
@@ -211,7 +246,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Changed answers are submitted',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: {
+        type: 'Scenario',
+        description: 'CYR-13: Changing an answer brings me back to my review with the new value'
+      }
+    },
     async ({
       checkAnswersPage,
       confirmationPage,
@@ -247,7 +288,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Change departure date and species selection from review, and Back keeps original answer',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'CYR-12: Each answer I can change takes me to the right question' },
+        { type: 'Scenario', description: 'CYR-15: Leaving a Change question without saving keeps my answer' }
+      ]
+    },
     async ({
       accountFavourites,
       catchRecordFlow,
@@ -308,7 +355,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Changing departure port keeps the return port consistent on Check your details',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: {
+        type: 'Scenario',
+        description: 'RET-18: Changing the departure port keeps the return port consistent'
+      }
+    },
     async ({ accountFavourites, checkAnswersPage, departurePortPage, returnPortPage }) => {
       const newDeparturePort = accountFavourites.port(2);
 
@@ -342,7 +395,13 @@ test.describe('Change Answers', () => {
 
   test(
     'Using browser Back and Forward buttons keeps my latest answers on Check your details',
-    { tag: ['@ui', '@regression', '@changeAnswers', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@changeAnswers', '@e2e'],
+      annotation: {
+        type: 'Scenario',
+        description: 'E2E-14: Using the browser back and forward buttons keeps my answers'
+      }
+    },
     async ({ accountFavourites, checkAnswersPage, returnPortPage }) => {
       const updatedReturnPort = accountFavourites.port(2);
 

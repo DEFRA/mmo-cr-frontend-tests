@@ -32,7 +32,10 @@ test.describe('Favourites offered during catch recording', () => {
 
   test(
     'Displays favourite gear before the wider catalogue is searched',
-    { tag: ['@ui', '@smoke', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@smoke', '@favouriteGear'],
+      annotation: { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+    },
     async ({ favouritesFlow, navigationFlow, gearSelectionPage, addGearPage }) => {
       await test.step('I have previously saved favourite gear', async () => {
         await favouritesFlow.ensureGearAdded(gears.setLonglines.name);
@@ -61,7 +64,10 @@ test.describe('Favourites offered during catch recording', () => {
 
   test(
     'Displays favourite species before the wider catalogue is searched',
-    { tag: ['@ui', '@smoke', '@favouriteSpecies'] },
+    {
+      tag: ['@ui', '@smoke', '@favouriteSpecies'],
+      annotation: { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+    },
     async ({ favouritesFlow, speciesSelectionPage, navigationFlow, addSpeciesPage }) => {
       await test.step('I have previously saved a favourite species', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
@@ -90,7 +96,13 @@ test.describe('Favourites offered during catch recording', () => {
 
   test(
     'Prevents progression when a favourite species has no mandatory catch weight',
-    { tag: ['@ui', '@regression', '@favouriteSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteSpecies'],
+      annotation: [
+        { type: 'Scenario', description: 'SPEC-07: Weight above minimum size is required' },
+        { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+      ]
+    },
     async ({ favouritesFlow, navigationFlow, speciesSelectionPage }) => {
       await test.step('I have a saved favourite species', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
@@ -137,7 +149,16 @@ test.describe('Favourites offered during catch recording', () => {
   for (const portType of ['departure', 'return'] as const) {
     test(
       `Suggests favourite ports before searching during ${portType}-port entry`,
-      { tag: ['@ui', '@smoke', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@smoke', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description:
+            portType === 'departure'
+              ? 'DEP-05: Returning user chooses from previously used ports; ACC-19: My favourites are offered first when I record a catch'
+              : 'RET-09: Returning user chooses from previously used ports; ACC-19: My favourites are offered first when I record a catch'
+        }
+      },
       async ({ favouritesFlow, navigationFlow, addPortPage, departurePortPage, returnPortPage }) => {
         const portPage = portType === 'departure' ? departurePortPage : returnPortPage;
 

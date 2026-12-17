@@ -18,7 +18,12 @@ test.describe('View Catch Records', () => {
     'View existing catch records',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-03' }
+      annotation: [
+        { type: 'Scenario', description: 'DASH-01: Signed-in fisher sees their catch records' },
+        { type: 'Scenario', description: 'DASH-02: Each record shows its key details' },
+        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
+        { type: 'UAT', description: 'UAT-03' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, recordsPage, navigationFlow }) => {
       void createdRecords;
@@ -67,7 +72,15 @@ test.describe('View Catch Records', () => {
 
   test(
     'Displays dashboard navigation links, help sections and pagination controls',
-    { tag: ['@ui', '@regression', '@catchRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'DASH-05: Many records are split into pages' },
+        { type: 'Scenario', description: 'DASH-10: Header links take me around the service' },
+        { type: 'Scenario', description: 'DASH-11: Help with catch recording is available on the dashboard' },
+        { type: 'Scenario', description: 'DASH-12: Status explanations are available' }
+      ]
+    },
     async ({ createdRecords, recordsPage, accountPage, navigationFlow }) => {
       void createdRecords;
 
@@ -125,7 +138,10 @@ test.describe('View Catch Records', () => {
 
   test(
     'Displays catch records dashboard cleanly on a 320px mobile screen',
-    { tag: ['@ui', '@regression', '@catchRecords', '@accessibility', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchRecords', '@accessibility', '@e2e'],
+      annotation: { type: 'Scenario', description: 'DASH-19: Dashboard meets accessibility standards' }
+    },
     async ({ createdRecords, recordsPage, navigationFlow }) => {
       void createdRecords;
 
@@ -146,11 +162,15 @@ test.describe('View Catch Records', () => {
     'Dashboard help and status explanations match service guidance',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
-      annotation: {
-        type: 'Defect',
-        description:
-          'GAP-D02 / GAP-D06: dashboard help shows 8am to 6pm instead of 9am to 5pm and status help explains Unsent instead of Draft'
-      }
+      annotation: [
+        { type: 'Scenario', description: 'DASH-11: Help with catch recording is available on the dashboard' },
+        { type: 'Scenario', description: 'DASH-12: Status explanations are available' },
+        {
+          type: 'Defect',
+          description:
+            'GAP-D02 / GAP-D06: dashboard help shows 8am to 6pm instead of 9am to 5pm and status help explains Unsent instead of Draft'
+        }
+      ]
     },
     async ({ createdRecords, recordsPage, navigationFlow }) => {
       void createdRecords;

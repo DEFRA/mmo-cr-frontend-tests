@@ -18,7 +18,13 @@ test.describe('Create an account information panel', () => {
 
   test(
     'Displays the expanded account information panel on page load',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Scenario',
+        description: 'SIGN-02: Create an account help explains how each role gets access'
+      }
+    },
     async ({ signInPage }) => {
       await test.step('The Create an account panel is expanded', async () => {
         await expect(signInPage.registrationDetails(), 'Registration details to have attribute open').toHaveAttribute(
@@ -31,7 +37,13 @@ test.describe('Create an account information panel', () => {
 
   test(
     'Expands the account information panel when its collapsed heading is selected',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Scenario',
+        description: 'SIGN-02: Create an account help explains how each role gets access'
+      }
+    },
     async ({ signInPage }) => {
       await test.step('The Create an account information is collapsed', async () => {
         await signInPage.registerLink().click();
@@ -77,7 +89,13 @@ test.describe('Create an account information panel', () => {
 
   test(
     'Collapses the account information panel when its expanded heading is selected',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Scenario',
+        description: 'SIGN-02: Create an account help explains how each role gets access'
+      }
+    },
     async ({ signInPage }) => {
       await test.step('The Create an account information panel is expanded', async () => {
         await expect(signInPage.registrationDetails(), 'Registration details to have attribute open').toHaveAttribute(
@@ -101,7 +119,13 @@ test.describe('Create an account information panel', () => {
 
   test(
     'Keeps the account information panel expanded when scrolling',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Scenario',
+        description: 'SIGN-02: Create an account help explains how each role gets access'
+      }
+    },
     async ({ signInPage }) => {
       await test.step('The Create an account information panel is expanded', async () => {
         await signInPage.registerLink().click();

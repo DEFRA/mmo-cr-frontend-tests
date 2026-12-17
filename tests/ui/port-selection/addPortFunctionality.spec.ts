@@ -97,7 +97,15 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'First-time entry searches for departure port, offers it on return port, and uses radio selection on the next record',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: [
+          { type: 'Scenario', description: 'DEP-01: First-time user is asked to enter the port they set off from' },
+          { type: 'Scenario', description: 'DEP-02: Typing part of a port name suggests matching ports' },
+          { type: 'Scenario', description: 'DEP-03: I can save the port I set off from' },
+          { type: 'Scenario', description: 'DEP-10: A port I use is offered on my next record' }
+        ]
+      },
       async ({
         catchRecordFlow,
         addPortPage,
@@ -166,7 +174,17 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'First-time entry allows adding a different return port via Add port and offers both on the next record',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: [
+          { type: 'Scenario', description: 'RET-05: I am asked to enter the port I returned to' },
+          { type: 'Scenario', description: 'RET-06: Typing part of a port name suggests matching ports' },
+          { type: 'Scenario', description: 'RET-07: I can save the port I returned to from the search' },
+          { type: 'Scenario', description: 'RET-14: I can add a return port that is not in my list' },
+          { type: 'Scenario', description: 'RET-16: A return port I use is offered on my next record' },
+          { type: 'Scenario', description: 'RET-19: Back returns me to the departure port question' }
+        ]
+      },
       async ({
         catchRecordFlow,
         addPortPage,
@@ -229,7 +247,13 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'First-time entry validates empty and unapproved departure input and Back returns to trip date',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: [
+          { type: 'Scenario', description: 'DEP-04: Port must be chosen from the list' },
+          { type: 'Scenario', description: 'DEP-15: Back returns me to the previous question' }
+        ]
+      },
       async ({ catchRecordFlow, addPortPage, tripDatePage }) => {
         await test.step(`I reach first-time departure port entry for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -275,7 +299,13 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'Single previously used port uses radio selection for departure and return instead of same-port confirmation',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: [
+          { type: 'Scenario', description: 'DEP-05: Returning user chooses from previously used ports' },
+          { type: 'Scenario', description: 'RET-09: Returning user chooses from previously used ports' }
+        ]
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage, confirmSamePortPage, gearSelectionPage }) => {
         await test.step(`I start a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -321,7 +351,13 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'Record the same previously used port as the departure and return port',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: [
+          { type: 'Scenario', description: 'DEP-06: I can choose a previously used port' },
+          { type: 'Scenario', description: 'RET-11: I can choose the same port I set off from' }
+        ]
+      },
       async ({ catchRecordFlow, returnPortPage, gearSelectionPage, checkAnswersPage }) => {
         await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -369,7 +405,13 @@ test.describe('Select a previously used port or add another port', () => {
 
       test(
         `A ${portType} port must be selected`,
-        { tag: ['@ui', '@regression', '@favouritePorts'] },
+        {
+          tag: ['@ui', '@regression', '@favouritePorts'],
+          annotation: {
+            type: 'Scenario',
+            description: isDeparture ? 'DEP-07: I must choose a port' : 'RET-12: I must choose a return port'
+          }
+        },
         async ({ catchRecordFlow, departurePortPage, returnPortPage, gearSelectionPage }) => {
           const currentPage = isDeparture ? departurePortPage : returnPortPage;
           const nextPage = isDeparture ? returnPortPage : gearSelectionPage;
@@ -399,7 +441,13 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'Only one previously used port can be selected at a time on departure and return port screens',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: [
+          { type: 'Scenario', description: 'DEP-08: Only one port can be chosen' },
+          { type: 'Scenario', description: 'RET-13: Only one return port can be chosen' }
+        ]
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage }) => {
         await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -432,7 +480,10 @@ test.describe('Select a previously used port or add another port', () => {
     for (const { tripType, tripDates, previousScreen } of backNavigationScenarios) {
       test(
         `Back from the departure port screen returns to the previous screen of a ${tripType} catch record`,
-        { tag: ['@ui', '@regression', '@favouritePorts'] },
+        {
+          tag: ['@ui', '@regression', '@favouritePorts'],
+          annotation: { type: 'Scenario', description: 'DEP-15: Back returns me to the previous question' }
+        },
         async ({ catchRecordFlow, departurePortPage, tripDatePage, tripReturnDatePage }) => {
           const previousPage = tripDates ? tripReturnDatePage : tripDatePage;
 
@@ -458,7 +509,10 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'Back from the return port screen returns to the departure port screen',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: { type: 'Scenario', description: 'RET-19: Back returns me to the departure port question' }
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage }) => {
         await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -485,7 +539,10 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'Previously used ports are listed in alphabetical order with none selected',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: { type: 'Scenario', description: 'DEP-05: Returning user chooses from previously used ports' }
+      },
       async ({ catchRecordFlow, departurePortPage }) => {
         await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -510,7 +567,10 @@ test.describe('Select a previously used port or add another port', () => {
 
     test(
       'A previously used port is offered again on my next new catch record',
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: { type: 'Scenario', description: 'DEP-10: A port I use is offered on my next record' }
+      },
       async ({ catchRecordFlow, departurePortPage }) => {
         await test.step(`I have recorded "${ports.first}" as the port I set off from on a new same-day catch record for "${vessels.testVessel}"`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -537,7 +597,15 @@ test.describe('Select a previously used port or add another port', () => {
     for (const { portScreen, isReturnScreen } of welshScenarios) {
       test(
         `The "${portScreen}" screen is displayed in Welsh`,
-        { tag: ['@ui', '@regression', '@favouritePorts'] },
+        {
+          tag: ['@ui', '@regression', '@favouritePorts'],
+          annotation: {
+            type: 'Scenario',
+            description: isReturnScreen
+              ? 'RET-20: Return port pages work in Welsh'
+              : 'DEP-16: Departure port works in Welsh'
+          }
+        },
         async ({ catchRecordFlow, departurePortPage, returnPortPage, i18n }) => {
           const portPage = isReturnScreen ? returnPortPage : departurePortPage;
 

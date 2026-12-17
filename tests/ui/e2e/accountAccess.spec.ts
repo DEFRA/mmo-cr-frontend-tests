@@ -32,7 +32,10 @@ test.describe('Account Access', () => {
     'Sign out',
     {
       tag: ['@ui', '@regression', '@signOut', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-30' }
+      annotation: [
+        { type: 'Scenario', description: 'SIGN-12: I can sign out' },
+        { type: 'UAT', description: 'UAT-30' }
+      ]
     },
     async ({ navigationFlow, recordsPage, signInPage }) => {
       await test.step('I am signed in', async () => {
@@ -58,11 +61,14 @@ test.describe('Account Access', () => {
     'I cannot see my catch records again after signing out',
     {
       tag: ['@ui', '@regression', '@signOut', '@e2e'],
-      annotation: {
-        type: 'Defect',
-        description:
-          'Browser Back after Sign out shows the cached "Your catch records" page (found 14 Dec 2026; SIGN-12)'
-      }
+      annotation: [
+        { type: 'Scenario', description: 'SIGN-12: I can sign out' },
+        {
+          type: 'Defect',
+          description:
+            'Browser Back after Sign out shows the cached "Your catch records" page (found 14 Dec 2026; SIGN-12)'
+        }
+      ]
     },
     async ({ navigationFlow, recordsPage, signInPage }) => {
       await test.step('I am signed in', async () => {
@@ -93,7 +99,13 @@ test.describe('Account Access', () => {
 
     test(
       'My draft is still there after I sign out',
-      { tag: ['@ui', '@regression', '@signOut', '@draftRecords', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@signOut', '@draftRecords', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'DRAFT-07: My draft is still there after I sign out' },
+          { type: 'Scenario', description: 'E2E-03: A fisher leaves part way and finishes later' }
+        ]
+      },
       async ({
         createdRecords,
         accountFavourites,
@@ -162,7 +174,10 @@ test.describe('Account Access', () => {
 
     test(
       'My account favourites remain saved after signing out and back in',
-      { tag: ['@ui', '@regression', '@signOut', '@favourites', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@signOut', '@favourites', '@e2e'],
+        annotation: { type: 'Scenario', description: 'ACC-20: My favourites are kept' }
+      },
       async ({ createdRecords, accountFavourites, navigationFlow, accountPage, recordsPage, signInPage }) => {
         void createdRecords;
         const savedPort = accountFavourites.port(0);
@@ -187,7 +202,10 @@ test.describe('Account Access', () => {
   // UNVERIFIED (OQ-G6): confirm session timeout duration, timeout page (/session-timeout), and Unsent vs Draft status
   test.fixme(
     'Session expires while creating a catch record',
-    { tag: ['@ui', '@regression', '@signOut', '@draftRecords', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@signOut', '@draftRecords', '@e2e'],
+      annotation: { type: 'Scenario', description: 'E2E-13: My session ends part way through a record' }
+    },
     async ({ createdRecords, navigationFlow, catchRecordFlow, tripDatePage, signInPage, recordsPage }) => {
       void createdRecords;
       let reference = '';

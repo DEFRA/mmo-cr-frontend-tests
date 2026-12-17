@@ -33,7 +33,14 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Adds a species to the catch record when an approved catalogue entry is selected',
-    { tag: ['@ui', '@smoke', '@addSpecies'] },
+    {
+      tag: ['@ui', '@smoke', '@addSpecies'],
+      annotation: [
+        { type: 'Scenario', description: 'SPEC-01: Species question names the gear and explains live weight' },
+        { type: 'Scenario', description: 'SPEC-02: Species saved for my vessel are listed' },
+        { type: 'Scenario', description: 'SPEC-12: I can add a species from the catalogue' }
+      ]
+    },
     async ({ navigationFlow, speciesFlow, addSpeciesPage, speciesSelectionPage }) => {
       let species: string;
 
@@ -72,7 +79,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Displays matching species when part of a species name is entered',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-12: I can add a species from the catalogue' }
+    },
     async ({ navigationFlow, speciesFlow, addSpeciesPage, speciesSelectionPage }) => {
       let species: string;
       let searchTerm: string;
@@ -101,7 +111,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Preserves existing species when another species is added',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-12: I can add a species from the catalogue' }
+    },
     async ({ navigationFlow, speciesFlow, addSpeciesPage, speciesSelectionPage }) => {
       let firstSpecies: string;
       let secondSpecies: string;
@@ -143,7 +156,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Displays an error when the same species is added again',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-14: The same species cannot be added twice' }
+    },
     async ({ navigationFlow, speciesFlow, addSpeciesPage }) => {
       let species: string;
 
@@ -171,7 +187,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Preserves the saved species selection when another species is added',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-12: I can add a species from the catalogue' }
+    },
     async ({ navigationFlow, speciesFlow, speciesSelectionPage, catchNotLandedPage }) => {
       let firstSpecies: string;
       let secondSpecies: string;
@@ -219,7 +238,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Displays an error when no species is selected',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-03: I must choose at least one species' }
+    },
     async ({ speciesSelectionPage }) => {
       await test.step('No species have been selected', async () => {
         await speciesSelectionPage.uncheckAllSpecies();
@@ -241,7 +263,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Adds a matching species when the search term is changed and a new result is selected',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-12: I can add a species from the catalogue' }
+    },
     async ({ navigationFlow, speciesFlow, addSpeciesPage, speciesSelectionPage }) => {
       let firstSpecies: string;
       let secondSpecies: string;
@@ -297,7 +322,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Rejects species entries when the text is outside the approved catalogue',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-13: Species must be chosen from the catalogue' }
+    },
     async ({ navigationFlow, addSpeciesPage, speciesSelectionPage }) => {
       let unapprovedSpecies: string;
 
@@ -331,7 +359,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Displays an error when Add species is submitted with an empty search box',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-13: Species must be chosen from the catalogue' }
+    },
     async ({ navigationFlow, addSpeciesPage }) => {
       await test.step('I open Add species and submit without entering a species', async () => {
         await navigationFlow.openAddSpecies();
@@ -350,7 +381,10 @@ test.describe('Add species to a catch record', () => {
 
   test(
     'Back from species selection returns to catch area with the selected area kept',
-    { tag: ['@ui', '@regression', '@addSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@addSpecies'],
+      annotation: { type: 'Scenario', description: 'SPEC-22: Back returns me to the catch area question' }
+    },
     async ({ speciesSelectionPage, statisticalAreaPage }) => {
       await test.step('I select Back from the species question', async () => {
         await speciesSelectionPage.common.backLink().click();

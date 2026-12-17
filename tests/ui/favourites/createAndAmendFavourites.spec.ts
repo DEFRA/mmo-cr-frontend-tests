@@ -32,6 +32,7 @@ const saveableFavourites = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'ACC-16: I add a favourite species',
     searchStep: 'I search for and save an approved species',
     removeExisting: ({ favouritesFlow }: SaveFixtures) =>
       favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name),
@@ -40,6 +41,7 @@ const saveableFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'ACC-15: I add favourite gear with its measurements',
     searchStep: 'I search for and save approved gear with its required measurements',
     removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removeGearFromAccount(gears.setLonglines.name),
     addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addGearToAccount(gears.setLonglines.name)
@@ -47,6 +49,7 @@ const saveableFavourites = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'ACC-07: I add a favourite port',
     searchStep: 'I search for and save an approved port',
     removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removePortFromAccount(ports.first),
     addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addPortToAccount(ports.first)
@@ -67,6 +70,7 @@ const duplicateFavouriteCases = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'ACC-17: I cannot add the same gear or species twice',
     errorMatcher: duplicateSpeciesError as string | RegExp,
     ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name),
     attemptDuplicate: async ({ accountPage, speciesFlow }: DuplicateFixtures) => {
@@ -86,6 +90,7 @@ const duplicateFavouriteCases = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'ACC-17: I cannot add the same gear or species twice',
     errorMatcher: duplicateGearError as string | RegExp,
     ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
     attemptDuplicate: async ({ accountPage, addGearPage }: DuplicateFixtures) => {
@@ -103,6 +108,7 @@ const duplicateFavouriteCases = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'ACC-08: I cannot add the same port twice',
     errorMatcher: /already/i as string | RegExp,
     ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensurePortAdded(ports.first),
     attemptDuplicate: async ({ accountPage, addPortPage }: DuplicateFixtures) => {
@@ -134,6 +140,7 @@ const removableFavourites = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'ACC-18: I remove favourite gear and species',
     name: catchSpecies.cod.name,
     haveStep: 'I have a favourite species',
     ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name),
@@ -147,6 +154,7 @@ const removableFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'ACC-18: I remove favourite gear and species',
     name: gears.setLonglines.name,
     haveStep: 'I have favourite gear',
     ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
@@ -160,6 +168,7 @@ const removableFavourites = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'ACC-10: I remove a favourite port',
     name: ports.first,
     haveStep: 'I have a favourite port',
     ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensurePortAdded(ports.first),
@@ -183,6 +192,7 @@ const unapprovedFavourites = [
   {
     kind: 'gear',
     tag: '@favouriteGear',
+    scenario: 'GEAR-11: Gear must be chosen from the catalogue',
     trySaveStep: 'I try to save gear outside the approved catalogue',
     rejectedStep: 'I must select valid gear from the list',
     error: errorMessages.gears.unapproved,
@@ -194,6 +204,7 @@ const unapprovedFavourites = [
   {
     kind: 'species',
     tag: '@favouriteSpecies',
+    scenario: 'SPEC-13: Species must be chosen from the catalogue',
     trySaveStep: 'I try to save a species outside the approved catalogue',
     rejectedStep: 'I cannot save the unapproved species',
     error: errorMessages.species.unapprovedFavourite,
@@ -209,6 +220,7 @@ const unapprovedFavourites = [
   {
     kind: 'port',
     tag: '@favouritePorts',
+    scenario: 'ACC-09: I can only add ports from the list',
     trySaveStep: 'I try to save a port outside the approved catalogue',
     rejectedStep: 'I must select a valid port from the list',
     error: errorMessages.ports.unapproved,
@@ -244,7 +256,10 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Displays saved favourites grouped by species, ports and gear',
-    { tag: ['@ui', '@regression', '@favouriteSpecies'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteSpecies'],
+      annotation: { type: 'Scenario', description: 'ACC-04: My vessel details are shown' }
+    },
     async ({ accountPage }) => {
       await test.step('My account displays species, ports and gear in separate groups', async () => {
         await expect(accountPage.summaryRow('Species caught'), 'Summary row to be visible').toBeVisible();
@@ -257,7 +272,10 @@ test.describe('Create and amend favourites', () => {
   for (const favourite of saveableFavourites) {
     test(
       `Saves a ${favourite.kind} favourite when an approved catalogue entry is selected`,
-      { tag: ['@ui', '@smoke', favourite.tag] },
+      {
+        tag: ['@ui', '@smoke', favourite.tag],
+        annotation: { type: 'Scenario', description: favourite.scenario }
+      },
       async ({ favouritesFlow, accountPage }) => {
         const fixtures = { favouritesFlow, accountPage };
 
@@ -275,7 +293,10 @@ test.describe('Create and amend favourites', () => {
   for (const duplicate of duplicateFavouriteCases) {
     test(
       `Displays an error and prevents duplicates when an existing ${duplicate.kind} favourite is added again`,
-      { tag: ['@ui', '@regression', duplicate.tag] },
+      {
+        tag: ['@ui', '@regression', duplicate.tag],
+        annotation: { type: 'Scenario', description: duplicate.scenario }
+      },
       async ({
         favouritesFlow,
         speciesFlow,
@@ -322,7 +343,10 @@ test.describe('Create and amend favourites', () => {
   for (const favourite of removableFavourites) {
     test(
       `Removes a ${favourite.kind} favourite when removal is confirmed`,
-      { tag: ['@ui', '@regression', favourite.tag] },
+      {
+        tag: ['@ui', '@regression', favourite.tag],
+        annotation: { type: 'Scenario', description: favourite.scenario }
+      },
       async ({ favouritesFlow, accountPage, removeSpeciesPage, removeGearPage, removePortPage }) => {
         const fixtures = { favouritesFlow, accountPage, removeSpeciesPage, removeGearPage, removePortPage };
 
@@ -352,7 +376,14 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Saves the replacement port when an existing favourite is removed and another is added',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: [
+        { type: 'Scenario', description: 'ACC-07: I add a favourite port' },
+        { type: 'Scenario', description: 'ACC-10: I remove a favourite port' },
+        { type: 'Scenario', description: 'ACC-13: A removed port is no longer offered but can still be found' }
+      ]
+    },
     async ({ favouritesFlow, accountPage }) => {
       await test.step('I have a favourite port', async () => {
         await favouritesFlow.ensurePortAdded(ports.first);
@@ -377,7 +408,10 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Suggests matching approved ports when part of a port name is entered',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Scenario', description: 'ACC-07: I add a favourite port' }
+    },
     async ({ accountPage, addPortPage }) => {
       await test.step('I am adding a port favourite', async () => {
         await accountPage.addPortLink().click();
@@ -399,7 +433,10 @@ test.describe('Create and amend favourites', () => {
   for (const favourite of unapprovedFavourites) {
     test(
       `Rejects ${favourite.kind} favourites when free text is outside the approved catalogue`,
-      { tag: ['@ui', '@regression', favourite.tag] },
+      {
+        tag: ['@ui', '@regression', favourite.tag],
+        annotation: { type: 'Scenario', description: favourite.scenario }
+      },
       async ({ accountPage, addGearPage, addSpeciesPage, addPortPage }) => {
         const pages = { accountPage, addGearPage, addSpeciesPage, addPortPage };
 
@@ -425,7 +462,10 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Preserves saved favourites when the account page is reloaded',
-    { tag: ['@ui', '@regression', '@favourites'] },
+    {
+      tag: ['@ui', '@regression', '@favourites'],
+      annotation: { type: 'Scenario', description: 'ACC-20: My favourites are kept' }
+    },
     async ({ favouritesFlow, accountPage }) => {
       await test.step('I have saved species, gear and port favourites', async () => {
         await favouritesFlow.ensureSpeciesAdded(catchSpecies.cod.name);
@@ -455,7 +495,10 @@ test.describe('Create and amend favourites', () => {
 
   test(
     'Removes multiple favourite ports at once while keeping unselected ports',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Scenario', description: 'ACC-11: I remove several ports at once' }
+    },
     async ({ favouritesFlow, accountPage, removePortPage }) => {
       await test.step('I have three favourite ports saved', async () => {
         await favouritesFlow.ensurePortAdded(ports.first);
@@ -482,7 +525,10 @@ test.describe('Create and amend favourites', () => {
     'Submitting Remove ports without choosing a port keeps all saved ports',
     {
       tag: ['@ui', '@regression', '@favouritePorts'],
-      annotation: { type: 'Gap', description: 'GAP-U06: empty remove ports behaviour not designed' }
+      annotation: [
+        { type: 'Scenario', description: 'ACC-12: I must choose a port to remove' },
+        { type: 'Gap', description: 'GAP-U06: empty remove ports behaviour not designed' }
+      ]
     },
     async ({ favouritesFlow, accountPage, removePortPage }) => {
       await test.step('I have a favourite port saved', async () => {

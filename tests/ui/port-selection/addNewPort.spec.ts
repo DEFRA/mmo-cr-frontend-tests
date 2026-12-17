@@ -40,7 +40,15 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
     test(
       `Add a ${portType} port from the "${screenName}" screen`,
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description: isDeparture
+            ? 'DEP-09: I can add a port that is not in my list'
+            : 'RET-14: I can add a return port that is not in my list'
+        }
+      },
       async ({
         catchRecordFlow,
         departurePortPage,
@@ -114,7 +122,15 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
     test(
       `Port search on ${portType} port rejects empty and unapproved input`,
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description: isDeparture
+            ? 'DEP-04: Port must be chosen from the list'
+            : 'RET-08: Return port must be chosen from the list'
+        }
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage, addPortPage }) => {
         await test.step(`I open Add port for ${portType} port`, async () => {
           await catchRecordFlow.startRecord(vessels.testVessel);
@@ -154,7 +170,15 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
     test(
       `Back from Add port on ${portType} port returns to port selection`,
-      { tag: ['@ui', '@regression', '@favouritePorts'] },
+      {
+        tag: ['@ui', '@regression', '@favouritePorts'],
+        annotation: {
+          type: 'Scenario',
+          description: isDeparture
+            ? 'DEP-15: Back returns me to the previous question'
+            : 'RET-19: Back returns me to the departure port question'
+        }
+      },
       async ({ catchRecordFlow, departurePortPage, returnPortPage, addPortPage }) => {
         const portPage = isDeparture ? departurePortPage : returnPortPage;
 
@@ -181,7 +205,14 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
   test(
     'Adding a new departure port offers it on return port selection, and adding a new return port offers both on the next record',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: [
+        { type: 'Scenario', description: 'DEP-10: A port I use is offered on my next record' },
+        { type: 'Scenario', description: 'RET-16: A return port I use is offered on my next record' },
+        { type: 'Scenario', description: 'E2E-08: A port added during a trip is remembered' }
+      ]
+    },
     async ({
       catchRecordFlow,
       departurePortPage,
@@ -222,7 +253,10 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
   test(
     'A port can be searched for and chosen using only the keyboard',
-    { tag: ['@ui', '@regression', '@favouritePorts', '@accessibility'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts', '@accessibility'],
+      annotation: { type: 'Scenario', description: 'DEP-17: Departure port meets accessibility standards' }
+    },
     async ({ catchRecordFlow, departurePortPage, addPortPage, returnPortPage }) => {
       await test.step(`I have started a new same-day catch record for "${vessels.testVessel}"`, async () => {
         await catchRecordFlow.startRecord(vessels.testVessel);
@@ -252,7 +286,10 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
   test(
     'Inactive ports cannot be chosen from port search',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Scenario', description: 'DEP-11: Only active approved ports can be chosen' }
+    },
     async ({ referenceDataApi, catchRecordFlow, departurePortPage, addPortPage }) => {
       test.skip(!process.env.CATCH_RECORDING_API_BASE_URL, 'CATCH_RECORDING_API_BASE_URL must be set');
       const allPorts = await referenceDataApi.getItems('ports');
@@ -281,7 +318,10 @@ test.describe('Add a port that is not among my previously used ports', () => {
 
   test(
     'Ports outside England can be chosen from port search',
-    { tag: ['@ui', '@regression', '@favouritePorts'] },
+    {
+      tag: ['@ui', '@regression', '@favouritePorts'],
+      annotation: { type: 'Scenario', description: 'DEP-12: Ports outside England can be chosen' }
+    },
     async ({ referenceDataApi, catchRecordFlow, departurePortPage, addPortPage, returnPortPage }) => {
       test.skip(!process.env.CATCH_RECORDING_API_BASE_URL, 'CATCH_RECORDING_API_BASE_URL must be set');
       const allPorts = await referenceDataApi.getItems('ports');

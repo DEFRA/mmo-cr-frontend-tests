@@ -18,7 +18,10 @@ test.describe('Species selection with no saved species', () => {
     'Allows adding species when no species are saved for my vessel',
     {
       tag: ['@ui', '@regression', '@addSpecies'],
-      annotation: { type: 'Gap', description: 'GAP-S06: first-time empty species state to be confirmed' }
+      annotation: [
+        { type: 'Scenario', description: 'SPEC-04: No species saved for my vessel' },
+        { type: 'Gap', description: 'GAP-S06: first-time empty species state to be confirmed' }
+      ]
     },
     async ({
       createdRecords,

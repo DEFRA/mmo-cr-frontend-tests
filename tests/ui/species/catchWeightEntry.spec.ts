@@ -107,7 +107,10 @@ test.describe('Species catch weight entry', () => {
 
   test(
     'Displays editable catch-weight fields when a species is selected',
-    { tag: ['@ui', '@regression', '@catchWeightRecording'] },
+    {
+      tag: ['@ui', '@regression', '@catchWeightRecording'],
+      annotation: { type: 'Scenario', description: 'SPEC-05: Ticking a species asks for its weight' }
+    },
     async ({ speciesSelectionPage }) => {
       await test.step(`The user selects ${catchSpecies.cod.name}`, async () => {
         await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
@@ -175,7 +178,10 @@ test.describe('Species catch weight entry', () => {
 
   test(
     'Preserves saved catch weights when the species page is reopened',
-    { tag: ['@ui', '@smoke', '@catchWeightRecording'] },
+    {
+      tag: ['@ui', '@smoke', '@catchWeightRecording'],
+      annotation: { type: 'Scenario', description: 'SPEC-11: Saved weights are kept and can be changed' }
+    },
     async ({ navigationFlow, speciesSelectionPage, catchNotLandedPage }) => {
       await test.step(`The user selects ${catchSpecies.cod.name} and enters all three weights`, async () => {
         await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
@@ -219,7 +225,10 @@ test.describe('Species catch weight entry', () => {
 
   test(
     'Updates saved values when all catch weights are edited',
-    { tag: ['@ui', '@regression', '@catchWeightRecording'] },
+    {
+      tag: ['@ui', '@regression', '@catchWeightRecording'],
+      annotation: { type: 'Scenario', description: 'SPEC-11: Saved weights are kept and can be changed' }
+    },
     async ({ navigationFlow, speciesSelectionPage, catchNotLandedPage }) => {
       await test.step('The user has saved all three weights for Cod', async () => {
         await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
@@ -269,7 +278,10 @@ test.describe('Species catch weight entry', () => {
 
   test(
     'Displays an error when a selected species has no above-minimum weight',
-    { tag: ['@ui', '@regression', '@catchWeightRecording'] },
+    {
+      tag: ['@ui', '@regression', '@catchWeightRecording'],
+      annotation: { type: 'Scenario', description: 'SPEC-07: Weight above minimum size is required' }
+    },
     async ({ speciesSelectionPage }) => {
       await test.step(`The user selects ${catchSpecies.cod.name} without entering an above-minimum weight`, async () => {
         await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
@@ -292,7 +304,13 @@ test.describe('Species catch weight entry', () => {
   for (const comparison of weightComparisonCases) {
     test(
       `${comparison.valid ? 'Accepts' : 'Rejects'} above-minimum weight when it is ${comparison.name}`,
-      { tag: ['@ui', '@regression', '@catchWeightRecording'] },
+      {
+        tag: ['@ui', '@regression', '@catchWeightRecording'],
+        annotation: {
+          type: 'Scenario',
+          description: 'SPEC-10: Weight above minimum must be more than weight discarded'
+        }
+      },
       async ({ speciesSelectionPage, catchNotLandedPage }) => {
         await test.step('The user enters above-minimum and discarded weights', async () => {
           await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
@@ -327,7 +345,10 @@ test.describe('Species catch weight entry', () => {
   for (const weightCase of weightCases) {
     test(
       `${weightCase.valid ? 'Accepts' : 'Rejects'} above-minimum weight with ${weightCase.name}`,
-      { tag: ['@ui', '@regression', '@catchWeightRecording'] },
+      {
+        tag: ['@ui', '@regression', '@catchWeightRecording'],
+        annotation: { type: 'Scenario', description: 'SPEC-08: Weight above minimum size limits' }
+      },
       async ({ speciesSelectionPage, catchNotLandedPage }) => {
         await test.step('The user enters the weight and saves', async () => {
           await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);
@@ -360,7 +381,10 @@ test.describe('Species catch weight entry', () => {
   for (const optionalWeightCase of invalidOptionalWeightCases) {
     test(
       `Rejects optional ${optionalWeightCase.name} with ${optionalWeightCase.reason}`,
-      { tag: ['@ui', '@regression', '@catchWeightRecording'] },
+      {
+        tag: ['@ui', '@regression', '@catchWeightRecording'],
+        annotation: { type: 'Scenario', description: 'SPEC-09: Optional weights accept up to 1 decimal place' }
+      },
       async ({ speciesSelectionPage }) => {
         await test.step('The user enters the optional weight and saves', async () => {
           await speciesSelectionPage.selectSpecies(catchSpecies.cod.name);

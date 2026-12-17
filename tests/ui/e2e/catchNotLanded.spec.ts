@@ -26,7 +26,14 @@ test.describe('Catch Not Landed', () => {
     'Record catch not landed straight away',
     {
       tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-11' }
+      annotation: [
+        { type: 'Scenario', description: 'LAND-01: I am asked whether any catch will not be landed straight away' },
+        { type: 'Scenario', description: 'LAND-05: Some catch is not landed straight away' },
+        { type: 'Scenario', description: 'LAND-08: Ticking a species asks for the weight kept' },
+        { type: 'Scenario', description: 'LAND-09: I can record catch kept onboard' },
+        { type: 'Scenario', description: 'CYR-11: Catch not landed shows the species and weight kept' },
+        { type: 'UAT', description: 'UAT-11' }
+      ]
     },
     async ({
       createdRecords,
@@ -86,7 +93,16 @@ test.describe('Catch Not Landed', () => {
 
   test(
     'Not landed validation, weight limits, Back preservation, and Yes-to-No clearing',
-    { tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'LAND-04: I must answer the not landed question' },
+        { type: 'Scenario', description: 'LAND-10: Weight kept onboard is required' },
+        { type: 'Scenario', description: 'LAND-11: Weight kept onboard limits' },
+        { type: 'Scenario', description: 'LAND-14: Changing my answer from Yes to No clears the species' },
+        { type: 'Scenario', description: 'LAND-17: Back returns me to the previous question' }
+      ]
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -190,7 +206,10 @@ test.describe('Catch Not Landed', () => {
 
   test(
     'Record multiple species kept onboard with separate weights',
-    { tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
+      annotation: { type: 'Scenario', description: 'LAND-12: Several species can be kept onboard' }
+    },
     async ({
       createdRecords,
       accountFavourites,
@@ -239,10 +258,14 @@ test.describe('Catch Not Landed', () => {
     'Only species recorded on this trip are offered on Species not landed and at least one must be chosen',
     {
       tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
-      annotation: {
-        type: 'Gap',
-        description: 'GAP-L01 / GAP-L02: unrecorded vessel species exclusion and empty selection validation'
-      }
+      annotation: [
+        { type: 'Scenario', description: 'LAND-06: Only species recorded on this trip are offered' },
+        { type: 'Scenario', description: 'LAND-07: I must choose at least one species' },
+        {
+          type: 'Gap',
+          description: 'GAP-L01 / GAP-L02: unrecorded vessel species exclusion and empty selection validation'
+        }
+      ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, speciesNotLandedPage }) => {
       void createdRecords;
@@ -285,7 +308,11 @@ test.describe('Catch Not Landed', () => {
     'Species caught with two gears appears once on Species not landed and preserves answers on Back',
     {
       tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
-      annotation: { type: 'Gap', description: 'GAP-L03: combined weight limit across gears to be confirmed' }
+      annotation: [
+        { type: 'Scenario', description: 'LAND-13: Species caught with two gears' },
+        { type: 'Scenario', description: 'LAND-16: My answers are kept when I come back' },
+        { type: 'Gap', description: 'GAP-L03: combined weight limit across gears to be confirmed' }
+      ]
     },
     async ({
       createdRecords,
@@ -348,7 +375,10 @@ test.describe('Catch Not Landed', () => {
     'Removing a species from the catch removes it from catch not landed',
     {
       tag: ['@ui', '@regression', '@catchNotLanded', '@e2e'],
-      annotation: { type: 'Gap', description: 'GAP-L04: removing species clears it from not landed' }
+      annotation: [
+        { type: 'Scenario', description: 'LAND-15: Removing a species from the catch removes it from not landed' },
+        { type: 'Gap', description: 'GAP-L04: removing species clears it from not landed' }
+      ]
     },
     async ({
       createdRecords,

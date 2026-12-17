@@ -21,7 +21,14 @@ test.describe('Welsh Language', () => {
 
     test(
       'Switch between English and Welsh on the home and sign-in pages',
-      { tag: ['@ui', '@regression', '@welshLanguage'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage'],
+        annotation: [
+          { type: 'Scenario', description: 'HOME-21: I can read the guidance in Welsh' },
+          { type: 'Scenario', description: 'HOME-22: My Welsh choice is kept when I start the service' },
+          { type: 'Scenario', description: 'HOME-23: Homepage meets accessibility standards' }
+        ]
+      },
       async ({ navigationFlow, homePage, signInPage, i18n }) => {
         await test.step('I am on the home page', async () => {
           await navigationFlow.openHomePage();
@@ -78,10 +85,13 @@ test.describe('Welsh Language', () => {
       'Displays Welsh inline validation errors on the sign-in screen',
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
-        annotation: {
-          type: 'Defect',
-          description: 'Sign-in validation errors remain in English when language is switched to Welsh'
-        }
+        annotation: [
+          { type: 'Scenario', description: 'SIGN-13: I can sign in in Welsh' },
+          {
+            type: 'Defect',
+            description: 'Sign-in validation errors remain in English when language is switched to Welsh'
+          }
+        ]
       },
       async ({ navigationFlow, signInPage, i18n }) => {
         await test.step('I am on the sign-in screen in Welsh', async () => {
@@ -109,7 +119,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Reset password page and validation error are displayed in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'],
+        annotation: { type: 'Scenario', description: 'RESET-16: I can reset my password in Welsh' }
+      },
       async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
         await test.step('I switch to Welsh on Sign in and open Forgotten your password', async () => {
           await navigationFlow.openSignIn();
@@ -133,7 +146,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'I can switch the homepage back to English',
-      { tag: ['@ui', '@regression', '@welshLanguage'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage'],
+        annotation: { type: 'Scenario', description: 'HOME-21: I can read the guidance in Welsh' }
+      },
       async ({ navigationFlow, homePage, i18n }) => {
         await test.step('I am on the homepage in Welsh', async () => {
           await navigationFlow.openHomePage();
@@ -159,10 +175,13 @@ test.describe('Welsh Language', () => {
       'App links on the Welsh homepage open the store in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
-        annotation: {
-          type: 'Defect',
-          description: 'ISS-006: on the Welsh page the app links open the English store pages'
-        }
+        annotation: [
+          { type: 'Scenario', description: 'HOME-21: I can read the guidance in Welsh' },
+          {
+            type: 'Defect',
+            description: 'ISS-006: on the Welsh page the app links open the English store pages'
+          }
+        ]
       },
       async ({ navigationFlow, homePage }) => {
         await test.step('I am on the homepage in Welsh', async () => {
@@ -185,7 +204,10 @@ test.describe('Welsh Language', () => {
   test.describe('Catch records dashboard in Welsh', () => {
     test(
       'Dashboard headings and help are displayed in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords'],
+        annotation: { type: 'Scenario', description: 'DASH-18: Dashboard works in Welsh' }
+      },
       async ({ navigationFlow, recordsPage, i18n }) => {
         await test.step('I am signed in', async () => {
           await navigationFlow.signIn();
@@ -235,7 +257,12 @@ test.describe('Welsh Language', () => {
       'Use service in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
-        annotation: { type: 'UAT', description: 'UAT-31' }
+        annotation: [
+          { type: 'Scenario', description: 'CYR-30: Check your details works in Welsh' },
+          { type: 'Scenario', description: 'CONF-18: The confirmation works in Welsh' },
+          { type: 'Scenario', description: 'E2E-12: The whole journey works in Welsh' },
+          { type: 'UAT', description: 'UAT-31' }
+        ]
       },
       async ({
         createdRecords,
@@ -284,7 +311,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Journey validation errors in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: { type: 'Scenario', description: 'TRIP-21: Trip date pages work in Welsh' }
+      },
       async ({ createdRecords, navigationFlow, recordsPage, catchRecordFlow, tripDatePage, i18n }) => {
         void createdRecords;
 
@@ -317,7 +347,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Vessel question works in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: { type: 'Scenario', description: 'VES-15: Vessel question works in Welsh' }
+      },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage, i18n }) => {
         void createdRecords;
 
@@ -359,7 +392,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Trip date pages work in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: { type: 'Scenario', description: 'TRIP-21: Trip date pages work in Welsh' }
+      },
       async ({
         createdRecords,
         navigationFlow,
@@ -419,7 +455,13 @@ test.describe('Welsh Language', () => {
 
     test(
       'Amend a submitted record in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'AMEND-22: Viewing and editing work in Welsh' },
+          { type: 'Scenario', description: 'E2E-12: The whole journey works in Welsh' }
+        ]
+      },
       async ({
         createdRecords,
         accountFavourites,
@@ -472,7 +514,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Resume an unfinished record in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'],
+        annotation: { type: 'Scenario', description: 'DRAFT-13: Draft record page works in Welsh' }
+      },
       async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage, i18n }) => {
         void createdRecords;
         let reference = '';
@@ -520,7 +565,16 @@ test.describe('Welsh Language', () => {
 
     test(
       'Gear, catch area, species, catch not landed and account pages display Welsh headings and errors',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'GEAR-23: Gear pages work in Welsh' },
+          { type: 'Scenario', description: 'AREA-24: Catch area pages work in Welsh' },
+          { type: 'Scenario', description: 'SPEC-23: Species pages work in Welsh' },
+          { type: 'Scenario', description: 'LAND-18: Catch landing pages work in Welsh' },
+          { type: 'Scenario', description: 'ACC-30: Your account works in Welsh' }
+        ]
+      },
       async ({
         createdRecords,
         accountFavourites,

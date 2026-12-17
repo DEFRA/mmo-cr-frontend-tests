@@ -35,7 +35,13 @@ test.describe('Remove favourite gear', () => {
 
   test(
     'Removes favourite gear when removal is confirmed',
-    { tag: ['@ui', '@smoke', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@smoke', '@favouriteGear'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-15: I can remove gear I no longer use' },
+        { type: 'Scenario', description: 'ACC-18: I remove favourite gear and species' }
+      ]
+    },
     async ({ accountPage, removeGearPage }) => {
       await test.step('I select my saved gear for removal', async () => {
         await accountPage.clickRemoveGear();
@@ -58,7 +64,10 @@ test.describe('Remove favourite gear', () => {
 
   test(
     'Preserves the remaining gear and measurements when one favourite is removed',
-    { tag: ['@ui', '@regression', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-15: I can remove gear I no longer use' }
+    },
     async ({ gearFlow, accountPage, removeGearPage }) => {
       let retainedHint: string;
 
@@ -113,7 +122,10 @@ test.describe('Remove favourite gear', () => {
 
   test(
     'Preserves the favourite configuration when leaving without confirming removal',
-    { tag: ['@ui', '@regression', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-17: Leaving Remove gear keeps all my gear' }
+    },
     async ({ accountPage, removeGearPage }) => {
       let savedGear: string;
 
@@ -142,7 +154,10 @@ test.describe('Remove favourite gear', () => {
 
   test(
     'Excludes removed gear from future trip favourites while keeping it searchable',
-    { tag: ['@ui', '@regression', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteGear'],
+      annotation: { type: 'Scenario', description: 'GEAR-15: I can remove gear I no longer use' }
+    },
     async ({ accountPage, removeGearPage, navigationFlow, gearSelectionPage, addGearPage }) => {
       await test.step('I have removed a previously saved favourite gear', async () => {
         await accountPage.clickRemoveGear();
@@ -179,7 +194,13 @@ test.describe('Remove favourite gear', () => {
 
   test(
     'Removes all selected favourite gears when removal is confirmed',
-    { tag: ['@ui', '@regression', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteGear'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-15: I can remove gear I no longer use' },
+        { type: 'Scenario', description: 'ACC-18: I remove favourite gear and species' }
+      ]
+    },
     async ({ gearFlow, accountPage, removeGearPage }) => {
       await test.step('I have multiple saved favourite gears', async () => {
         await accountPage.clickAddGear();
@@ -214,7 +235,13 @@ test.describe('Remove favourite gear', () => {
 
   test(
     'Requires new measurements when previously removed favourite gear is re-added',
-    { tag: ['@ui', '@regression', '@favouriteGear'] },
+    {
+      tag: ['@ui', '@regression', '@favouriteGear'],
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' },
+        { type: 'Scenario', description: 'GEAR-15: I can remove gear I no longer use' }
+      ]
+    },
     async ({ accountPage, removeGearPage, addGearPage }) => {
       await test.step('I have removed a favourite with saved measurements', async () => {
         await accountPage.clickRemoveGear();
@@ -269,7 +296,10 @@ test.describe('Remove favourite gear', () => {
     'Requires selecting at least one gear before continuing on Remove gear',
     {
       tag: ['@ui', '@regression', '@favouriteGear'],
-      annotation: { type: 'Gap', description: 'GAP-G06: empty removal validation wording not designed' }
+      annotation: [
+        { type: 'Scenario', description: 'GEAR-16: I must choose gear to remove' },
+        { type: 'Gap', description: 'GAP-G06: empty removal validation wording not designed' }
+      ]
     },
     async ({ accountPage, removeGearPage }) => {
       await test.step('I am on Remove gear from vessel', async () => {
