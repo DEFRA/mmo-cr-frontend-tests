@@ -595,7 +595,7 @@ test.describe('Select a previously used port or add another port', () => {
       test(
         `The "${portScreen}" screen is displayed in Welsh`,
         {
-          tag: ['@ui', '@regression', '@favouritePorts'],
+          tag: ['@ui', '@regression', '@favouritePorts', '@welshLanguage'],
           annotation: {
             type: 'Scenario',
             description: isReturnScreen ? 'Return port pages work in Welsh' : 'Departure port works in Welsh'

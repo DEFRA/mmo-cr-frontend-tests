@@ -286,7 +286,7 @@ test.describe('Sign in form', () => {
   test(
     'Displays the Sign in page without horizontal overflow on a 320px mobile screen',
     {
-      tag: ['@ui', '@regression', '@signIn'],
+      tag: ['@ui', '@regression', '@signIn', '@accessibility'],
       annotation: { type: 'Scenario', description: 'Sign in works on a small mobile screen' }
     },
     async ({ navigationFlow, signInPage }) => {
@@ -361,7 +361,7 @@ test.describe('Sign in form', () => {
   test(
     'Sign in page with an error is announced as an error',
     {
-      tag: ['@ui', '@regression', '@signIn'],
+      tag: ['@ui', '@regression', '@signIn', '@accessibility'],
       annotation: [
         { type: 'Scenario', description: 'Error pages are announced as errors' },
         { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }

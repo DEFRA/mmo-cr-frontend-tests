@@ -308,7 +308,7 @@ test.describe('Home page', () => {
   test(
     'Displays homepage without horizontal overflow on a 320px mobile screen',
     {
-      tag: ['@ui', '@regression', '@homePage'],
+      tag: ['@ui', '@regression', '@homePage', '@accessibility'],
       annotation: { type: 'Scenario', description: 'Homepage works on a small mobile screen' }
     },
     async ({ navigationFlow, homePage }) => {

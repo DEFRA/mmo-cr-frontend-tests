@@ -22,7 +22,7 @@ test.describe('Welsh Language', () => {
     test(
       'Switch between English and Welsh on the home and sign-in pages',
       {
-        tag: ['@ui', '@regression', '@welshLanguage'],
+        tag: ['@ui', '@regression', '@welshLanguage', '@accessibility', '@e2e'],
         annotation: [
           { type: 'Scenario', description: 'I can read the guidance in Welsh' },
           { type: 'Scenario', description: 'My Welsh choice is kept when I start the service' },
@@ -84,7 +84,7 @@ test.describe('Welsh Language', () => {
     test(
       'Displays Welsh inline validation errors on the sign-in screen',
       {
-        tag: ['@ui', '@regression', '@welshLanguage'],
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: [
           { type: 'Scenario', description: 'I can sign in in Welsh' },
           {
@@ -120,7 +120,7 @@ test.describe('Welsh Language', () => {
     test(
       'Reset password page and validation error are displayed in Welsh',
       {
-        tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'],
+        tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword', '@e2e'],
         annotation: { type: 'Scenario', description: 'I can reset my password in Welsh' }
       },
       async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
@@ -147,7 +147,7 @@ test.describe('Welsh Language', () => {
     test(
       'I can switch the homepage back to English',
       {
-        tag: ['@ui', '@regression', '@welshLanguage'],
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: { type: 'Scenario', description: 'I can read the guidance in Welsh' }
       },
       async ({ navigationFlow, homePage, i18n }) => {
@@ -174,7 +174,7 @@ test.describe('Welsh Language', () => {
     test(
       'App links on the Welsh homepage open the store in Welsh',
       {
-        tag: ['@ui', '@regression', '@welshLanguage'],
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: [
           { type: 'Scenario', description: 'I can read the guidance in Welsh' },
           {
@@ -205,7 +205,7 @@ test.describe('Welsh Language', () => {
     test(
       'Dashboard headings and help are displayed in Welsh',
       {
-        tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords'],
+        tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords', '@e2e'],
         annotation: { type: 'Scenario', description: 'Dashboard works in Welsh' }
       },
       async ({ navigationFlow, recordsPage, i18n }) => {

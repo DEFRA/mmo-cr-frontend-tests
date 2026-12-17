@@ -137,7 +137,7 @@ test.describe('Forgotten password', () => {
   test(
     'Reset your password page with an error is announced as an error',
     {
-      tag: ['@ui', '@regression', '@forgottenPassword'],
+      tag: ['@ui', '@regression', '@forgottenPassword', '@accessibility'],
       annotation: [
         { type: 'Scenario', description: 'Error pages are announced as errors' },
         { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
@@ -158,7 +158,7 @@ test.describe('Forgotten password', () => {
   test(
     'Enter your reset code page with an error is announced as an error',
     {
-      tag: ['@ui', '@regression', '@forgottenPassword'],
+      tag: ['@ui', '@regression', '@forgottenPassword', '@accessibility'],
       annotation: [
         { type: 'Scenario', description: 'Error pages are announced as errors' },
         { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
@@ -200,7 +200,7 @@ test.describe('Forgotten password', () => {
   test(
     'Displays Reset your password and Enter your reset code without horizontal overflow at 320px',
     {
-      tag: ['@ui', '@regression', '@forgottenPassword'],
+      tag: ['@ui', '@regression', '@forgottenPassword', '@accessibility'],
       annotation: { type: 'Scenario', description: 'Reset password pages meet accessibility standards' }
     },
     async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {

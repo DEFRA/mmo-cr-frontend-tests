@@ -13,7 +13,7 @@ test.describe('Common pages', () => {
   test(
     'I can read the privacy notice without signing in, including in Welsh',
     {
-      tag: ['@ui', '@regression', '@commonPages'],
+      tag: ['@ui', '@regression', '@commonPages', '@welshLanguage'],
       annotation: { type: 'Scenario', description: 'I can read the privacy notice without signing in' }
     },
     async ({ navigationFlow, homePage, privacyNoticePage, i18n }) => {

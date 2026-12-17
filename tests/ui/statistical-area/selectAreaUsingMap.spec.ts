@@ -430,7 +430,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Displays labelled zoom controls and updates the map when zoom is activated by keyboard',
     {
-      tag: ['@ui', '@regression', '@statisticalAreaMap'],
+      tag: ['@ui', '@regression', '@statisticalAreaMap', '@accessibility'],
       annotation: { type: 'Scenario', description: 'I can use the map with a keyboard' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
@@ -470,7 +470,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
   test(
     'Back from catch area map returns to gear selection with gear selected and works at 320px width',
     {
-      tag: ['@ui', '@regression', '@statisticalAreaMap'],
+      tag: ['@ui', '@regression', '@statisticalAreaMap', '@accessibility'],
       annotation: [
         { type: 'Scenario', description: 'Back returns me to the gear question' },
         { type: 'Scenario', description: 'Map works on a small screen' }
