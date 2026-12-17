@@ -174,10 +174,10 @@ or performing direct browser actions.
 | `tests/ui/`                                            | UI specs: `e2e/` journeys plus feature folders; `helpers/` holds the shared flow classes |
 | `tests/api/`, `services/`                              | API specs and the API clients they use                                                   |
 | `locales/`                                             | English and Welsh UI strings used through i18next (`utils/i18n.ts`)                      |
-| `test-data/`                                           | Shared test data and reference-data selection                                            |
-| `utils/`                                               | i18n, test-account and `withSteps` helpers                                               |
+| `test-data/`                                           | Shared test data                                                                         |
+| `utils/`                                               | i18n, search, test-account and `withSteps` helpers                                       |
 | `test-cases/`                                          | Approved Markdown test plans produced by the BDD planner agent (see `.github/agents/`)   |
-| `allure-setup.ts`, `reference-data-setup.ts`           | Global setups run before every test run                                                  |
+| `allure-setup.ts`                                      | Global setup run before every test run                                                   |
 
 ### API tests
 
@@ -190,21 +190,6 @@ Alongside the browser journey tests, this suite supports pure API tests using Pl
 - Configure the target with `CATCH_RECORDING_API_BASE_URL` (falls back to the frontend URL selected by `CATCH_RECORDING_ENV`
   if the API is served from the same host) and, if required, `CATCH_RECORDING_API_TOKEN` to send a bearer token on every
   request.
-- `referenceDataApi` (`services/referenceData.api.ts`) calls the reference data service
-  (`/reference-data-service/api/v1/reference-data/vessels`, `/ports`, `/gears` and `/species`, e.g. on
-  `https://mmo-cr-catch-recording-service.api.test.cdp-int.defra.cloud`). It uses its own request context built from
-  `CATCH_RECORDING_API_BASE_URL` and `CATCH_RECORDING_API_TOKEN`, so it can be used from UI specs as well as API specs.
-- Before the tests run, [reference-data-setup.ts](reference-data-setup.ts) calls the reference data service and picks:
-  - five distinct random active GB ports as `ports.first` … `ports.fifth`. Only ports the add-port search can list are
-    chosen: the search types the first 2 characters (`searchTermFor`) and shows at most 10 matches;
-  - active gears for `gears.setLonglines` (single `GN` fixed measurement with a random `gearDimension`),
-    `gears.seineNets` (`GM` + `ME` fixed measurements), `gears.traps` (`TRAPS` category), `gears.trollingLines`, and
-    `gears.searchable`;
-  - distinct active species for `catchSpecies.cod`, `catchSpecies.mackerel`, `catchSpecies.shads`, and two random
-    active species whose 2-character prefixes become `catchSpecies.searchTerms.first` / `.second`.
-
-  All are exposed in [test-data/testData.ts](test-data/testData.ts) (alongside `vessels.testVessel`, which is fixed to `'ACHILLES'`). If the API cannot be reached, the static fallbacks
-  there are used.
 
 Run only the API tests with:
 

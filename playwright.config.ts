@@ -48,7 +48,7 @@ if (configuredAccounts.length === 0) {
 export default defineConfig({
   testDir: './tests',
   timeout: 90_000,
-  globalSetup: ['./allure-setup.ts', './reference-data-setup.ts'],
+  globalSetup: ['./allure-setup.ts'],
   fullyParallel: parallelWorkers > 1,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,

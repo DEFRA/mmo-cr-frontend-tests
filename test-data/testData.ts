@@ -7,18 +7,19 @@
 
 import { en } from '../locales/en';
 import { searchTermFor } from '../utils/search';
-import { readSelection, type SelectedGears, type SelectedSpecies, selectionEnv } from './referenceDataSelection';
 
 export const vessels = {
   testVessel: 'ACHILLES'
 };
 
-// Used when the reference data API is unavailable; each name is listed by its 2-character search term
-const fallbackPorts = ['Plymouth', 'Falmouth', 'Fleetwood', 'Felixstowe', 'Pwllheli'];
-const [firstPort, secondPort, thirdPort, fourthPort, fifthPort] = (readSelection<string[]>(selectionEnv.ports) ??
-  fallbackPorts) as [string, string, string, string, string];
+const [firstPort, secondPort, thirdPort, fourthPort, fifthPort]: [string, string, string, string, string] = [
+  'Plymouth',
+  'Falmouth',
+  'Fleetwood',
+  'Felixstowe',
+  'Pwllheli'
+];
 
-// Distinct random active ports from the reference data API
 export const ports = {
   unapprovedPrefix: 'Not a port',
   first: firstPort,
@@ -31,8 +32,7 @@ export const ports = {
   }
 };
 
-// Used when the reference data API is unavailable
-const fallbackGears: SelectedGears = {
+const defaultGears = {
   searchable: 'Traps (not specified)',
   traps: 'Traps (not specified)',
   seineNets: 'Seine nets (not specified)',
@@ -41,43 +41,29 @@ const fallbackGears: SelectedGears = {
   trollingLines: 'Trolling lines'
 };
 
-const selectedGears: SelectedGears = {
-  ...fallbackGears,
-  ...readSelection<Partial<SelectedGears>>(selectionEnv.gears)
-};
-
-// Used when the reference data API is unavailable
-const fallbackSpecies = {
-  cod: { name: 'Atlantic cod (COD)', code: 'COD' },
-  mackerel: { name: 'Atlantic mackerel (MAC)', code: 'MAC' },
-  shads: { name: 'Allis and twaite shads (SHD)', code: 'SHD' }
-};
-
-const selectedSpecies = readSelection<Partial<SelectedSpecies>>(selectionEnv.species);
-const codSpecies = selectedSpecies?.cod ?? fallbackSpecies.cod;
-const mackerelSpecies = selectedSpecies?.mackerel ?? fallbackSpecies.mackerel;
-const shadsSpecies = selectedSpecies?.shads ?? fallbackSpecies.shads;
-const [firstSpeciesSearch, secondSpeciesSearch] = selectedSpecies?.searchTerms ?? [];
+const codSpecies = { name: 'Atlantic cod (COD)', code: 'COD' };
+const mackerelSpecies = { name: 'Atlantic mackerel (MAC)', code: 'MAC' };
+const shadsSpecies = { name: 'Allis and twaite shads (SHD)', code: 'SHD' };
 
 export const gears = {
   searchable: {
-    name: selectedGears.searchable,
-    searchTerm: searchTermFor(selectedGears.searchable)
+    name: defaultGears.searchable,
+    searchTerm: searchTermFor(defaultGears.searchable)
   },
   traps: {
-    name: selectedGears.traps
+    name: defaultGears.traps
   },
   seineNets: {
-    name: selectedGears.seineNets,
-    searchTerm: searchTermFor(selectedGears.seineNets)
+    name: defaultGears.seineNets,
+    searchTerm: searchTermFor(defaultGears.seineNets)
   },
   setLonglines: {
-    name: selectedGears.setLonglines,
-    gearDimension: selectedGears.setLonglinesDimension,
-    searchTerm: searchTermFor(selectedGears.setLonglines)
+    name: defaultGears.setLonglines,
+    gearDimension: defaultGears.setLonglinesDimension,
+    searchTerm: searchTermFor(defaultGears.setLonglines)
   },
   trollingLines: {
-    name: selectedGears.trollingLines
+    name: defaultGears.trollingLines
   },
   unapproved: 'Not a catalogue gear',
   measurements: {
@@ -110,8 +96,8 @@ export const catchSpecies = {
   },
   unapprovedPrefix: 'Not an approved species',
   searchTerms: {
-    first: firstSpeciesSearch ? searchTermFor(firstSpeciesSearch) : 'at',
-    second: secondSpeciesSearch ? searchTermFor(secondSpeciesSearch) : 'ha'
+    first: 'at',
+    second: 'ha'
   },
   weights: {
     aboveMinimum: '5',
