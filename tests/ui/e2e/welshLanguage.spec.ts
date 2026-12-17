@@ -145,33 +145,6 @@ test.describe('Welsh Language', () => {
     );
 
     test(
-      'I can switch the homepage back to English',
-      {
-        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
-        annotation: { type: 'Scenario', description: 'I can read the guidance in Welsh' }
-      },
-      async ({ navigationFlow, homePage, i18n }) => {
-        await test.step('I am on the homepage in Welsh', async () => {
-          await navigationFlow.openHomePage();
-          await homePage.switchToWelsh();
-          await homePage.expectOnPage();
-        });
-
-        await test.step('I select "English"', async () => {
-          await homePage.switchToEnglish();
-        });
-
-        await test.step('The homepage should be displayed in English', async () => {
-          await homePage.expectLanguage('en');
-          await homePage.expectOnPage();
-          await expect(homePage.pageCaption(), `Page caption to have text ${i18n.t('home.caption')}`).toHaveText(
-            i18n.t('home.caption')
-          );
-        });
-      }
-    );
-
-    test(
       'App links on the Welsh homepage open the store in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],

@@ -32,7 +32,6 @@ export class ConfirmationPage extends BasePage {
       .or(this.mainContent().getByRole('link', { name: this.t('confirmation.downloadPdf') }));
 
   async downloadPdfAndWait() {
-    const [download] = await Promise.all([this.page.waitForEvent('download'), this.downloadPdfAction().click()]);
-    return download;
+    return this.downloadAndWait(this.downloadPdfAction());
   }
 }

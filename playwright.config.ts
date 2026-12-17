@@ -2,7 +2,12 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { apiAuthHeaders } from './services/apiContext';
-import { ensureAuthStorageFile, getAuthFilePath, getConfiguredTestAccounts } from './utils/testAccounts';
+import {
+  ensureAuthStorageFile,
+  getAuthFilePath,
+  getConfiguredTestAccounts,
+  getEnvironmentName
+} from './utils/testAccounts';
 
 const envFile = resolve(__dirname, '.env');
 
@@ -16,7 +21,7 @@ const environmentUrls = {
   prod: 'https://mmo-cr-external-frontend.prod.cdp-int.defra.cloud'
 } as const;
 
-const environmentName = process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
+const environmentName = getEnvironmentName();
 const baseURL =
   process.env.CATCH_RECORDING_BASE_URL ||
   environmentUrls[environmentName as keyof typeof environmentUrls] ||

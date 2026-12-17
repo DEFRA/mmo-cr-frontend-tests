@@ -143,11 +143,12 @@ test.describe('Add favourite gear', () => {
   test(
     'Makes favourite gear available for catch recording when saved with measurements',
     {
-      tag: ['@ui', '@smoke', '@addGear'],
+      tag: ['@ui', '@smoke', '@addGear', '@favouriteGear'],
       annotation: [
         { type: 'Scenario', description: 'Gear question lists the gear saved for my vessel' },
         { type: 'Scenario', description: 'I can add a gear from the gear catalogue' },
-        { type: 'Scenario', description: 'I add favourite gear with its measurements' }
+        { type: 'Scenario', description: 'I add favourite gear with its measurements' },
+        { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
       ]
     },
     async ({ navigationFlow, gearFlow, accountPage, gearSelectionPage }) => {
@@ -311,12 +312,16 @@ test.describe('Add favourite gear', () => {
   test(
     'Prevents saving gear when required measurements are missing',
     {
-      tag: ['@ui', '@regression', '@addGear'],
+      tag: ['@ui', '@regression', '@addGear', '@favouriteGear'],
       annotation: { type: 'Scenario', description: 'Required measurements must be entered' }
     },
-    async ({ navigationFlow, gearFlow, addGearPage }) => {
+    async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
+      let gearBefore = '';
+
       await test.step('I have selected gear that requires measurements', async () => {
-        await navigationFlow.openAddGear();
+        await navigationFlow.openAccount();
+        gearBefore = await accountPage.getGearOnboardText();
+        await accountPage.clickAddGear();
         await gearFlow.selectGearWithMeasurements(gears.seineNets.searchTerm, isSeineNets);
       });
 
@@ -334,6 +339,10 @@ test.describe('Add favourite gear', () => {
           `Error summary to contain text ${errorMessages.gears.missingMeshSize}`
         ).toContainText(errorMessages.gears.missingMeshSize);
         await expect(addGearPage.measurementsHeading(), 'Measurements heading to be visible').toBeVisible();
+        await navigationFlow.openAccount();
+        await expect(accountPage.gearOnboardValue(), `Gear onboard value to have text ${gearBefore}`).toHaveText(
+          gearBefore
+        );
       });
     }
   );
@@ -342,12 +351,16 @@ test.describe('Add favourite gear', () => {
     test(
       `Displays an error when a gear measurement is ${invalidMeasurement.description}`,
       {
-        tag: ['@ui', '@regression', '@addGear'],
+        tag: ['@ui', '@regression', '@addGear', '@favouriteGear'],
         annotation: { type: 'Scenario', description: 'Measurements must be whole numbers' }
       },
-      async ({ navigationFlow, gearFlow, addGearPage }) => {
+      async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
+        let gearBefore = '';
+
         await test.step('I have selected gear that requires measurements', async () => {
-          await navigationFlow.openAddGear();
+          await navigationFlow.openAccount();
+          gearBefore = await accountPage.getGearOnboardText();
+          await accountPage.clickAddGear();
           await gearFlow.selectGearWithMeasurements(gears.seineNets.searchTerm, isSeineNets);
         });
 
@@ -359,6 +372,10 @@ test.describe('Add favourite gear', () => {
         await test.step('A validation error is displayed and the gear is not saved', async () => {
           await expect(addGearPage.errorSummary(), 'Error summary to be visible').toBeVisible();
           await expect(addGearPage.measurementsHeading(), 'Measurements heading to be visible').toBeVisible();
+          await navigationFlow.openAccount();
+          await expect(accountPage.gearOnboardValue(), `Gear onboard value to have text ${gearBefore}`).toHaveText(
+            gearBefore
+          );
         });
       }
     );
@@ -386,9 +403,7 @@ test.describe('Add favourite gear', () => {
       });
 
       await test.step('I enter the measurements and press Enter', async () => {
-        for (const input of await addGearPage.measurementInputs().all()) {
-          await input.fill(gears.measurements.valid);
-        }
+        await addGearPage.fillDefaultMeasurements(gears.measurements.valid);
         await addGearPage.measurementInputs().last().press('Enter');
       });
 

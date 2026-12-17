@@ -6,28 +6,24 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { type Favourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies } from '../../../test-data/testData';
 
-test.describe('Favourites offered during catch recording', () => {
-  test.beforeEach(async ({ navigationFlow }) => {
-    await test.step('I am signed in and on the account page', async () => {
-      await navigationFlow.signInAndOpenAccount({
-        requiredCredentialsMessage:
-          'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD are required for favourites UI tests'
-      });
-    });
-  });
+// Favourites modified by the tests; removed at sign-in and restored after each test if already saved
+const absentFavourites: Favourites = {
+  ports: [ports.first, ports.second, ports.third],
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
-  // Page fixtures are per test, so clean-up runs after each test rather than in afterAll
-  test.afterEach(async ({ navigationFlow, favouritesFlow, catchRecordFlow }) => {
-    try {
-      await catchRecordFlow.deleteCreatedDrafts();
-    } finally {
+test.describe('Favourites offered during catch recording', () => {
+  test.use({ absentFavourites });
+
+  test.beforeEach(async ({ createdRecords, navigationFlow }) => {
+    void createdRecords;
+    await test.step('I am signed in and on the account page', async () => {
       await navigationFlow.openAccount();
-      await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
-      await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
-    }
+    });
   });
 
   test(

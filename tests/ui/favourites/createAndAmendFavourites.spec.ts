@@ -7,6 +7,7 @@
  * @since 2026-11-16
  */
 import { expect, test } from '../../../fixtures/commonfixture';
+import { type Favourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies, errorMessages } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
 import { type AccountPage } from '../../../pages/account/accountPage';
@@ -22,6 +23,13 @@ import { type SpeciesFlow } from '../helpers/speciesFlow';
 
 const duplicateSpeciesError = `${catchSpecies.cod.name}${errorMessages.species.duplicateSuffix}`;
 const duplicateGearError = `${gears.setLonglines.name}${errorMessages.gears.duplicateSuffix}`;
+
+// Favourites modified by the tests; removed at sign-in and restored after each test if already saved
+const absentFavourites: Favourites = {
+  ports: [ports.first, ports.second, ports.third],
+  gears: [gears.setLonglines.name],
+  species: [catchSpecies.cod.name]
+};
 
 type SaveFixtures = {
   favouritesFlow: FavouritesFlow;
@@ -233,25 +241,13 @@ const unapprovedFavourites = [
 ];
 
 test.describe('Create and amend favourites', () => {
-  test.beforeEach(async ({ navigationFlow }) => {
-    await test.step('I am signed in and on the account page', async () => {
-      await navigationFlow.signInAndOpenAccount({
-        requiredCredentialsMessage:
-          'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD are required for favourites UI tests'
-      });
-    });
-  });
+  test.use({ absentFavourites });
 
-  // Page fixtures are per test, so clean-up runs after each test rather than in afterAll
-  test.afterEach(async ({ navigationFlow, favouritesFlow, catchRecordFlow }) => {
-    try {
-      await catchRecordFlow.deleteCreatedDrafts();
-    } finally {
+  test.beforeEach(async ({ createdRecords, navigationFlow }) => {
+    void createdRecords;
+    await test.step('I am signed in and on the account page', async () => {
       await navigationFlow.openAccount();
-      await favouritesFlow.removeSpeciesFromAccount(catchSpecies.cod.name);
-      await favouritesFlow.removeGearFromAccount(gears.setLonglines.name);
-      await favouritesFlow.removePortsFromAccount([ports.first, ports.second, ports.third]);
-    }
+    });
   });
 
   test(

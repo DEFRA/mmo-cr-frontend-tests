@@ -37,7 +37,6 @@ export class SubmittedRecordPage extends BasePage {
   }
 
   async downloadPdfAndWait() {
-    const [download] = await Promise.all([this.page.waitForEvent('download'), this.downloadPdfButton().click()]);
-    return download;
+    return this.downloadAndWait(this.downloadPdfButton());
   }
 }

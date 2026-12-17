@@ -226,9 +226,7 @@ export class NavigationFlow {
     ).toBeVisible();
 
     if (await addGearPage.measurementsHeading().isVisible()) {
-      for (const input of await addGearPage.measurementInputs().all()) {
-        await input.fill('1');
-      }
+      await addGearPage.fillDefaultMeasurements('1');
       await addGearPage.clickSaveAndContinue();
       await expect(
         gearSelectionPage.pageHeading().or(statisticalAreaPage.pageHeading()),
@@ -295,16 +293,22 @@ export class NavigationFlow {
     return reference;
   }
 
-  async startCatchRecord(vesselName = vessels.testVessel): Promise<string> {
-    const { tripDatePage, departurePortPage, addPortPage } = this.pages;
+  async expectDeparturePortPrompt(): Promise<void> {
+    const { departurePortPage, addPortPage } = this.pages;
 
-    const reference = await this.openNewRecord(vesselName);
-    await tripDatePage.yesRadio().check();
-    await tripDatePage.clickSaveAndContinue();
     await expect(
       departurePortPage.pageHeading().or(addPortPage.pageHeading()),
       'Departure port heading to be visible'
     ).toBeVisible();
+  }
+
+  async startCatchRecord(vesselName = vessels.testVessel): Promise<string> {
+    const { tripDatePage } = this.pages;
+
+    const reference = await this.openNewRecord(vesselName);
+    await tripDatePage.yesRadio().check();
+    await tripDatePage.clickSaveAndContinue();
+    await this.expectDeparturePortPrompt();
     return reference;
   }
 

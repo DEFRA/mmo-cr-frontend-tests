@@ -64,7 +64,7 @@ const validationCases: TripDateCase[] = [
     title: 'Rejects a future trip start date',
     offsets: { start: 1, end: 1 },
     outcome: 'departureError',
-    expectedError: 'Date you left for your trip must be today or in the past',
+    expectedError: errorMessages.tripDates.futureDeparture,
     scenario: 'Date set off cannot be in the future'
   },
   {
@@ -78,7 +78,7 @@ const validationCases: TripDateCase[] = [
     title: 'Rejects an end date before the start date',
     offsets: { start: -5, end: -6 },
     outcome: 'returnError',
-    expectedError: /before|earlier|after/i,
+    expectedError: errorMessages.tripDates.returnBeforeDeparture,
     scenario: 'Date returned cannot be before the date I set off'
   },
   {
@@ -103,7 +103,7 @@ test.describe('Same-day trip question validation', () => {
   test(
     'Same-day trip question requires an answer before continuing',
     {
-      tag: ['@ui', '@regression', '@tripDateValidation'],
+      tag: ['@ui', '@regression', '@tripDateValidation', '@requiredInformation'],
       annotation: { type: 'Scenario', description: 'I must answer the same-day question' }
     },
     async ({ createdRecords, catchRecordFlow, tripDatePage, departurePortPage, addPortPage }) => {
@@ -128,6 +128,7 @@ test.describe('Same-day trip question validation', () => {
           tripDatePage.errorMessage(),
           `Inline error message to contain ${errorMessages.tripDates.sameDayRequired}`
         ).toContainText(errorMessages.tripDates.sameDayRequired);
+        await expect(tripDatePage.yesRadio(), 'Yes radio to be enabled').toBeEnabled();
       });
 
       await test.step('Selecting Yes after the error continues to departure port', async () => {
@@ -160,7 +161,7 @@ test.describe('Trip date validation', () => {
     test(
       title,
       {
-        tag: ['@ui', '@regression', '@tripDateValidation'],
+        tag: ['@ui', '@regression', '@tripDateValidation', '@tripDates'],
         annotation: { type: 'Scenario', description: scenario }
       },
       async ({ tripDepartureDatePage, tripReturnDatePage, departurePortPage, addPortPage }) => {

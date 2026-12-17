@@ -202,6 +202,11 @@ export abstract class BasePage {
     return response.status();
   }
 
+  protected async downloadAndWait(trigger: Locator) {
+    const [download] = await Promise.all([this.page.waitForEvent('download'), trigger.click()]);
+    return download;
+  }
+
   async expectOnPage() {
     await expect(this.pageHeading(), `${this.constructor.name} heading to be visible`).toBeVisible();
   }

@@ -124,6 +124,11 @@ export const getTestAccount = (parallelIndex = 0): TestAccount | undefined => {
   return accounts[parallelIndex % accounts.length];
 };
 
+export const getEnvironmentName = (): string => process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
+
+export const getEnvironmentName = (): string =>
+  process.env.CATCH_RECORDING_ENV ?? process.env.ENVIRONMENT ?? 'test';
+
 /**
  * Return the storageState file path for an environment and account identifier (e.g. `'user1'`).
  */

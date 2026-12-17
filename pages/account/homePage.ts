@@ -50,8 +50,8 @@ export class HomePage extends BasePage {
   public readonly warningText = (): Locator => this.page.locator('.govuk-warning-text');
   public readonly languageSwitcher = {
     container: (): Locator => this.page.getByTestId('app-page-navigation-language'),
-    english: (): Locator => this.page.getByTestId('app-page-navigation-language-current'),
-    welsh: (): Locator => this.page.getByTestId('app-page-navigation-language-link')
+    english: (): Locator => this.common.languageEnglish(),
+    welsh: (): Locator => this.common.languageToggleLink()
   };
 
   public readonly guidanceContents = {
