@@ -33,7 +33,7 @@ test.describe('Account Access', () => {
     {
       tag: ['@ui', '@regression', '@signOut', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-12: I can sign out' },
+        { type: 'Scenario', description: 'I can sign out' },
         { type: 'UAT', description: 'UAT-30' }
       ]
     },
@@ -62,7 +62,7 @@ test.describe('Account Access', () => {
     {
       tag: ['@ui', '@regression', '@signOut', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-12: I can sign out' },
+        { type: 'Scenario', description: 'I can sign out' },
         {
           type: 'Defect',
           description:
@@ -102,8 +102,8 @@ test.describe('Account Access', () => {
       {
         tag: ['@ui', '@regression', '@signOut', '@draftRecords', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'DRAFT-07: My draft is still there after I sign out' },
-          { type: 'Scenario', description: 'E2E-03: A fisher leaves part way and finishes later' }
+          { type: 'Scenario', description: 'My draft is still there after I sign out' },
+          { type: 'Scenario', description: 'A fisher leaves part way and finishes later' }
         ]
       },
       async ({
@@ -176,7 +176,7 @@ test.describe('Account Access', () => {
       'My account favourites remain saved after signing out and back in',
       {
         tag: ['@ui', '@regression', '@signOut', '@favourites', '@e2e'],
-        annotation: { type: 'Scenario', description: 'ACC-20: My favourites are kept' }
+        annotation: { type: 'Scenario', description: 'My favourites are kept' }
       },
       async ({ createdRecords, accountFavourites, navigationFlow, accountPage, recordsPage, signInPage }) => {
         void createdRecords;
@@ -204,7 +204,7 @@ test.describe('Account Access', () => {
     'Session expires while creating a catch record',
     {
       tag: ['@ui', '@regression', '@signOut', '@draftRecords', '@e2e'],
-      annotation: { type: 'Scenario', description: 'E2E-13: My session ends part way through a record' }
+      annotation: { type: 'Scenario', description: 'My session ends part way through a record' }
     },
     async ({ createdRecords, navigationFlow, catchRecordFlow, tripDatePage, signInPage, recordsPage }) => {
       void createdRecords;

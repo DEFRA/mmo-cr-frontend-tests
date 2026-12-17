@@ -23,9 +23,9 @@ test.describe('Landing Information', () => {
     {
       tag: ['@ui', '@regression', '@landingInformation', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'LAND-01: I am asked whether any catch will not be landed straight away' },
-        { type: 'Scenario', description: 'LAND-03: All catch is landed straight away' },
-        { type: 'Scenario', description: 'CYR-10: Catch not landed shows No when all catch was landed' },
+        { type: 'Scenario', description: 'I am asked whether any catch will not be landed straight away' },
+        { type: 'Scenario', description: 'All catch is landed straight away' },
+        { type: 'Scenario', description: 'Catch not landed shows No when all catch was landed' },
         { type: 'UAT', description: 'UAT-12' }
       ]
     },

@@ -35,14 +35,14 @@ const tripScenarios: TripScenario[] = [
     tripType: 'same-day',
     uat: 'UAT-04',
     scenario:
-      'VES-01: Vessel question shows the vessels I can record for; VES-02: I can choose my vessel and continue; VES-10: Choosing a vessel creates a draft with a reference; VES-11: Record reference has the agreed format; CYR-03: A same-day trip shows the same date for leaving and returning; CONF-01: I am told my record has been submitted; CONF-03: Same-day and multi-day trips are both submitted; E2E-01: A fisher records and submits a same-day trip',
+      'Vessel question shows the vessels I can record for; I can choose my vessel and continue; Choosing a vessel creates a draft with a reference; Record reference has the agreed format; A same-day trip shows the same date for leaving and returning; I am told my record has been submitted; Same-day and multi-day trips are both submitted; A fisher records and submits a same-day trip',
     tripStepTitle: 'My trip started and finished today'
   },
   {
     tripType: 'multi-day',
     uat: 'UAT-05',
     scenario:
-      'VES-01: Vessel question shows the vessels I can record for; VES-02: I can choose my vessel and continue; VES-10: Choosing a vessel creates a draft with a reference; VES-11: Record reference has the agreed format; CONF-01: I am told my record has been submitted; CONF-03: Same-day and multi-day trips are both submitted',
+      'Vessel question shows the vessels I can record for; I can choose my vessel and continue; Choosing a vessel creates a draft with a reference; Record reference has the agreed format; I am told my record has been submitted; Same-day and multi-day trips are both submitted',
     // Departure two days ago, return yesterday
     multiDayOffsets: { departure: 2, return: 1 },
     tripStepTitle: 'My trip did not start and finish today'
@@ -150,7 +150,7 @@ test.describe('Create Catch Record', () => {
       tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
       annotation: {
         type: 'Scenario',
-        description: 'E2E-02: A fisher submits a multi-day trip with two gears and catch not landed'
+        description: 'A fisher submits a multi-day trip with two gears and catch not landed'
       }
     },
     async ({
@@ -228,8 +228,8 @@ test.describe('Create Catch Record', () => {
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'VES-01: Vessel question shows the vessels I can record for' },
-          { type: 'Scenario', description: 'VES-02: I can choose my vessel and continue' }
+          { type: 'Scenario', description: 'Vessel question shows the vessels I can record for' },
+          { type: 'Scenario', description: 'I can choose my vessel and continue' }
         ]
       },
       async ({
@@ -292,8 +292,8 @@ test.describe('Create Catch Record', () => {
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'VES-03: I must choose a vessel' },
-          { type: 'Scenario', description: 'VES-12: Leaving before choosing a vessel does not create a record' }
+          { type: 'Scenario', description: 'I must choose a vessel' },
+          { type: 'Scenario', description: 'Leaving before choosing a vessel does not create a record' }
         ]
       },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
@@ -340,8 +340,8 @@ test.describe('Create Catch Record', () => {
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'VES-02: I can choose my vessel and continue' },
-          { type: 'Scenario', description: 'VES-03: I must choose a vessel' }
+          { type: 'Scenario', description: 'I can choose my vessel and continue' },
+          { type: 'Scenario', description: 'I must choose a vessel' }
         ]
       },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage, tripDatePage }) => {
@@ -369,7 +369,7 @@ test.describe('Create Catch Record', () => {
       'Only one vessel can be chosen',
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
-        annotation: { type: 'Scenario', description: 'VES-04: Only one vessel can be chosen' }
+        annotation: { type: 'Scenario', description: 'Only one vessel can be chosen' }
       },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
         void createdRecords;
@@ -402,7 +402,7 @@ test.describe('Create Catch Record', () => {
       'Only vessels I am linked to are offered',
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
-        annotation: { type: 'Scenario', description: 'VES-05: Only vessels I am linked to are offered' }
+        annotation: { type: 'Scenario', description: 'Only vessels I am linked to are offered' }
       },
       async ({ createdRecords, navigationFlow, accountPage, recordsPage, selectVesselPage }) => {
         void createdRecords;
@@ -434,7 +434,7 @@ test.describe('Create Catch Record', () => {
       'Vessels are listed in alphabetical order',
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
-        annotation: { type: 'Scenario', description: 'VES-09: Vessels are listed in a clear order' }
+        annotation: { type: 'Scenario', description: 'Vessels are listed in a clear order' }
       },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
         void createdRecords;
@@ -460,7 +460,7 @@ test.describe('Create Catch Record', () => {
       'Vessel error takes me to the first vessel option',
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e', '@accessibility'],
-        annotation: { type: 'Scenario', description: 'VES-16: Vessel question meets accessibility standards' }
+        annotation: { type: 'Scenario', description: 'Vessel question meets accessibility standards' }
       },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage }) => {
         void createdRecords;
@@ -489,7 +489,7 @@ test.describe('Create Catch Record', () => {
       'Cannot change vessel after a draft has been created',
       {
         tag: ['@ui', '@regression', '@createCatchRecord', '@e2e'],
-        annotation: { type: 'Scenario', description: 'VES-13: Changing the vessel does not create a second record' }
+        annotation: { type: 'Scenario', description: 'Changing the vessel does not create a second record' }
       },
       async ({ createdRecords, catchRecordFlow, selectVesselPage, tripDatePage }) => {
         await test.step('I select a vessel to create a draft', async () => {

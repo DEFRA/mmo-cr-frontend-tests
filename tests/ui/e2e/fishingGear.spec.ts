@@ -27,10 +27,10 @@ test.describe('Fishing Gear', () => {
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-03: I can choose more than one gear' },
-        { type: 'Scenario', description: 'AREA-03: Catch area is asked for each gear in turn' },
-        { type: 'Scenario', description: 'LAND-02: The question comes after every gear has been recorded' },
-        { type: 'Scenario', description: 'CYR-04: Every gear I used is listed' },
+        { type: 'Scenario', description: 'I can choose more than one gear' },
+        { type: 'Scenario', description: 'Catch area is asked for each gear in turn' },
+        { type: 'Scenario', description: 'The question comes after every gear has been recorded' },
+        { type: 'Scenario', description: 'Every gear I used is listed' },
         { type: 'UAT', description: 'UAT-07' }
       ]
     },
@@ -94,8 +94,8 @@ test.describe('Fishing Gear', () => {
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-04: I must choose at least one gear' },
-        { type: 'Scenario', description: 'GEAR-22: Back returns me to the return port question' }
+        { type: 'Scenario', description: 'I must choose at least one gear' },
+        { type: 'Scenario', description: 'Back returns me to the return port question' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, returnPortPage }) => {
@@ -130,8 +130,8 @@ test.describe('Fishing Gear', () => {
     {
       tag: ['@ui', '@regression', '@fishingGear', '@catchLocation', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-20: Removing a gear from the trip removes its catch' },
-        { type: 'Scenario', description: 'AREA-17: Each gear keeps its own area' }
+        { type: 'Scenario', description: 'Removing a gear from the trip removes its catch' },
+        { type: 'Scenario', description: 'Each gear keeps its own area' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, gearSelectionPage, checkAnswersPage }) => {
@@ -205,9 +205,9 @@ test.describe('Traps trip gear details', () => {
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-06: Pots and traps ask how many were hauled and left in the water' },
-        { type: 'Scenario', description: 'GEAR-09: Trip gear details are kept when I return to the page' },
-        { type: 'Scenario', description: 'CYR-06: Pots shows the pots hauled and pots left in the water' }
+        { type: 'Scenario', description: 'Pots and traps ask how many were hauled and left in the water' },
+        { type: 'Scenario', description: 'Trip gear details are kept when I return to the page' },
+        { type: 'Scenario', description: 'Pots shows the pots hauled and pots left in the water' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, gearSelectionPage, statisticalAreaPage, checkAnswersPage }) => {
@@ -265,7 +265,7 @@ test.describe('Traps trip gear details', () => {
       {
         tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'GEAR-07: Pots and traps numbers are validated' },
+          { type: 'Scenario', description: 'Pots and traps numbers are validated' },
           { type: 'Gap', description: 'GAP-G02: traps validation error wording not yet in design' }
         ]
       },
@@ -297,7 +297,7 @@ test.describe('Traps trip gear details', () => {
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-08: Pots left in water cannot exceed pots hauled' },
+        { type: 'Scenario', description: 'Pots left in water cannot exceed pots hauled' },
         { type: 'Gap', description: 'GAP-G03: left in water vs hauled rule to be confirmed' }
       ]
     },
@@ -334,7 +334,7 @@ test.describe('Vessel gear removal and empty-list behaviour', () => {
     'Removing gear from vessel does not change already submitted records',
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
-      annotation: { type: 'Scenario', description: 'GEAR-18: Removing gear does not change submitted records' }
+      annotation: { type: 'Scenario', description: 'Removing gear does not change submitted records' }
     },
     async ({
       createdRecords,
@@ -382,7 +382,7 @@ test.describe('Vessel gear removal and empty-list behaviour', () => {
     {
       tag: ['@ui', '@regression', '@fishingGear', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-05: No gear saved for my vessel' },
+        { type: 'Scenario', description: 'No gear saved for my vessel' },
         { type: 'Gap', description: 'GAP-G01: first-time empty gear state to be confirmed' }
       ]
     },

@@ -11,12 +11,11 @@ const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASS
 const errorTitlePattern = /^Error: /;
 
 const protectedRouteScenarios: Record<string, string> = {
-  '/records': 'SIGN-10: Pages with catch information ask me to sign in first; DASH-14: Dashboard requires sign-in',
-  '/account':
-    'SIGN-10: Pages with catch information ask me to sign in first; ACC-29: I must be signed in to see my account',
-  '/select-vessel': 'VES-14: Vessel question requires sign-in',
-  '/check-answers': 'CYR-28: I must be signed in to review a record',
-  '/confirmation': 'CONF-17: I must be signed in to see a confirmation'
+  '/records': 'Pages with catch information ask me to sign in first; Dashboard requires sign-in',
+  '/account': 'Pages with catch information ask me to sign in first; I must be signed in to see my account',
+  '/select-vessel': 'Vessel question requires sign-in',
+  '/check-answers': 'I must be signed in to review a record',
+  '/confirmation': 'I must be signed in to see a confirmation'
 };
 
 test.describe('Sign in form', () => {
@@ -27,8 +26,8 @@ test.describe('Sign in form', () => {
     {
       tag: ['@ui', '@smoke', '@signIn'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-01: Sign in page shows the fields and help I need' },
-        { type: 'Scenario', description: 'SIGN-15: Sign in meets accessibility standards' }
+        { type: 'Scenario', description: 'Sign in page shows the fields and help I need' },
+        { type: 'Scenario', description: 'Sign in meets accessibility standards' }
       ]
     },
     async ({ navigationFlow, signInPage }) => {
@@ -75,7 +74,7 @@ test.describe('Sign in form', () => {
     'Entered email address is shown in the Email field',
     {
       tag: ['@ui', '@regression', '@signIn'],
-      annotation: { type: 'Scenario', description: 'SIGN-01: Sign in page shows the fields and help I need' }
+      annotation: { type: 'Scenario', description: 'Sign in page shows the fields and help I need' }
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
@@ -99,7 +98,7 @@ test.describe('Sign in form', () => {
     'Leading and trailing spaces in the email address are removed',
     {
       tag: ['@ui', '@regression', '@signIn'],
-      annotation: { type: 'Scenario', description: 'SIGN-03: Registered fisher signs in' }
+      annotation: { type: 'Scenario', description: 'Registered fisher signs in' }
     },
     async ({ testAccount, navigationFlow, signInPage, recordsPage }) => {
       test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
@@ -124,7 +123,7 @@ test.describe('Sign in form', () => {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: {
         type: 'Scenario',
-        description: 'SIGN-07: My password is hidden and my browser can fill in my details'
+        description: 'My password is hidden and my browser can fill in my details'
       }
     },
     async ({ navigationFlow, signInPage }) => {
@@ -149,7 +148,7 @@ test.describe('Sign in form', () => {
     'Opens the records page when sign-in credentials are valid',
     {
       tag: ['@ui', '@smoke', '@signIn'],
-      annotation: { type: 'Scenario', description: 'SIGN-03: Registered fisher signs in' }
+      annotation: { type: 'Scenario', description: 'Registered fisher signs in' }
     },
     async ({ testAccount, navigationFlow, signInPage, recordsPage, accountPage }) => {
       test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
@@ -180,7 +179,7 @@ test.describe('Sign in form', () => {
     'Displays an error when sign-in credentials are invalid',
     {
       tag: ['@ui', '@regression', '@signIn'],
-      annotation: { type: 'Scenario', description: 'SIGN-05: Incorrect sign-in details are rejected' }
+      annotation: { type: 'Scenario', description: 'Incorrect sign-in details are rejected' }
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
@@ -216,7 +215,7 @@ test.describe('Sign in form', () => {
     'Forgotten password link opens the Forgot Password screen',
     {
       tag: ['@ui', '@regression', '@signIn'],
-      annotation: { type: 'Scenario', description: 'RESET-01: I can ask to reset a forgotten password' }
+      annotation: { type: 'Scenario', description: 'I can ask to reset a forgotten password' }
     },
     async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
@@ -242,7 +241,7 @@ test.describe('Sign in form', () => {
         tag: ['@ui', '@regression', '@signIn'],
         annotation: {
           type: 'Scenario',
-          description: protectedRouteScenarios[path] ?? 'SIGN-10: Pages with catch information ask me to sign in first'
+          description: protectedRouteScenarios[path] ?? 'Pages with catch information ask me to sign in first'
         }
       },
       async ({ navigationFlow, signInPage }) => {
@@ -262,7 +261,7 @@ test.describe('Sign in form', () => {
     {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-11: After signing in I return to the page I asked for' },
+        { type: 'Scenario', description: 'After signing in I return to the page I asked for' },
         { type: 'Decision', description: 'DEC-008: verify post-login redirect returns to /account' }
       ]
     },
@@ -288,7 +287,7 @@ test.describe('Sign in form', () => {
     'Displays the Sign in page without horizontal overflow on a 320px mobile screen',
     {
       tag: ['@ui', '@regression', '@signIn'],
-      annotation: { type: 'Scenario', description: 'SIGN-16: Sign in works on a small mobile screen' }
+      annotation: { type: 'Scenario', description: 'Sign in works on a small mobile screen' }
     },
     async ({ navigationFlow, signInPage }) => {
       await test.step('I open the Sign in page at 320px width', async () => {
@@ -311,7 +310,7 @@ test.describe('Sign in form', () => {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: {
         type: 'Scenario',
-        description: 'SIGN-07: My password is hidden and my browser can fill in my details'
+        description: 'My password is hidden and my browser can fill in my details'
       }
     },
     async ({ navigationFlow, signInPage }) => {
@@ -340,7 +339,7 @@ test.describe('Sign in form', () => {
     {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-09: Back link returns me to the homepage' },
+        { type: 'Scenario', description: 'Back link returns me to the homepage' },
         { type: 'Defect', description: 'ISS-007: Back goes to /guidance, which shows "Page not found"' }
       ]
     },
@@ -364,7 +363,7 @@ test.describe('Sign in form', () => {
     {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-14: Error pages are announced as errors' },
+        { type: 'Scenario', description: 'Error pages are announced as errors' },
         { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
       ]
     },

@@ -24,8 +24,8 @@ test.describe('Forgotten password', () => {
     {
       tag: ['@ui', '@smoke', '@forgottenPassword'],
       annotation: [
-        { type: 'Scenario', description: 'RESET-01: I can ask to reset a forgotten password' },
-        { type: 'Scenario', description: 'RESET-17: Reset password pages meet accessibility standards' }
+        { type: 'Scenario', description: 'I can ask to reset a forgotten password' },
+        { type: 'Scenario', description: 'Reset password pages meet accessibility standards' }
       ]
     },
     async ({ forgottenPasswordPage }) => {
@@ -57,9 +57,9 @@ test.describe('Forgotten password', () => {
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
       annotation: [
-        { type: 'Scenario', description: 'RESET-04: Reset does not reveal whether an account exists' },
-        { type: 'Scenario', description: 'RESET-06: Enter your reset code page explains what to do' },
-        { type: 'Scenario', description: 'RESET-17: Reset password pages meet accessibility standards' }
+        { type: 'Scenario', description: 'Reset does not reveal whether an account exists' },
+        { type: 'Scenario', description: 'Enter your reset code page explains what to do' },
+        { type: 'Scenario', description: 'Reset password pages meet accessibility standards' }
       ]
     },
     async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
@@ -92,7 +92,7 @@ test.describe('Forgotten password', () => {
     'I can request a new reset code',
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
-      annotation: { type: 'Scenario', description: 'RESET-10: I can request a new reset code' }
+      annotation: { type: 'Scenario', description: 'I can request a new reset code' }
     },
     async ({ forgottenPasswordPage, forgottenPasswordCodePage, i18n }) => {
       await test.step('I have requested a reset code', async () => {
@@ -121,7 +121,7 @@ test.describe('Forgotten password', () => {
     'Back link returns me to Sign in',
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
-      annotation: { type: 'Scenario', description: 'RESET-01: I can ask to reset a forgotten password' }
+      annotation: { type: 'Scenario', description: 'I can ask to reset a forgotten password' }
     },
     async ({ forgottenPasswordPage, signInPage }) => {
       await test.step('I select "Back"', async () => {
@@ -139,7 +139,7 @@ test.describe('Forgotten password', () => {
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-14: Error pages are announced as errors' },
+        { type: 'Scenario', description: 'Error pages are announced as errors' },
         { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
       ]
     },
@@ -160,7 +160,7 @@ test.describe('Forgotten password', () => {
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-14: Error pages are announced as errors' },
+        { type: 'Scenario', description: 'Error pages are announced as errors' },
         { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
       ]
     },
@@ -185,7 +185,7 @@ test.describe('Forgotten password', () => {
     'Redirects back to Reset your password when reset steps are skipped directly',
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
-      annotation: { type: 'Scenario', description: 'RESET-11: I cannot skip steps in the reset journey' }
+      annotation: { type: 'Scenario', description: 'I cannot skip steps in the reset journey' }
     },
     async ({ forgottenPasswordPage }) => {
       for (const path of ['/forgotten-password/code', '/forgotten-password/new-password']) {
@@ -201,7 +201,7 @@ test.describe('Forgotten password', () => {
     'Displays Reset your password and Enter your reset code without horizontal overflow at 320px',
     {
       tag: ['@ui', '@regression', '@forgottenPassword'],
-      annotation: { type: 'Scenario', description: 'RESET-17: Reset password pages meet accessibility standards' }
+      annotation: { type: 'Scenario', description: 'Reset password pages meet accessibility standards' }
     },
     async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
       await test.step('I open Reset your password at 320px width', async () => {

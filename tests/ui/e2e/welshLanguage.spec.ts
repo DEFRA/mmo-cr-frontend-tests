@@ -24,9 +24,9 @@ test.describe('Welsh Language', () => {
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
         annotation: [
-          { type: 'Scenario', description: 'HOME-21: I can read the guidance in Welsh' },
-          { type: 'Scenario', description: 'HOME-22: My Welsh choice is kept when I start the service' },
-          { type: 'Scenario', description: 'HOME-23: Homepage meets accessibility standards' }
+          { type: 'Scenario', description: 'I can read the guidance in Welsh' },
+          { type: 'Scenario', description: 'My Welsh choice is kept when I start the service' },
+          { type: 'Scenario', description: 'Homepage meets accessibility standards' }
         ]
       },
       async ({ navigationFlow, homePage, signInPage, i18n }) => {
@@ -86,7 +86,7 @@ test.describe('Welsh Language', () => {
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
         annotation: [
-          { type: 'Scenario', description: 'SIGN-13: I can sign in in Welsh' },
+          { type: 'Scenario', description: 'I can sign in in Welsh' },
           {
             type: 'Defect',
             description: 'Sign-in validation errors remain in English when language is switched to Welsh'
@@ -121,7 +121,7 @@ test.describe('Welsh Language', () => {
       'Reset password page and validation error are displayed in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'],
-        annotation: { type: 'Scenario', description: 'RESET-16: I can reset my password in Welsh' }
+        annotation: { type: 'Scenario', description: 'I can reset my password in Welsh' }
       },
       async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
         await test.step('I switch to Welsh on Sign in and open Forgotten your password', async () => {
@@ -148,7 +148,7 @@ test.describe('Welsh Language', () => {
       'I can switch the homepage back to English',
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
-        annotation: { type: 'Scenario', description: 'HOME-21: I can read the guidance in Welsh' }
+        annotation: { type: 'Scenario', description: 'I can read the guidance in Welsh' }
       },
       async ({ navigationFlow, homePage, i18n }) => {
         await test.step('I am on the homepage in Welsh', async () => {
@@ -176,7 +176,7 @@ test.describe('Welsh Language', () => {
       {
         tag: ['@ui', '@regression', '@welshLanguage'],
         annotation: [
-          { type: 'Scenario', description: 'HOME-21: I can read the guidance in Welsh' },
+          { type: 'Scenario', description: 'I can read the guidance in Welsh' },
           {
             type: 'Defect',
             description: 'ISS-006: on the Welsh page the app links open the English store pages'
@@ -206,7 +206,7 @@ test.describe('Welsh Language', () => {
       'Dashboard headings and help are displayed in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords'],
-        annotation: { type: 'Scenario', description: 'DASH-18: Dashboard works in Welsh' }
+        annotation: { type: 'Scenario', description: 'Dashboard works in Welsh' }
       },
       async ({ navigationFlow, recordsPage, i18n }) => {
         await test.step('I am signed in', async () => {
@@ -258,9 +258,9 @@ test.describe('Welsh Language', () => {
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'CYR-30: Check your details works in Welsh' },
-          { type: 'Scenario', description: 'CONF-18: The confirmation works in Welsh' },
-          { type: 'Scenario', description: 'E2E-12: The whole journey works in Welsh' },
+          { type: 'Scenario', description: 'Check your details works in Welsh' },
+          { type: 'Scenario', description: 'The confirmation works in Welsh' },
+          { type: 'Scenario', description: 'The whole journey works in Welsh' },
           { type: 'UAT', description: 'UAT-31' }
         ]
       },
@@ -313,7 +313,7 @@ test.describe('Welsh Language', () => {
       'Journey validation errors in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
-        annotation: { type: 'Scenario', description: 'TRIP-21: Trip date pages work in Welsh' }
+        annotation: { type: 'Scenario', description: 'Trip date pages work in Welsh' }
       },
       async ({ createdRecords, navigationFlow, recordsPage, catchRecordFlow, tripDatePage, i18n }) => {
         void createdRecords;
@@ -349,7 +349,7 @@ test.describe('Welsh Language', () => {
       'Vessel question works in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
-        annotation: { type: 'Scenario', description: 'VES-15: Vessel question works in Welsh' }
+        annotation: { type: 'Scenario', description: 'Vessel question works in Welsh' }
       },
       async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage, i18n }) => {
         void createdRecords;
@@ -394,7 +394,7 @@ test.describe('Welsh Language', () => {
       'Trip date pages work in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
-        annotation: { type: 'Scenario', description: 'TRIP-21: Trip date pages work in Welsh' }
+        annotation: { type: 'Scenario', description: 'Trip date pages work in Welsh' }
       },
       async ({
         createdRecords,
@@ -458,8 +458,8 @@ test.describe('Welsh Language', () => {
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'AMEND-22: Viewing and editing work in Welsh' },
-          { type: 'Scenario', description: 'E2E-12: The whole journey works in Welsh' }
+          { type: 'Scenario', description: 'Viewing and editing work in Welsh' },
+          { type: 'Scenario', description: 'The whole journey works in Welsh' }
         ]
       },
       async ({
@@ -516,7 +516,7 @@ test.describe('Welsh Language', () => {
       'Resume an unfinished record in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'],
-        annotation: { type: 'Scenario', description: 'DRAFT-13: Draft record page works in Welsh' }
+        annotation: { type: 'Scenario', description: 'Draft record page works in Welsh' }
       },
       async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage, i18n }) => {
         void createdRecords;
@@ -568,11 +568,11 @@ test.describe('Welsh Language', () => {
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'GEAR-23: Gear pages work in Welsh' },
-          { type: 'Scenario', description: 'AREA-24: Catch area pages work in Welsh' },
-          { type: 'Scenario', description: 'SPEC-23: Species pages work in Welsh' },
-          { type: 'Scenario', description: 'LAND-18: Catch landing pages work in Welsh' },
-          { type: 'Scenario', description: 'ACC-30: Your account works in Welsh' }
+          { type: 'Scenario', description: 'Gear pages work in Welsh' },
+          { type: 'Scenario', description: 'Catch area pages work in Welsh' },
+          { type: 'Scenario', description: 'Species pages work in Welsh' },
+          { type: 'Scenario', description: 'Catch landing pages work in Welsh' },
+          { type: 'Scenario', description: 'Your account works in Welsh' }
         ]
       },
       async ({

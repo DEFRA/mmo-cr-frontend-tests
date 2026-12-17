@@ -14,7 +14,7 @@ test.describe('Common pages', () => {
     'I can read the privacy notice without signing in, including in Welsh',
     {
       tag: ['@ui', '@regression', '@commonPages'],
-      annotation: { type: 'Scenario', description: 'E2E-19: I can read the privacy notice without signing in' }
+      annotation: { type: 'Scenario', description: 'I can read the privacy notice without signing in' }
     },
     async ({ navigationFlow, homePage, privacyNoticePage, i18n }) => {
       await test.step('I am not signed in on the homepage', async () => {
@@ -48,8 +48,8 @@ test.describe('Common pages', () => {
     {
       tag: ['@ui', '@regression', '@commonPages'],
       annotation: [
-        { type: 'Scenario', description: 'HOME-28: I can find out which cookies the service uses' },
-        { type: 'Scenario', description: 'E2E-20: I can read about cookies' }
+        { type: 'Scenario', description: 'I can find out which cookies the service uses' },
+        { type: 'Scenario', description: 'I can read about cookies' }
       ]
     },
     async ({ navigationFlow, cookiesPage }) => {
@@ -77,7 +77,7 @@ test.describe('Common pages', () => {
     {
       tag: ['@ui', '@regression', '@commonPages'],
       annotation: [
-        { type: 'Scenario', description: 'E2E-21: I can find the cookies page from every page' },
+        { type: 'Scenario', description: 'I can find the cookies page from every page' },
         { type: 'Defect', description: 'GAP-E01: footer does not include a Cookies link' }
       ]
     },
@@ -101,7 +101,7 @@ test.describe('Common pages', () => {
     {
       tag: ['@ui', '@regression', '@commonPages'],
       annotation: [
-        { type: 'Scenario', description: 'E2E-22: A wrong address shows a helpful page not found' },
+        { type: 'Scenario', description: 'A wrong address shows a helpful page not found' },
         { type: 'Defect', description: 'GAP-E08: unknown routes show "404" heading with no help text' }
       ]
     },
@@ -123,7 +123,7 @@ test.describe('Common pages', () => {
     'My Welsh language choice is remembered across pages and reloads',
     {
       tag: ['@ui', '@regression', '@commonPages', '@welshLanguage'],
-      annotation: { type: 'Scenario', description: 'E2E-23: My language choice is remembered' }
+      annotation: { type: 'Scenario', description: 'My language choice is remembered' }
     },
     async ({ navigationFlow, homePage, privacyNoticePage, signInPage }) => {
       await test.step('I select "Cymraeg" on the homepage', async () => {

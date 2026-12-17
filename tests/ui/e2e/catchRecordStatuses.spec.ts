@@ -55,7 +55,7 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
         { type: 'Jira', description: 'CRAR-400 AC1' }
       ]
     },
@@ -84,8 +84,8 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
-        { type: 'Scenario', description: 'CYR-26: The record stays a draft until I submit it' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'The record stays a draft until I submit it' },
         { type: 'Jira', description: 'CRAR-400 AC1' }
       ]
     },
@@ -116,9 +116,9 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
-        { type: 'Scenario', description: 'DASH-17: A newly submitted record appears with the right status' },
-        { type: 'Scenario', description: 'CONF-12: A submitted record is no longer a draft' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'A newly submitted record appears with the right status' },
+        { type: 'Scenario', description: 'A submitted record is no longer a draft' },
         { type: 'Jira', description: 'CRAR-400 AC2' }
       ]
     },
@@ -154,8 +154,8 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
-        { type: 'Scenario', description: 'AMEND-14: I resubmit my edited record' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'I resubmit my edited record' },
         { type: 'Jira', description: 'CRAR-400 AC5' }
       ]
     },
@@ -215,8 +215,8 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
-        { type: 'Scenario', description: 'AMEND-16: Leaving an edit without resubmitting keeps the submitted record' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
+        { type: 'Scenario', description: 'Leaving an edit without resubmitting keeps the submitted record' },
         { type: 'Jira', description: 'CRAR-400 AC5' }
       ]
     },
@@ -271,7 +271,7 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
         { type: 'Jira', description: 'CRAR-400 AC8' }
       ]
     },
@@ -299,7 +299,7 @@ test.describe('Catch Record Statuses', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@welshLanguage', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-18: Dashboard works in Welsh' },
+        { type: 'Scenario', description: 'Dashboard works in Welsh' },
         { type: 'Jira', description: 'CRAR-400 AC1, AC2' }
       ]
     },

@@ -30,8 +30,8 @@ test.describe('Remove Items During Journey', () => {
     {
       tag: ['@ui', '@regression', '@removeItems', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-15: I can remove gear I no longer use' },
-        { type: 'Scenario', description: 'GEAR-20: Removing a gear from the trip removes its catch' }
+        { type: 'Scenario', description: 'I can remove gear I no longer use' },
+        { type: 'Scenario', description: 'Removing a gear from the trip removes its catch' }
       ]
     },
     async ({
@@ -97,8 +97,8 @@ test.describe('Remove Items During Journey', () => {
     {
       tag: ['@ui', '@regression', '@removeItems', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SPEC-15: I can remove species I no longer catch' },
-        { type: 'Scenario', description: 'SPEC-19: Only species I chose appear on Check your details' }
+        { type: 'Scenario', description: 'I can remove species I no longer catch' },
+        { type: 'Scenario', description: 'Only species I chose appear on Check your details' }
       ]
     },
     async ({
@@ -164,8 +164,8 @@ test.describe('Remove Items During Journey', () => {
     {
       tag: ['@ui', '@regression', '@removeItems', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SPEC-03: I must choose at least one species' },
-        { type: 'Scenario', description: 'SPEC-15: I can remove species I no longer catch' }
+        { type: 'Scenario', description: 'I must choose at least one species' },
+        { type: 'Scenario', description: 'I can remove species I no longer catch' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, speciesSelectionPage, removeSpeciesPage }) => {

@@ -37,7 +37,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
     'Displays an editable type-ahead field when the Other option is selected',
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
-      annotation: { type: 'Scenario', description: 'AREA-12: I can enter the area if it is not on the map' }
+      annotation: { type: 'Scenario', description: 'I can enter the area if it is not on the map' }
     },
     async ({ statisticalAreaOtherPage }) => {
       await test.step('The fisher is on the Statistical Sub Area screen', async () => {
@@ -79,7 +79,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
     'Displays matching area codes and coordinates when a partial code is entered',
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
-      annotation: { type: 'Scenario', description: 'AREA-13: Typing part of a code suggests matching areas' }
+      annotation: { type: 'Scenario', description: 'Typing part of a code suggests matching areas' }
     },
     async ({ statisticalAreaOtherPage }) => {
       test.info().annotations.push({
@@ -127,7 +127,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
     'Displays corresponding coordinates as a valid area code is entered',
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
-      annotation: { type: 'Scenario', description: 'AREA-13: Typing part of a code suggests matching areas' }
+      annotation: { type: 'Scenario', description: 'Typing part of a code suggests matching areas' }
     },
     async ({ statisticalAreaOtherPage }) => {
       let initialCoordinates: string | undefined;
@@ -173,7 +173,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
     'Saves the area code when a suggested result is selected',
     {
       tag: ['@ui', '@smoke', '@statisticalAreaManualEntry'],
-      annotation: { type: 'Scenario', description: 'AREA-14: I can save an area chosen from the suggestions' }
+      annotation: { type: 'Scenario', description: 'I can save an area chosen from the suggestions' }
     },
     async ({ catchRecordFlow, statisticalAreaOtherPage, speciesSelectionPage, checkAnswersPage }) => {
       test.info().annotations.push({
@@ -215,8 +215,8 @@ test.describe('Enter statistical sub area using the Other option', () => {
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
       annotation: [
-        { type: 'Scenario', description: 'AREA-15: Area code must be in the correct format' },
-        { type: 'Scenario', description: 'AREA-16: A correctly formatted code that does not exist is rejected' }
+        { type: 'Scenario', description: 'Area code must be in the correct format' },
+        { type: 'Scenario', description: 'A correctly formatted code that does not exist is rejected' }
       ]
     },
     async ({ statisticalAreaOtherPage }) => {
@@ -254,7 +254,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
     'Displays an error when continuing without choosing any statistical area',
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
-      annotation: { type: 'Scenario', description: 'AREA-11: I must choose an area' }
+      annotation: { type: 'Scenario', description: 'I must choose an area' }
     },
     async ({ statisticalAreaOtherPage }) => {
       await test.step('I am on the statistical sub area options page with nothing selected', async () => {
@@ -280,7 +280,7 @@ test.describe('Enter statistical sub area using the Other option', () => {
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
       annotation: [
-        { type: 'Scenario', description: 'AREA-15: Area code must be in the correct format' },
+        { type: 'Scenario', description: 'Area code must be in the correct format' },
         { type: 'Gap', description: 'GAP-A06: lowercase acceptance vs format error to be confirmed' }
       ]
     },

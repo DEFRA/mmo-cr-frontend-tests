@@ -14,7 +14,7 @@ const signInErrorCases = [
     password: signInData.unregisteredCredentials.password,
     expectedErrors: [errorMessages.signIn.emailRequired],
     expectInlineErrors: true,
-    scenario: 'SIGN-04: Email address and password are required; SIGN-15: Sign in meets accessibility standards'
+    scenario: 'Email address and password are required; Sign in meets accessibility standards'
   },
   {
     title: 'Displays an error when the password is empty',
@@ -23,7 +23,7 @@ const signInErrorCases = [
     password: '',
     expectedErrors: [errorMessages.signIn.passwordRequired],
     expectInlineErrors: true,
-    scenario: 'SIGN-04: Email address and password are required; SIGN-15: Sign in meets accessibility standards'
+    scenario: 'Email address and password are required; Sign in meets accessibility standards'
   },
   {
     title: 'Displays both errors when email and password are empty',
@@ -32,7 +32,7 @@ const signInErrorCases = [
     password: '',
     expectedErrors: [errorMessages.signIn.emailRequired, errorMessages.signIn.passwordRequired],
     expectInlineErrors: true,
-    scenario: 'SIGN-04: Email address and password are required; SIGN-15: Sign in meets accessibility standards'
+    scenario: 'Email address and password are required; Sign in meets accessibility standards'
   },
   {
     title: 'Displays an error when the email address format is invalid',
@@ -41,7 +41,7 @@ const signInErrorCases = [
     password: signInData.unregisteredCredentials.password,
     expectedErrors: [errorMessages.signIn.emailInvalid],
     expectInlineErrors: false,
-    scenario: 'SIGN-06: Email address in the wrong format; SIGN-15: Sign in meets accessibility standards'
+    scenario: 'Email address in the wrong format; Sign in meets accessibility standards'
   }
 ];
 

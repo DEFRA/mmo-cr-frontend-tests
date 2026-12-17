@@ -27,7 +27,7 @@ test.describe('Species and Weight', () => {
     {
       tag: ['@ui', '@regression', '@catchWeightRecording', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SPEC-06: I can record a species and its weight' },
+        { type: 'Scenario', description: 'I can record a species and its weight' },
         { type: 'UAT', description: 'UAT-09' }
       ]
     },
@@ -81,8 +81,8 @@ test.describe('Species and Weight', () => {
     {
       tag: ['@ui', '@regression', '@catchWeightRecording', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SPEC-18: The same species can be recorded against two gears' },
-        { type: 'Scenario', description: 'CYR-09: The same species caught with two gears is shown for each gear' },
+        { type: 'Scenario', description: 'The same species can be recorded against two gears' },
+        { type: 'Scenario', description: 'The same species caught with two gears is shown for each gear' },
         { type: 'UAT', description: 'UAT-10' }
       ]
     },

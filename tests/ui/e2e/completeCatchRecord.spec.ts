@@ -20,7 +20,7 @@ test.describe('Complete Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@requiredInformation', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'TRIP-04: I must answer the same-day question' },
+        { type: 'Scenario', description: 'I must answer the same-day question' },
         { type: 'UAT', description: 'UAT-25' }
       ]
     },

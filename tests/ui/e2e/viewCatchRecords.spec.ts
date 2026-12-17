@@ -19,9 +19,9 @@ test.describe('View Catch Records', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-01: Signed-in fisher sees their catch records' },
-        { type: 'Scenario', description: 'DASH-02: Each record shows its key details' },
-        { type: 'Scenario', description: 'DASH-03: Each record shows a recognised status' },
+        { type: 'Scenario', description: 'Signed-in fisher sees their catch records' },
+        { type: 'Scenario', description: 'Each record shows its key details' },
+        { type: 'Scenario', description: 'Each record shows a recognised status' },
         { type: 'UAT', description: 'UAT-03' }
       ]
     },
@@ -75,10 +75,10 @@ test.describe('View Catch Records', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-05: Many records are split into pages' },
-        { type: 'Scenario', description: 'DASH-10: Header links take me around the service' },
-        { type: 'Scenario', description: 'DASH-11: Help with catch recording is available on the dashboard' },
-        { type: 'Scenario', description: 'DASH-12: Status explanations are available' }
+        { type: 'Scenario', description: 'Many records are split into pages' },
+        { type: 'Scenario', description: 'Header links take me around the service' },
+        { type: 'Scenario', description: 'Help with catch recording is available on the dashboard' },
+        { type: 'Scenario', description: 'Status explanations are available' }
       ]
     },
     async ({ createdRecords, recordsPage, accountPage, navigationFlow }) => {
@@ -140,7 +140,7 @@ test.describe('View Catch Records', () => {
     'Displays catch records dashboard cleanly on a 320px mobile screen',
     {
       tag: ['@ui', '@regression', '@catchRecords', '@accessibility', '@e2e'],
-      annotation: { type: 'Scenario', description: 'DASH-19: Dashboard meets accessibility standards' }
+      annotation: { type: 'Scenario', description: 'Dashboard meets accessibility standards' }
     },
     async ({ createdRecords, recordsPage, navigationFlow }) => {
       void createdRecords;
@@ -163,8 +163,8 @@ test.describe('View Catch Records', () => {
     {
       tag: ['@ui', '@regression', '@catchRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-11: Help with catch recording is available on the dashboard' },
-        { type: 'Scenario', description: 'DASH-12: Status explanations are available' },
+        { type: 'Scenario', description: 'Help with catch recording is available on the dashboard' },
+        { type: 'Scenario', description: 'Status explanations are available' },
         {
           type: 'Defect',
           description:

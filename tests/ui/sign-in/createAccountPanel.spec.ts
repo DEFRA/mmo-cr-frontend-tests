@@ -22,7 +22,7 @@ test.describe('Create an account information panel', () => {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: {
         type: 'Scenario',
-        description: 'SIGN-02: Create an account help explains how each role gets access'
+        description: 'Create an account help explains how each role gets access'
       }
     },
     async ({ signInPage }) => {
@@ -41,7 +41,7 @@ test.describe('Create an account information panel', () => {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: {
         type: 'Scenario',
-        description: 'SIGN-02: Create an account help explains how each role gets access'
+        description: 'Create an account help explains how each role gets access'
       }
     },
     async ({ signInPage }) => {
@@ -93,7 +93,7 @@ test.describe('Create an account information panel', () => {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: {
         type: 'Scenario',
-        description: 'SIGN-02: Create an account help explains how each role gets access'
+        description: 'Create an account help explains how each role gets access'
       }
     },
     async ({ signInPage }) => {
@@ -123,7 +123,7 @@ test.describe('Create an account information panel', () => {
       tag: ['@ui', '@regression', '@signIn'],
       annotation: {
         type: 'Scenario',
-        description: 'SIGN-02: Create an account help explains how each role gets access'
+        description: 'Create an account help explains how each role gets access'
       }
     },
     async ({ signInPage }) => {

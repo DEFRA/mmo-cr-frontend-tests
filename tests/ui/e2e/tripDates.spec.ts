@@ -35,8 +35,8 @@ test.describe('Trip Dates', () => {
     {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'TRIP-07: I can enter the date I set off' },
-        { type: 'Scenario', description: 'TRIP-12: I can enter the date I returned' },
+        { type: 'Scenario', description: 'I can enter the date I set off' },
+        { type: 'Scenario', description: 'I can enter the date I returned' },
         { type: 'UAT', description: 'UAT-26' }
       ]
     },
@@ -63,7 +63,7 @@ test.describe('Trip Dates', () => {
     {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'TRIP-10: Date set off cannot be in the future' },
+        { type: 'Scenario', description: 'Date set off cannot be in the future' },
         { type: 'UAT', description: 'UAT-26' }
       ]
     },
@@ -86,7 +86,7 @@ test.describe('Trip Dates', () => {
     {
       tag: ['@ui', '@regression', '@tripDates', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'TRIP-15: Date returned cannot be before the date I set off' },
+        { type: 'Scenario', description: 'Date returned cannot be before the date I set off' },
         { type: 'UAT', description: 'UAT-26' }
       ]
     },

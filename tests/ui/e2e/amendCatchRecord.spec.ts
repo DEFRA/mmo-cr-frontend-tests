@@ -74,15 +74,15 @@ test.describe('Amend Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-27: I review my changes to a submitted record' },
-        { type: 'Scenario', description: 'CONF-14: I am told my changes to a submitted record have been submitted' },
-        { type: 'Scenario', description: 'AMEND-05: The record status is shown' },
-        { type: 'Scenario', description: 'AMEND-07: I am asked why I am editing the record' },
-        { type: 'Scenario', description: 'AMEND-11: I see my submitted record ready to edit' },
-        { type: 'Scenario', description: 'AMEND-12: I change an answer' },
-        { type: 'Scenario', description: 'AMEND-14: I resubmit my edited record' },
-        { type: 'Scenario', description: 'AMEND-15: The record shows my changes after resubmitting' },
-        { type: 'Scenario', description: 'E2E-04: A fisher corrects a submitted record' },
+        { type: 'Scenario', description: 'I review my changes to a submitted record' },
+        { type: 'Scenario', description: 'I am told my changes to a submitted record have been submitted' },
+        { type: 'Scenario', description: 'The record status is shown' },
+        { type: 'Scenario', description: 'I am asked why I am editing the record' },
+        { type: 'Scenario', description: 'I see my submitted record ready to edit' },
+        { type: 'Scenario', description: 'I change an answer' },
+        { type: 'Scenario', description: 'I resubmit my edited record' },
+        { type: 'Scenario', description: 'The record shows my changes after resubmitting' },
+        { type: 'Scenario', description: 'A fisher corrects a submitted record' },
         { type: 'UAT', description: 'UAT-14' }
       ]
     },
@@ -163,7 +163,7 @@ test.describe('Amend Catch Record', () => {
     'A reason is required to amend a record',
     {
       tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'AMEND-08: I must give a reason' }
+      annotation: { type: 'Scenario', description: 'I must give a reason' }
     },
     async ({ recordsPage, submittedRecordPage, editReasonPage }) => {
       await test.step('I choose Edit catch record', async () => {
@@ -190,7 +190,7 @@ test.describe('Amend Catch Record', () => {
     'Amend a record more than once',
     {
       tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'AMEND-18: I edit a record that was already amended' }
+      annotation: { type: 'Scenario', description: 'I edit a record that was already amended' }
     },
     async ({
       recordsPage,
@@ -253,7 +253,7 @@ test.describe('Amend Catch Record', () => {
       tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
       annotation: {
         type: 'Scenario',
-        description: 'AMEND-16: Leaving an edit without resubmitting keeps the submitted record'
+        description: 'Leaving an edit without resubmitting keeps the submitted record'
       }
     },
     async ({
@@ -298,7 +298,7 @@ test.describe('Amend Catch Record', () => {
     'Going back from the edit reason page returns to the submitted record unchanged',
     {
       tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'AMEND-10: Going back from the reason page changes nothing' }
+      annotation: { type: 'Scenario', description: 'Going back from the reason page changes nothing' }
     },
     async ({ recordsPage, submittedRecordPage, editReasonPage }) => {
       await test.step('I open Edit catch record and reach the reason page', async () => {
@@ -330,7 +330,7 @@ test.describe('Amend Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@amendCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'AMEND-09: A long reason is saved in full or I am told the limit' },
+        { type: 'Scenario', description: 'A long reason is saved in full or I am told the limit' },
         { type: 'Gap', description: 'GAP-M05: verify 2000-character limit behaviour on edit reason' }
       ]
     },

@@ -23,7 +23,7 @@ test.describe('Trip Information', () => {
     {
       tag: ['@ui', '@regression', '@tripDetails', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'RET-10: I can choose a different port from the one I set off from' },
+        { type: 'Scenario', description: 'I can choose a different port from the one I set off from' },
         { type: 'UAT', description: 'UAT-06' }
       ]
     },
@@ -87,8 +87,8 @@ test.describe('Trip Information', () => {
       {
         tag: ['@ui', '@regression', '@tripDetails', '@e2e'],
         annotation: [
-          { type: 'Scenario', description: 'DEP-03: I can save the port I set off from' },
-          { type: 'Scenario', description: 'RET-11: I can choose the same port I set off from' }
+          { type: 'Scenario', description: 'I can save the port I set off from' },
+          { type: 'Scenario', description: 'I can choose the same port I set off from' }
         ]
       },
       async ({

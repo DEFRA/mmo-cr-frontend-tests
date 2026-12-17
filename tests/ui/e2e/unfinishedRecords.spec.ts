@@ -63,12 +63,12 @@ test.describe('Unfinished Records', () => {
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-08: Opening a draft lets me decide what to do with it' },
-        { type: 'Scenario', description: 'DRAFT-01: Draft record page shows my two choices' },
-        { type: 'Scenario', description: 'DRAFT-02: I can see which draft I am working on' },
-        { type: 'Scenario', description: 'DRAFT-04: I can continue a draft with my answers kept' },
-        { type: 'Scenario', description: 'DRAFT-05: I continue from where I left off' },
-        { type: 'Scenario', description: 'E2E-03: A fisher leaves part way and finishes later' },
+        { type: 'Scenario', description: 'Opening a draft lets me decide what to do with it' },
+        { type: 'Scenario', description: 'Draft record page shows my two choices' },
+        { type: 'Scenario', description: 'I can see which draft I am working on' },
+        { type: 'Scenario', description: 'I can continue a draft with my answers kept' },
+        { type: 'Scenario', description: 'I continue from where I left off' },
+        { type: 'Scenario', description: 'A fisher leaves part way and finishes later' },
         { type: 'UAT', description: 'UAT-19' }
       ]
     },
@@ -146,8 +146,8 @@ test.describe('Unfinished Records', () => {
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DRAFT-08: I can delete a draft I no longer need' },
-        { type: 'Scenario', description: 'E2E-05: A fisher deletes a draft they no longer need' },
+        { type: 'Scenario', description: 'I can delete a draft I no longer need' },
+        { type: 'Scenario', description: 'A fisher deletes a draft they no longer need' },
         { type: 'UAT', description: 'UAT-20' }
       ]
     },
@@ -189,9 +189,9 @@ test.describe('Unfinished Records', () => {
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DRAFT-02: I can see which draft I am working on' },
-        { type: 'Scenario', description: 'DRAFT-06: Opening one draft does not change another' },
-        { type: 'Scenario', description: 'E2E-06: Several drafts are kept separate' },
+        { type: 'Scenario', description: 'I can see which draft I am working on' },
+        { type: 'Scenario', description: 'Opening one draft does not change another' },
+        { type: 'Scenario', description: 'Several drafts are kept separate' },
         { type: 'UAT', description: 'UAT-28' }
       ]
     },
@@ -258,8 +258,8 @@ test.describe('Unfinished Records', () => {
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DRAFT-03: I must choose an option' },
-        { type: 'Scenario', description: 'DRAFT-12: Back link returns me to my catch records' }
+        { type: 'Scenario', description: 'I must choose an option' },
+        { type: 'Scenario', description: 'Back link returns me to my catch records' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, navigationFlow }) => {
@@ -309,8 +309,8 @@ test.describe('Unfinished Records', () => {
     {
       tag: ['@ui', '@regression', '@draftRecords', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DRAFT-03: I must choose an option' },
-        { type: 'Scenario', description: 'DRAFT-04: I can continue a draft with my answers kept' }
+        { type: 'Scenario', description: 'I must choose an option' },
+        { type: 'Scenario', description: 'I can continue a draft with my answers kept' }
       ]
     },
     async ({ createdRecords, catchRecordFlow, recordsPage, draftRecordPage, tripDatePage, navigationFlow }) => {
@@ -346,10 +346,10 @@ test.describe('Unfinished Records', () => {
     {
       tag: ['@ui', '@regression', '@draftRecords', '@tripDetails', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DRAFT-04: I can continue a draft with my answers kept' },
-        { type: 'Scenario', description: 'TRIP-19: My trip dates are kept when I return to the record' },
-        { type: 'Scenario', description: 'DEP-14: My departure port is kept when I return to the record' },
-        { type: 'Scenario', description: 'RET-15: Trip details are saved once both ports are chosen' }
+        { type: 'Scenario', description: 'I can continue a draft with my answers kept' },
+        { type: 'Scenario', description: 'My trip dates are kept when I return to the record' },
+        { type: 'Scenario', description: 'My departure port is kept when I return to the record' },
+        { type: 'Scenario', description: 'Trip details are saved once both ports are chosen' }
       ]
     },
     async ({

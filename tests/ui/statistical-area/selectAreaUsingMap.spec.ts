@@ -78,9 +78,9 @@ test.describe('ICES statistical sub-rectangle map', () => {
     {
       tag: ['@ui', '@smoke', '@statisticalAreaMap'],
       annotation: [
-        { type: 'Scenario', description: 'AREA-01: Catch area question names the gear' },
-        { type: 'Scenario', description: 'AREA-02: Map opens around my departure port' },
-        { type: 'Scenario', description: 'DEP-13: The port I set off from centres the catch area map' }
+        { type: 'Scenario', description: 'Catch area question names the gear' },
+        { type: 'Scenario', description: 'Map opens around my departure port' },
+        { type: 'Scenario', description: 'The port I set off from centres the catch area map' }
       ]
     },
     async ({ mapFlow, statisticalAreaPage }) => {
@@ -107,7 +107,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Displays more than nine sub-rectangles when zoomed out on a larger screen',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-04: I can zoom in and out of the map' }
+      annotation: { type: 'Scenario', description: 'I can zoom in and out of the map' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       await test.step('The map is opened on a larger supported screen', async () => {
@@ -133,7 +133,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Displays a larger map area when zooming out',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-04: I can zoom in and out of the map' }
+      annotation: { type: 'Scenario', description: 'I can zoom in and out of the map' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       let initialImage = '';
@@ -162,7 +162,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Displays fewer sub-rectangles when zooming in',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-04: I can zoom in and out of the map' }
+      annotation: { type: 'Scenario', description: 'I can zoom in and out of the map' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       let visibleImage = '';
@@ -198,7 +198,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
       `Updates the visible map when panned ${pan.direction}`,
       {
         tag: ['@ui', '@regression', '@statisticalAreaMap'],
-        annotation: { type: 'Scenario', description: 'AREA-05: I can move the map' }
+        annotation: { type: 'Scenario', description: 'I can move the map' }
       },
       async ({ mapFlow, statisticalAreaPage }) => {
         let initialImage = '';
@@ -231,7 +231,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Redirects to port entry when the map opens without a declared departure port',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-22: Map without a departure port' }
+      annotation: { type: 'Scenario', description: 'Map without a departure port' }
     },
     async ({ navigationFlow, mapFlow, statisticalAreaPage, addPortPage }) => {
       await test.step('No departure port has been declared for the trip', async () => {
@@ -256,7 +256,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Displays an error and allows retrying when map data cannot be loaded',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-21: Map cannot be loaded' }
+      annotation: { type: 'Scenario', description: 'Map cannot be loaded' }
     },
     async ({ navigationFlow, statisticalAreaPage, mapFlow }) => {
       await test.step('The user opens the web map', async () => {
@@ -300,7 +300,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Replaces the prior selection when another sub-rectangle is selected',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-09: Choosing another sub-rectangle replaces my choice' }
+      annotation: { type: 'Scenario', description: 'Choosing another sub-rectangle replaces my choice' }
     },
     async ({ mapFlow, navigationFlow, statisticalAreaPage, speciesSelectionPage }) => {
       let first: MapLabel | undefined;
@@ -365,7 +365,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Keeps the map and controls visible when the browser is resized to a narrow width',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-26: Map works on a small screen' }
+      annotation: { type: 'Scenario', description: 'Map works on a small screen' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       await test.step('The web map is opened in a narrow viewport', async () => {
@@ -397,7 +397,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Reinitialises the map without losing the departure port when the page is refreshed',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-18: My area is kept when I return to the question' }
+      annotation: { type: 'Scenario', description: 'My area is kept when I return to the question' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       let portName = '';
@@ -431,7 +431,7 @@ test.describe('ICES statistical sub-rectangle map', () => {
     'Displays labelled zoom controls and updates the map when zoom is activated by keyboard',
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
-      annotation: { type: 'Scenario', description: 'AREA-06: I can use the map with a keyboard' }
+      annotation: { type: 'Scenario', description: 'I can use the map with a keyboard' }
     },
     async ({ mapFlow, statisticalAreaPage }) => {
       let initialImage = '';
@@ -472,8 +472,8 @@ test.describe('ICES statistical sub-rectangle map', () => {
     {
       tag: ['@ui', '@regression', '@statisticalAreaMap'],
       annotation: [
-        { type: 'Scenario', description: 'AREA-23: Back returns me to the gear question' },
-        { type: 'Scenario', description: 'AREA-26: Map works on a small screen' }
+        { type: 'Scenario', description: 'Back returns me to the gear question' },
+        { type: 'Scenario', description: 'Map works on a small screen' }
       ]
     },
     async ({ mapFlow, statisticalAreaPage, gearSelectionPage }) => {

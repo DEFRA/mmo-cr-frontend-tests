@@ -41,10 +41,10 @@ test.describe('Submit Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-19: I submit my completed record' },
-        { type: 'Scenario', description: 'CONF-01: I am told my record has been submitted' },
-        { type: 'Scenario', description: 'CONF-03: Same-day and multi-day trips are both submitted' },
-        { type: 'Scenario', description: 'CONF-12: A submitted record is no longer a draft' },
+        { type: 'Scenario', description: 'I submit my completed record' },
+        { type: 'Scenario', description: 'I am told my record has been submitted' },
+        { type: 'Scenario', description: 'Same-day and multi-day trips are both submitted' },
+        { type: 'Scenario', description: 'A submitted record is no longer a draft' },
         { type: 'UAT', description: 'UAT-15' }
       ]
     },
@@ -103,7 +103,7 @@ test.describe('Submit Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-18: I see the declaration before submitting' },
+        { type: 'Scenario', description: 'I see the declaration before submitting' },
         { type: 'UAT', description: 'UAT-16' }
       ]
     },
@@ -138,9 +138,9 @@ test.describe('Submit Catch Record', () => {
       annotation: [
         {
           type: 'Scenario',
-          description: 'CYR-22: A submitted record cannot be submitted again from my browser history'
+          description: 'A submitted record cannot be submitted again from my browser history'
         },
-        { type: 'Scenario', description: 'CONF-09: Back does not let me submit the record again' }
+        { type: 'Scenario', description: 'Back does not let me submit the record again' }
       ]
     },
     async ({
@@ -186,7 +186,7 @@ test.describe('Submit Catch Record', () => {
     'Double-clicking Accept and submit trip details submits only one record',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'CYR-21: Selecting submit twice sends one record' }
+      annotation: { type: 'Scenario', description: 'Selecting submit twice sends one record' }
     },
     async ({
       createdRecords,
@@ -221,7 +221,7 @@ test.describe('Submit Catch Record', () => {
     'Submission failure preserves the catch record as a draft',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'CYR-23: Submission fails' }
+      annotation: { type: 'Scenario', description: 'Submission fails' }
     },
     async ({
       createdRecords,
@@ -259,13 +259,13 @@ test.describe('Submit Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CONF-01: I am told my record has been submitted' },
-        { type: 'Scenario', description: 'CONF-02: The reference matches the record I submitted' },
-        { type: 'Scenario', description: 'CONF-04: I am told what happens next' },
-        { type: 'Scenario', description: 'CONF-07: I can go to my catch records' },
-        { type: 'Scenario', description: 'CONF-08: I can download a PDF of my record' },
-        { type: 'Scenario', description: 'CONF-10: Refreshing the confirmation does not submit again' },
-        { type: 'Scenario', description: 'CONF-11: The header links work after submitting' }
+        { type: 'Scenario', description: 'I am told my record has been submitted' },
+        { type: 'Scenario', description: 'The reference matches the record I submitted' },
+        { type: 'Scenario', description: 'I am told what happens next' },
+        { type: 'Scenario', description: 'I can go to my catch records' },
+        { type: 'Scenario', description: 'I can download a PDF of my record' },
+        { type: 'Scenario', description: 'Refreshing the confirmation does not submit again' },
+        { type: 'Scenario', description: 'The header links work after submitting' }
       ]
     },
     async ({
@@ -336,7 +336,7 @@ test.describe('Submit Catch Record', () => {
     'Starting a new catch record after submitting starts empty without previous answers',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'CONF-13: My next record starts empty' }
+      annotation: { type: 'Scenario', description: 'My next record starts empty' }
     },
     async ({
       createdRecords,
@@ -387,7 +387,7 @@ test.describe('Submit Catch Record', () => {
     'Confirmation page cannot be opened directly for an unsubmitted draft',
     {
       tag: ['@ui', '@regression', '@submitCatchRecord', '@e2e'],
-      annotation: { type: 'Scenario', description: 'CONF-16: The confirmation cannot be opened without submitting' }
+      annotation: { type: 'Scenario', description: 'The confirmation cannot be opened without submitting' }
     },
     async ({ createdRecords, catchRecordFlow, navigationFlow, confirmationPage }) => {
       void createdRecords;

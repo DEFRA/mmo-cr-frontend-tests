@@ -25,14 +25,14 @@ const publisherLinks: LinkCase[] = [
     destination: 'the GOV.UK Department for Environment, Food & Rural Affairs page',
     link: (homePage) => homePage.defraLink(),
     expectedHref: externalLinks.defra,
-    scenario: 'HOME-05: Publisher links open the organisation pages'
+    scenario: 'Publisher links open the organisation pages'
   },
   {
     name: 'Marine Management Organisation',
     destination: 'the GOV.UK Marine Management Organisation page',
     link: (homePage) => homePage.mmoLink(),
     expectedHref: externalLinks.mmo,
-    scenario: 'HOME-05: Publisher links open the organisation pages'
+    scenario: 'Publisher links open the organisation pages'
   }
 ];
 
@@ -42,7 +42,7 @@ const appStoreLinks: LinkCase[] = [
     destination: 'Google Play',
     link: (homePage) => homePage.androidAppLink(),
     expectedHref: externalLinks.googlePlay,
-    scenario: 'HOME-17: App links take me to the mobile app in the store',
+    scenario: 'App links take me to the mobile app in the store',
     defect: 'ISS-001: the Android link opens a Google Play "Not Found" page'
   },
   {
@@ -50,7 +50,7 @@ const appStoreLinks: LinkCase[] = [
     destination: 'the Apple App Store',
     link: (homePage) => homePage.appleAppLink(),
     expectedHref: externalLinks.appleAppStore,
-    scenario: 'HOME-17: App links take me to the mobile app in the store'
+    scenario: 'App links take me to the mobile app in the store'
   }
 ];
 
@@ -60,7 +60,7 @@ const footerLinks: LinkCase[] = [
     destination: 'the service feedback page',
     link: (homePage) => homePage.footer.feedbackLink(),
     expectedHref: externalLinks.feedbackPage,
-    scenario: 'HOME-20: Footer links open the right pages; E2E-18: Footer links work on every page',
+    scenario: 'Footer links open the right pages; Footer links work on every page',
     defect: 'ISS-002: the footer Feedback link is "#" and does not go anywhere'
   },
   {
@@ -68,7 +68,7 @@ const footerLinks: LinkCase[] = [
     destination: 'the accessibility statement for Record your catch',
     link: (homePage) => homePage.footer.accessibilityStatementLink(),
     expectedHref: externalLinks.serviceAccessibilityStatement,
-    scenario: 'HOME-20: Footer links open the right pages; E2E-18: Footer links work on every page',
+    scenario: 'Footer links open the right pages; Footer links work on every page',
     defect: 'ISS-004: Accessibility Statement opens the general GOV.UK statement'
   },
   {
@@ -76,14 +76,14 @@ const footerLinks: LinkCase[] = [
     destination: 'the licence on The National Archives',
     link: (homePage) => homePage.footer.licenceLink(),
     expectedHref: externalLinks.openGovernmentLicence,
-    scenario: 'HOME-20: Footer links open the right pages'
+    scenario: 'Footer links open the right pages'
   },
   {
     name: '© Crown copyright',
     destination: 'the Crown copyright guidance on The National Archives',
     link: (homePage) => homePage.footer.copyrightLink(),
     expectedHref: externalLinks.crownCopyright,
-    scenario: 'HOME-20: Footer links open the right pages'
+    scenario: 'Footer links open the right pages'
   }
 ];
 
@@ -102,17 +102,17 @@ test.describe('Home page', () => {
     {
       tag: ['@ui', '@smoke', '@homePage'],
       annotation: [
-        { type: 'Scenario', description: 'HOME-01: Homepage shows the correct title and introduction' },
-        { type: 'Scenario', description: 'HOME-02: Header shows GOV.UK and the service name when signed out' },
-        { type: 'Scenario', description: 'HOME-06: Homepage says the guidance applies to England' },
-        { type: 'Scenario', description: 'HOME-07: Contents lists every guidance section' },
-        { type: 'Scenario', description: 'HOME-09: Guidance explains what information is needed' },
-        { type: 'Scenario', description: 'HOME-11: Homepage warns me to record within 24 hours of landing' },
-        { type: 'Scenario', description: 'HOME-12: Guidance explains the ICES area special cases' },
-        { type: 'Scenario', description: 'HOME-14: Guidance shows how to get help' },
-        { type: 'Scenario', description: 'HOME-15: Start now asks me to sign in when I am signed out' },
-        { type: 'Scenario', description: 'HOME-20: Footer links open the right pages' },
-        { type: 'Scenario', description: 'HOME-23: Homepage meets accessibility standards' }
+        { type: 'Scenario', description: 'Homepage shows the correct title and introduction' },
+        { type: 'Scenario', description: 'Header shows GOV.UK and the service name when signed out' },
+        { type: 'Scenario', description: 'Homepage says the guidance applies to England' },
+        { type: 'Scenario', description: 'Contents lists every guidance section' },
+        { type: 'Scenario', description: 'Guidance explains what information is needed' },
+        { type: 'Scenario', description: 'Homepage warns me to record within 24 hours of landing' },
+        { type: 'Scenario', description: 'Guidance explains the ICES area special cases' },
+        { type: 'Scenario', description: 'Guidance shows how to get help' },
+        { type: 'Scenario', description: 'Start now asks me to sign in when I am signed out' },
+        { type: 'Scenario', description: 'Footer links open the right pages' },
+        { type: 'Scenario', description: 'Homepage meets accessibility standards' }
       ]
     },
     async ({ navigationFlow, homePage }) => {
@@ -224,7 +224,7 @@ test.describe('Home page', () => {
     'Navigates to the corresponding section when a guidance link is selected',
     {
       tag: ['@ui', '@regression', '@homePage'],
-      annotation: { type: 'Scenario', description: 'HOME-08: Contents links take me to the right section' }
+      annotation: { type: 'Scenario', description: 'Contents links take me to the right section' }
     },
     async ({ navigationFlow, homePage }) => {
       await test.step('Guidance links navigate to the corresponding section', async () => {
@@ -270,7 +270,7 @@ test.describe('Home page', () => {
     'Opens the sign-in page when Start now is selected',
     {
       tag: ['@ui', '@smoke', '@homePage'],
-      annotation: { type: 'Scenario', description: 'HOME-15: Start now asks me to sign in when I am signed out' }
+      annotation: { type: 'Scenario', description: 'Start now asks me to sign in when I am signed out' }
     },
     async ({ navigationFlow, homePage, signInPage }) => {
       await test.step('Clicking Start now button navigates to sign-in page', async () => {
@@ -286,8 +286,8 @@ test.describe('Home page', () => {
     {
       tag: ['@ui', '@regression', '@homePage', '@accessibility'],
       annotation: [
-        { type: 'Scenario', description: 'HOME-24: I can skip straight to the main content' },
-        { type: 'Scenario', description: 'HOME-25: I can use the whole page with a keyboard' }
+        { type: 'Scenario', description: 'I can skip straight to the main content' },
+        { type: 'Scenario', description: 'I can use the whole page with a keyboard' }
       ]
     },
     async ({ navigationFlow, homePage }) => {
@@ -309,7 +309,7 @@ test.describe('Home page', () => {
     'Displays homepage without horizontal overflow on a 320px mobile screen',
     {
       tag: ['@ui', '@regression', '@homePage'],
-      annotation: { type: 'Scenario', description: 'HOME-26: Homepage works on a small mobile screen' }
+      annotation: { type: 'Scenario', description: 'Homepage works on a small mobile screen' }
     },
     async ({ navigationFlow, homePage }) => {
       await test.step('I open the homepage at 320px width', async () => {
@@ -330,7 +330,7 @@ test.describe('Home page', () => {
     {
       tag: ['@ui', '@regression', '@homePage'],
       annotation: [
-        { type: 'Scenario', description: 'HOME-04: Beta banner lets me give feedback' },
+        { type: 'Scenario', description: 'Beta banner lets me give feedback' },
         {
           type: 'Defect',
           description: 'ISS-002: the Beta banner feedback link is "#" and does not go anywhere'
@@ -378,7 +378,7 @@ test.describe('Home page', () => {
     {
       tag: ['@ui', '@regression', '@homePage'],
       annotation: [
-        { type: 'Scenario', description: 'HOME-10: Guidance explains when to create a record' },
+        { type: 'Scenario', description: 'Guidance explains when to create a record' },
         {
           type: 'Defect',
           description:
@@ -422,7 +422,7 @@ test.describe('Home page', () => {
     'Guidance explains how to create a record',
     {
       tag: ['@ui', '@regression', '@homePage'],
-      annotation: { type: 'Scenario', description: 'HOME-13: Guidance explains how to create a record' }
+      annotation: { type: 'Scenario', description: 'Guidance explains how to create a record' }
     },
     async ({ navigationFlow, homePage, i18n }) => {
       await test.step('I am on the homepage', async () => {
@@ -474,7 +474,7 @@ test.describe('Home page', () => {
     'I can print the guidance',
     {
       tag: ['@ui', '@regression', '@homePage'],
-      annotation: { type: 'Scenario', description: 'HOME-18: I can print the guidance' }
+      annotation: { type: 'Scenario', description: 'I can print the guidance' }
     },
     async ({ navigationFlow, homePage }) => {
       await test.step('I am on the homepage', async () => {
@@ -519,7 +519,7 @@ test.describe('Home page header when signed in', () => {
     'Displays Home, Your account and Sign out navigation links when signed in',
     {
       tag: ['@ui', '@regression', '@homePage'],
-      annotation: { type: 'Scenario', description: 'HOME-03: Header shows navigation links when signed in' }
+      annotation: { type: 'Scenario', description: 'Header shows navigation links when signed in' }
     },
     async ({ createdRecords, navigationFlow, homePage }) => {
       void createdRecords;
@@ -541,7 +541,7 @@ test.describe('Home page header when signed in', () => {
     {
       tag: ['@ui', '@regression', '@homePage'],
       annotation: [
-        { type: 'Scenario', description: 'HOME-16: Start now takes me to my catch records when I am signed in' },
+        { type: 'Scenario', description: 'Start now takes me to my catch records when I am signed in' },
         {
           type: 'Defect',
           description: 'Start now opens the Sign in page even when signed in (found 14 Dec 2026; HOME-16)'

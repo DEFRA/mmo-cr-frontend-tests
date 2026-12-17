@@ -12,15 +12,13 @@ const emailErrorCases = [
     caseName: 'the email address is blank',
     email: '',
     errorMessage: errorMessages.forgottenPassword.emailRequired,
-    scenario:
-      'RESET-02: Email address is required to reset my password; RESET-17: Reset password pages meet accessibility standards'
+    scenario: 'Email address is required to reset my password; Reset password pages meet accessibility standards'
   },
   {
     caseName: 'the email format is invalid',
     email: signInData.invalidEmailFormat,
     errorMessage: errorMessages.forgottenPassword.emailInvalid,
-    scenario:
-      'RESET-03: Email address must be in the right format; RESET-17: Reset password pages meet accessibility standards'
+    scenario: 'Email address must be in the right format; Reset password pages meet accessibility standards'
   }
 ];
 
@@ -29,13 +27,13 @@ const resetCodeErrorCases = [
     caseName: 'the reset code is blank',
     code: '',
     errorMessage: errorMessages.forgottenPasswordCode.codeRequired,
-    scenario: 'RESET-07: Reset code is required; RESET-17: Reset password pages meet accessibility standards'
+    scenario: 'Reset code is required; Reset password pages meet accessibility standards'
   },
   {
     caseName: 'the reset code is wrong',
     code: forgottenPasswordData.incorrectResetCode,
     errorMessage: errorMessages.forgottenPasswordCode.codeIncorrect,
-    scenario: 'RESET-08: Incorrect reset code is rejected; RESET-17: Reset password pages meet accessibility standards'
+    scenario: 'Incorrect reset code is rejected; Reset password pages meet accessibility standards'
   }
 ];
 

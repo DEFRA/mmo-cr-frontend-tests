@@ -34,9 +34,9 @@ test.describe('Add favourite gear', () => {
     {
       tag: ['@ui', '@smoke', '@favouriteGear'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-01: Gear question lists the gear saved for my vessel' },
-        { type: 'Scenario', description: 'GEAR-10: I can add a gear from the gear catalogue' },
-        { type: 'Scenario', description: 'ACC-15: I add favourite gear with its measurements' }
+        { type: 'Scenario', description: 'Gear question lists the gear saved for my vessel' },
+        { type: 'Scenario', description: 'I can add a gear from the gear catalogue' },
+        { type: 'Scenario', description: 'I add favourite gear with its measurements' }
       ]
     },
     async ({ navigationFlow, accountPage, addGearPage, gearSelectionPage }) => {
@@ -87,7 +87,7 @@ test.describe('Add favourite gear', () => {
     'Preserves existing favourites when a different gear is added',
     {
       tag: ['@ui', '@regression', '@favouriteGear'],
-      annotation: { type: 'Scenario', description: 'ACC-15: I add favourite gear with its measurements' }
+      annotation: { type: 'Scenario', description: 'I add favourite gear with its measurements' }
     },
     async ({ navigationFlow, gearFlow, accountPage }) => {
       await test.step('I already have saved gear', async () => {
@@ -118,7 +118,7 @@ test.describe('Add favourite gear', () => {
     'Displays errors and does not save gear when mandatory measurements are missing',
     {
       tag: ['@ui', '@regression', '@favouriteGear'],
-      annotation: { type: 'Scenario', description: 'GEAR-12: Required measurements must be entered' }
+      annotation: { type: 'Scenario', description: 'Required measurements must be entered' }
     },
     async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
       let gearBefore: string;
@@ -165,7 +165,7 @@ test.describe('Add favourite gear', () => {
     'Displays an error and does not save gear when a measurement is fractional',
     {
       tag: ['@ui', '@regression', '@favouriteGear'],
-      annotation: { type: 'Scenario', description: 'GEAR-13: Measurements must be whole numbers' }
+      annotation: { type: 'Scenario', description: 'Measurements must be whole numbers' }
     },
     async ({ navigationFlow, gearFlow, accountPage, addGearPage }) => {
       let gearBefore: string;
@@ -204,8 +204,8 @@ test.describe('Add favourite gear', () => {
     {
       tag: ['@ui', '@regression', '@favouriteGear'],
       annotation: [
-        { type: 'Scenario', description: 'GEAR-01: Gear question lists the gear saved for my vessel' },
-        { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+        { type: 'Scenario', description: 'Gear question lists the gear saved for my vessel' },
+        { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
       ]
     },
     async ({ navigationFlow, gearFlow, gearSelectionPage }) => {

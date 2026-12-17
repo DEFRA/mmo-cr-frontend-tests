@@ -23,17 +23,17 @@ test.describe('Journey Accessibility', () => {
     {
       tag: ['@ui', '@regression', '@accessibility', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DASH-19: Dashboard meets accessibility standards' },
-        { type: 'Scenario', description: 'DRAFT-14: Draft record page meets accessibility standards' },
-        { type: 'Scenario', description: 'VES-16: Vessel question meets accessibility standards' },
-        { type: 'Scenario', description: 'TRIP-22: Trip date pages meet accessibility standards' },
-        { type: 'Scenario', description: 'DEP-17: Departure port meets accessibility standards' },
-        { type: 'Scenario', description: 'RET-21: Return port pages meet accessibility standards' },
-        { type: 'Scenario', description: 'GEAR-24: Gear pages meet accessibility standards' },
-        { type: 'Scenario', description: 'AREA-25: Catch area pages meet accessibility standards' },
-        { type: 'Scenario', description: 'SPEC-24: Species pages meet accessibility standards' },
-        { type: 'Scenario', description: 'LAND-19: Catch landing pages meet accessibility standards' },
-        { type: 'Scenario', description: 'CYR-31: Check your details meets accessibility standards' }
+        { type: 'Scenario', description: 'Dashboard meets accessibility standards' },
+        { type: 'Scenario', description: 'Draft record page meets accessibility standards' },
+        { type: 'Scenario', description: 'Vessel question meets accessibility standards' },
+        { type: 'Scenario', description: 'Trip date pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Departure port meets accessibility standards' },
+        { type: 'Scenario', description: 'Return port pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Gear pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Catch area pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Species pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Catch landing pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Check your details meets accessibility standards' }
       ]
     },
     async ({
@@ -210,8 +210,8 @@ test.describe('Journey Accessibility', () => {
     {
       tag: ['@ui', '@regression', '@accessibility', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CONF-19: The confirmation meets accessibility standards' },
-        { type: 'Scenario', description: 'AMEND-23: The submitted record and edit pages meet accessibility standards' }
+        { type: 'Scenario', description: 'The confirmation meets accessibility standards' },
+        { type: 'Scenario', description: 'The submitted record and edit pages meet accessibility standards' }
       ]
     },
     async ({
@@ -265,16 +265,16 @@ test.describe('Journey Accessibility', () => {
     {
       tag: ['@ui', '@regression', '@accessibility', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'DRAFT-14: Draft record page meets accessibility standards' },
-        { type: 'Scenario', description: 'VES-16: Vessel question meets accessibility standards' },
-        { type: 'Scenario', description: 'TRIP-22: Trip date pages meet accessibility standards' },
-        { type: 'Scenario', description: 'DEP-17: Departure port meets accessibility standards' },
-        { type: 'Scenario', description: 'RET-21: Return port pages meet accessibility standards' },
-        { type: 'Scenario', description: 'GEAR-24: Gear pages meet accessibility standards' },
-        { type: 'Scenario', description: 'AREA-25: Catch area pages meet accessibility standards' },
-        { type: 'Scenario', description: 'SPEC-24: Species pages meet accessibility standards' },
-        { type: 'Scenario', description: 'LAND-19: Catch landing pages meet accessibility standards' },
-        { type: 'Scenario', description: 'AMEND-23: The submitted record and edit pages meet accessibility standards' }
+        { type: 'Scenario', description: 'Draft record page meets accessibility standards' },
+        { type: 'Scenario', description: 'Vessel question meets accessibility standards' },
+        { type: 'Scenario', description: 'Trip date pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Departure port meets accessibility standards' },
+        { type: 'Scenario', description: 'Return port pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Gear pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Catch area pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Species pages meet accessibility standards' },
+        { type: 'Scenario', description: 'Catch landing pages meet accessibility standards' },
+        { type: 'Scenario', description: 'The submitted record and edit pages meet accessibility standards' }
       ]
     },
     async ({
@@ -451,7 +451,7 @@ test.describe('Journey Accessibility', () => {
     'Complete catch record journey works on a 320px mobile screen without horizontal overflow',
     {
       tag: ['@ui', '@regression', '@accessibility', '@e2e'],
-      annotation: { type: 'Scenario', description: 'E2E-17: I can complete a record on a small screen' }
+      annotation: { type: 'Scenario', description: 'I can complete a record on a small screen' }
     },
     async ({
       createdRecords,

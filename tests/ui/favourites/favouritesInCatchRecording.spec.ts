@@ -34,7 +34,7 @@ test.describe('Favourites offered during catch recording', () => {
     'Displays favourite gear before the wider catalogue is searched',
     {
       tag: ['@ui', '@smoke', '@favouriteGear'],
-      annotation: { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+      annotation: { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
     },
     async ({ favouritesFlow, navigationFlow, gearSelectionPage, addGearPage }) => {
       await test.step('I have previously saved favourite gear', async () => {
@@ -66,7 +66,7 @@ test.describe('Favourites offered during catch recording', () => {
     'Displays favourite species before the wider catalogue is searched',
     {
       tag: ['@ui', '@smoke', '@favouriteSpecies'],
-      annotation: { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+      annotation: { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
     },
     async ({ favouritesFlow, speciesSelectionPage, navigationFlow, addSpeciesPage }) => {
       await test.step('I have previously saved a favourite species', async () => {
@@ -99,8 +99,8 @@ test.describe('Favourites offered during catch recording', () => {
     {
       tag: ['@ui', '@regression', '@favouriteSpecies'],
       annotation: [
-        { type: 'Scenario', description: 'SPEC-07: Weight above minimum size is required' },
-        { type: 'Scenario', description: 'ACC-19: My favourites are offered first when I record a catch' }
+        { type: 'Scenario', description: 'Weight above minimum size is required' },
+        { type: 'Scenario', description: 'My favourites are offered first when I record a catch' }
       ]
     },
     async ({ favouritesFlow, navigationFlow, speciesSelectionPage }) => {
@@ -155,8 +155,8 @@ test.describe('Favourites offered during catch recording', () => {
           type: 'Scenario',
           description:
             portType === 'departure'
-              ? 'DEP-05: Returning user chooses from previously used ports; ACC-19: My favourites are offered first when I record a catch'
-              : 'RET-09: Returning user chooses from previously used ports; ACC-19: My favourites are offered first when I record a catch'
+              ? 'Returning user chooses from previously used ports; My favourites are offered first when I record a catch'
+              : 'Returning user chooses from previously used ports; My favourites are offered first when I record a catch'
         }
       },
       async ({ favouritesFlow, navigationFlow, addPortPage, departurePortPage, returnPortPage }) => {

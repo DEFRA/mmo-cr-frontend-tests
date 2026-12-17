@@ -50,12 +50,12 @@ test.describe('Review Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-01: I review my whole record before submitting' },
-        { type: 'Scenario', description: 'CYR-02: Trip details are shown as I entered them' },
-        { type: 'Scenario', description: 'CYR-05: Each gear shows its own area and species' },
-        { type: 'Scenario', description: 'CYR-08: Weights are shown for each species' },
-        { type: 'Scenario', description: 'CYR-16: The vessel cannot be changed from my review' },
-        { type: 'Scenario', description: 'CYR-18: I see the declaration before submitting' },
+        { type: 'Scenario', description: 'I review my whole record before submitting' },
+        { type: 'Scenario', description: 'Trip details are shown as I entered them' },
+        { type: 'Scenario', description: 'Each gear shows its own area and species' },
+        { type: 'Scenario', description: 'Weights are shown for each species' },
+        { type: 'Scenario', description: 'The vessel cannot be changed from my review' },
+        { type: 'Scenario', description: 'I see the declaration before submitting' },
         { type: 'UAT', description: 'UAT-13' }
       ]
     },
@@ -143,8 +143,8 @@ test.describe('Review Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-03: A same-day trip shows the same date for leaving and returning' },
-        { type: 'Scenario', description: 'CYR-29: Back returns me to the not landed question' }
+        { type: 'Scenario', description: 'A same-day trip shows the same date for leaving and returning' },
+        { type: 'Scenario', description: 'Back returns me to the not landed question' }
       ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
@@ -191,8 +191,8 @@ test.describe('Review Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@accessibility', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-09: The same species caught with two gears is shown for each gear' },
-        { type: 'Scenario', description: 'CYR-17: Each Change link says what it changes' },
+        { type: 'Scenario', description: 'The same species caught with two gears is shown for each gear' },
+        { type: 'Scenario', description: 'Each Change link says what it changes' },
         {
           type: 'Defect',
           description: 'GAP-C08: Change links may read "Change Change Date left" with duplicated Change text'
@@ -248,8 +248,8 @@ test.describe('Review Catch Record', () => {
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'CYR-20: I cannot submit until the trip dates and ports are saved' },
-        { type: 'Scenario', description: 'CYR-25: My review only shows answers I gave' },
+        { type: 'Scenario', description: 'I cannot submit until the trip dates and ports are saved' },
+        { type: 'Scenario', description: 'My review only shows answers I gave' },
         {
           type: 'Gap',
           description: 'GAP-C10 / GAP-T11: direct check-answers access before ports/gear are saved'

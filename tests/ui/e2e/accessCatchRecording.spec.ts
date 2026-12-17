@@ -18,7 +18,7 @@ test.describe('Access Catch Recording', () => {
     {
       tag: ['@ui', '@smoke', '@signIn', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-03: Registered fisher signs in' },
+        { type: 'Scenario', description: 'Registered fisher signs in' },
         { type: 'UAT', description: 'UAT-01' }
       ]
     },
@@ -60,7 +60,7 @@ test.describe('Access Catch Recording', () => {
     {
       tag: ['@ui', '@regression', '@signIn', '@e2e'],
       annotation: [
-        { type: 'Scenario', description: 'SIGN-05: Incorrect sign-in details are rejected' },
+        { type: 'Scenario', description: 'Incorrect sign-in details are rejected' },
         { type: 'UAT', description: 'UAT-02' }
       ]
     },
@@ -105,7 +105,7 @@ test.describe('Access Catch Recording', () => {
     'Reset a forgotten password and sign in',
     {
       tag: ['@ui', '@regression', '@forgottenPassword', '@signIn', '@e2e'],
-      annotation: { type: 'Scenario', description: 'RESET-13: I can create a new password' }
+      annotation: { type: 'Scenario', description: 'I can create a new password' }
     },
     async ({ navigationFlow, forgottenPasswordPage, forgottenPasswordCodePage, recordsPage }) => {
       await test.step('I am a registered user who has forgotten my password', async () => {
