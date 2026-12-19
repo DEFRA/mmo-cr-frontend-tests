@@ -89,11 +89,9 @@ test.describe('Amend a submitted record', { tag: '@integration' }, () => {
     const events = (
       await catchRecordingDb.catchRecordHistory.find({ catchRecordId: record?._id }).sort({ timestamp: 1 }).toArray()
     ).map((event) => event.eventType);
-    expect(events.slice(events.indexOf('SUBMITTED'))).toEqual([
+    // Only the user-visible milestones: intermediate events are the service's implementation detail
+    expect(events.filter((event) => event === 'SUBMITTED' || event === 'RESUBMITTED')).toEqual([
       'SUBMITTED',
-      'EDIT_STARTED',
-      'AMENDMENT_SECTION_SAVED',
-      'COMPLETE_REPLACEMENT_SAVED',
       'RESUBMITTED'
     ]);
 

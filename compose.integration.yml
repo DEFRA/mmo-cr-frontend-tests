@@ -93,6 +93,9 @@ services:
       PORT: 3001
       MONGO_URI: mongodb://mongodb:27017/
       MONGO_DATABASE: mmo-cr-user-profile-service
+      # Mirrors cdp-app-config (dev): catch-recording and reference-data don't send a token to the
+      # role lookup endpoints yet. Remove when user-profile drops the temporary bypass.
+      AUTH_BYPASS_TOKEN_VERIFICATION: 'true'
     depends_on:
       mongodb:
         condition: service_healthy

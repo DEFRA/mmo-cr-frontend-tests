@@ -5,12 +5,11 @@
  *
  * @since 2026-12-13
  */
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { expect, test } from '../../fixtures/integrationFixture';
 import { checkAnswers, recordStatuses } from '../../test-data/testData';
 import { integrationData } from '../../test-data/integrationData';
 import { type CatchRecordData } from '../ui/helpers/catchRecordFlow';
+import { expectStoredPdfReceipt } from './support/artifacts';
 
 const { ownedVessel, port, gears, area, speciesList } = integrationData;
 
@@ -130,13 +129,6 @@ test.describe('Records', { tag: '@integration' }, () => {
       String(record?.gears[0].speciesCaught[0].weightAboveMinimumKg)
     );
 
-    const download = await submittedRecordPage.downloadPdfAndWait();
-    const pdf = await readFile(await download.path());
-    const stored = (record?.artifacts as { type: string; contentLength: number; checksum: string }[]).find(
-      (artifact) => artifact.type === 'PDF_RECEIPT'
-    );
-    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
-    expect(pdf.length).toBe(stored?.contentLength);
-    expect(createHash('sha256').update(pdf).digest('hex')).toBe(stored?.checksum);
+    await expectStoredPdfReceipt(await submittedRecordPage.downloadPdfAndWait(), record);
   });
 });

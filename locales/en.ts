@@ -294,7 +294,10 @@ export const en = {
     }
   },
   confirmation: {
-    heading: 'Your catch record has been submitted'
+    heading: 'Your catch record has been submitted',
+    referenceLabel: 'Your reference number',
+    viewRecords: 'View your catch records',
+    downloadPdf: 'Download PDF'
   },
   skippers: {
     addHeading: 'Do you want to add a skipper for {{vesselName}}?',

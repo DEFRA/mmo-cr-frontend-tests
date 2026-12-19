@@ -47,6 +47,16 @@ test.describe('Statistical area', { tag: '@integration' }, () => {
     );
   });
 
+  // FINDING (frontend): reference-data serves the raw ArcGIS feature (OBJECTID, sub_code) but the frontend's item
+  // validator requires a feature `id` and `properties.code`, so every lookup is answered with 503.
+  // Remove fixme once the frontend accepts the reference-data feature shape.
+  test.fixme('a single statistical area is served by its reference id', async ({ page }) => {
+    await page.goto('/records');
+    const response = await page.request.get(`/map-data/statistical-areas/${area.id}`);
+    expect(response.status()).toBe(200);
+    expect(((await response.json()) as { properties: Record<string, unknown> }).properties.sub_code).toBe(area.code);
+  });
+
   test.describe('in a catch record', () => {
     test.use({
       testFavourites: { ports: [port], gears: [gears.setGillnet.name], species: [] },

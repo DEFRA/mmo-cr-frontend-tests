@@ -80,6 +80,30 @@ test.describe('Check your details', { tag: '@integration' }, () => {
     expect(after?.version).toBeGreaterThan(before?.version);
   });
 
+  test('changing a species weight from the review updates only that weight', async ({
+    catchRecordingDb,
+    checkAnswersPage,
+    speciesSelectionPage
+  }) => {
+    const before = await catchRecordingDb.findRecord(reference);
+
+    await checkAnswersPage
+      .speciesSummaryChangeLink(speciesList.cod.name, gears.setGillnet.name, keys.weightRetained)
+      .click();
+    await speciesSelectionPage.expectOnPage();
+    await speciesSelectionPage.enterSpeciesWeights(speciesList.cod.code, '95');
+    await speciesSelectionPage.clickSaveAndContinue();
+    await checkAnswersPage.expectOnPage();
+    await expect(
+      checkAnswersPage.speciesSummaryValue(speciesList.cod.name, gears.setGillnet.name, keys.weightRetained)
+    ).toContainText('95');
+
+    const after = await catchRecordingDb.findRecord(reference);
+    expect(after?.gears[0].speciesCaught).toMatchObject([{ id: speciesList.cod.id, weightAboveMinimumKg: 95 }]);
+    expect(after?.gears[0].statisticalArea).toEqual(before?.gears[0].statisticalArea);
+    expect(after?.trip).toEqual(before?.trip);
+  });
+
   // GOV.UK declaration pattern: the statement is shown above an "Accept and submit" button (no checkbox).
   test('accepting the declaration submits once, even if the user goes back and submits again', async ({
     catchRecordingDb,

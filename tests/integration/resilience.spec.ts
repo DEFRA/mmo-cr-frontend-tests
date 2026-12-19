@@ -18,6 +18,7 @@ test.describe('Resilience', { tag: ['@integration', '@resilience'] }, () => {
     stackService.stop('catch-recording');
     try {
       const response = await page.goto('/records');
+      expect(response?.status()).toBe(503);
     } finally {
       stackService.start('catch-recording');
     }
@@ -46,6 +47,7 @@ test.describe('Resilience', { tag: ['@integration', '@resilience'] }, () => {
     stackService.restart('external-frontend');
     try {
       const response = await page.goto('/select-vessel');
+      expect(response?.status()).toBe(503);
     } finally {
       stackService.start('reference-data');
     }
