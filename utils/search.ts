@@ -1,5 +1,5 @@
 /**
- * Search helpers shared by page objects, flows and the reference data global setup.
+ * Search helpers shared by page objects and flows.
  *
  * @author Randhir Patel
  * @since 2026-11-25

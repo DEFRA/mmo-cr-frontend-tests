@@ -90,7 +90,7 @@ test.describe('Catch record journey', { tag: '@integration' }, () => {
     });
 
     await test.step('And I can go on to my records, where it is listed', async () => {
-      await confirmationPage.viewRecordsLink().click();
+      await confirmationPage.viewCatchRecordsAction().click();
       await recordsPage.expectOnPage();
       await expect(recordsPage.recordRow(reference)).toHaveCount(1);
     });

@@ -54,4 +54,10 @@ export class AddGearPage extends BasePage {
     await this.gearOption(gearName).click();
     await expect(this.gearInput(), `Gear input to have value ${gearName}`).toHaveValue(gearName);
   }
+
+  async fillDefaultMeasurements(value = '1'): Promise<void> {
+    for (const input of await this.measurementInputs().all()) {
+      await input.fill(value);
+    }
+  }
 }

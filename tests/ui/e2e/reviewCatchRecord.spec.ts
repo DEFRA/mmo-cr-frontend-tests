@@ -49,7 +49,14 @@ test.describe('Review Catch Record', () => {
     'Review completed information',
     {
       tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-13' }
+      annotation: [
+        { type: 'Scenario', description: 'I review my whole record before submitting' },
+        { type: 'Scenario', description: 'Trip details are shown as I entered them' },
+        { type: 'Scenario', description: 'Each gear shows its own area and species' },
+        { type: 'Scenario', description: 'Weights are shown for each species' },
+        { type: 'Scenario', description: 'The vessel cannot be changed from my review' },
+        { type: 'Scenario', description: 'I see the declaration before submitting' }
+      ]
     },
     async ({ createdRecords, catchRecordFlow, checkAnswersPage }) => {
       await test.step('I have completed all required catch information', async () => {
@@ -132,7 +139,13 @@ test.describe('Review Catch Record', () => {
 
   test(
     'Same-day trip shows today for both dates and Back returns to Catch not landed',
-    { tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'A same-day trip shows the same date for leaving and returning' },
+        { type: 'Scenario', description: 'Back returns me to the not landed question' }
+      ]
+    },
     async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
       const referenceDate = new Date();
       const todayText = reviewDate(daysAgo(0, referenceDate));
@@ -168,6 +181,107 @@ test.describe('Review Catch Record', () => {
         await checkAnswersPage.common.backLink().click();
         await catchNotLandedPage.expectOnPage();
         await expect(catchNotLandedPage.noRadio(), 'No radio to remain checked').toBeChecked();
+      });
+    }
+  );
+
+  test(
+    'Each Change link identifies what it changes including multi-gear species',
+    {
+      tag: ['@ui', '@regression', '@reviewCatchRecord', '@accessibility', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'The same species caught with two gears is shown for each gear' },
+        { type: 'Scenario', description: 'Each Change link says what it changes' },
+        {
+          type: 'Defect',
+          description: 'GAP-C08: Change links may read "Change Change Date left" with duplicated Change text'
+        }
+      ]
+    },
+    async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage }) => {
+      void createdRecords;
+      const firstGear = accountFavourites.gear(0);
+      const secondGear = accountFavourites.gear(1);
+      const sharedSpecies = accountFavourites.speciesCatch(0);
+
+      await test.step('I complete a two-gear record with the same species on both gears', async () => {
+        await catchRecordFlow.completeRecordToReview({
+          vesselName: vessels.testVessel,
+          departurePort: accountFavourites.port(0),
+          returnPort: accountFavourites.port(1),
+          gearCatches: [
+            { gear: firstGear, areaCode: areas.validCode, species: [sharedSpecies] },
+            { gear: secondGear, areaCode: areas.validCode, species: [sharedSpecies] }
+          ]
+        });
+      });
+
+      await test.step('Each Change link describes its target and distinguishes same species by gear', async () => {
+        const changeLinkNames = await checkAnswersPage.changeLinks().allInnerTexts();
+        expect(changeLinkNames.length, 'Multiple Change links should be displayed').toBeGreaterThan(0);
+        for (const text of changeLinkNames) {
+          expect(text, 'Change link should not repeat "Change Change"').not.toMatch(/Change\s+Change/i);
+        }
+        await expect(
+          checkAnswersPage.speciesSummaryChangeLink(
+            sharedSpecies.name,
+            firstGear.name,
+            checkAnswers.summaryKeys.weightRetained
+          ),
+          `First gear species change link should be visible for ${firstGear.name}`
+        ).toBeVisible();
+        await expect(
+          checkAnswersPage.speciesSummaryChangeLink(
+            sharedSpecies.name,
+            secondGear.name,
+            checkAnswers.summaryKeys.weightRetained
+          ),
+          `Second gear species change link should be visible for ${secondGear.name}`
+        ).toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Incomplete draft opened at Check your details cannot be submitted and shows no undefined values',
+    {
+      tag: ['@ui', '@regression', '@reviewCatchRecord', '@e2e'],
+      annotation: [
+        { type: 'Scenario', description: 'I cannot submit until the trip dates and ports are saved' },
+        { type: 'Scenario', description: 'My review only shows answers I gave' },
+        {
+          type: 'Gap',
+          description: 'GAP-C10 / GAP-T11: direct check-answers access before ports/gear are saved'
+        }
+      ]
+    },
+    async ({ createdRecords, catchRecordFlow, navigationFlow, checkAnswersPage }) => {
+      void createdRecords;
+
+      await test.step('I start a draft and answer only the same-day question without saving ports or gear', async () => {
+        await catchRecordFlow.startRecord(vessels.testVessel);
+        await catchRecordFlow.enterSameDayTrip();
+      });
+
+      await test.step('I open Check your details directly', async () => {
+        await navigationFlow.openPath('/check-answers');
+      });
+
+      await test.step('No value shows as "undefined" and incomplete trip cannot be submitted', async () => {
+        await expect(checkAnswersPage.mainContent(), 'Review page should not display "undefined"').not.toContainText(
+          'undefined'
+        );
+        if (await checkAnswersPage.submitButton().isVisible()) {
+          await checkAnswersPage.clickAcceptAndSubmit();
+          await expect(
+            checkAnswersPage.mainContent(),
+            'Incomplete trip notice should be displayed or stay on review'
+          ).toContainText(checkAnswers.incompleteTripNotice);
+        } else {
+          await expect(checkAnswersPage.mainContent(), 'Incomplete trip notice should be displayed').toContainText(
+            checkAnswers.incompleteTripNotice
+          );
+        }
       });
     }
   );

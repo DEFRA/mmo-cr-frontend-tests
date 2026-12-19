@@ -11,12 +11,14 @@ const emailErrorCases = [
   {
     caseName: 'the email address is blank',
     email: '',
-    errorMessage: errorMessages.forgottenPassword.emailRequired
+    errorMessage: errorMessages.forgottenPassword.emailRequired,
+    scenario: 'Email address is required to reset my password; Reset password pages meet accessibility standards'
   },
   {
     caseName: 'the email format is invalid',
     email: signInData.invalidEmailFormat,
-    errorMessage: errorMessages.forgottenPassword.emailInvalid
+    errorMessage: errorMessages.forgottenPassword.emailInvalid,
+    scenario: 'Email address must be in the right format; Reset password pages meet accessibility standards'
   }
 ];
 
@@ -24,12 +26,14 @@ const resetCodeErrorCases = [
   {
     caseName: 'the reset code is blank',
     code: '',
-    errorMessage: errorMessages.forgottenPasswordCode.codeRequired
+    errorMessage: errorMessages.forgottenPasswordCode.codeRequired,
+    scenario: 'Reset code is required; Reset password pages meet accessibility standards'
   },
   {
     caseName: 'the reset code is wrong',
     code: forgottenPasswordData.incorrectResetCode,
-    errorMessage: errorMessages.forgottenPasswordCode.codeIncorrect
+    errorMessage: errorMessages.forgottenPasswordCode.codeIncorrect,
+    scenario: 'Incorrect reset code is rejected; Reset password pages meet accessibility standards'
   }
 ];
 
@@ -42,10 +46,13 @@ test.describe('Forgotten password validation errors', () => {
     });
   });
 
-  for (const { caseName, email, errorMessage } of emailErrorCases) {
+  for (const { caseName, email, errorMessage, scenario } of emailErrorCases) {
     test(
       `Displays validation error on Reset your password when ${caseName}`,
-      { tag: ['@ui', '@regression', '@forgottenPassword'] },
+      {
+        tag: ['@ui', '@regression', '@forgottenPassword'],
+        annotation: { type: 'Scenario', description: scenario }
+      },
       async ({ forgottenPasswordPage }) => {
         await test.step(`The user submits the Reset your password form with "${email}"`, async () => {
           await forgottenPasswordPage.requestPasswordReset(email);
@@ -77,10 +84,13 @@ test.describe('Forgotten password validation errors', () => {
     );
   }
 
-  for (const { caseName, code, errorMessage } of resetCodeErrorCases) {
+  for (const { caseName, code, errorMessage, scenario } of resetCodeErrorCases) {
     test(
       `Displays validation error on Enter your reset code when ${caseName}`,
-      { tag: ['@ui', '@regression', '@forgottenPassword'] },
+      {
+        tag: ['@ui', '@regression', '@forgottenPassword'],
+        annotation: { type: 'Scenario', description: scenario }
+      },
       async ({ forgottenPasswordPage, forgottenPasswordCodePage }) => {
         await test.step('The user is on the Enter your reset code page', async () => {
           await forgottenPasswordPage.requestPasswordReset(signInData.unregisteredCredentials.email);

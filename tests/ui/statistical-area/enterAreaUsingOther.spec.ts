@@ -35,7 +35,10 @@ test.describe('Enter statistical sub area using the Other option', () => {
 
   test(
     'Displays an editable type-ahead field when the Other option is selected',
-    { tag: ['@ui', '@regression', '@statisticalAreaManualEntry'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
+      annotation: { type: 'Scenario', description: 'I can enter the area if it is not on the map' }
+    },
     async ({ statisticalAreaOtherPage }) => {
       await test.step('The fisher is on the Statistical Sub Area screen', async () => {
         await statisticalAreaOtherPage.otherRadio().waitFor({ state: 'visible' });
@@ -74,7 +77,10 @@ test.describe('Enter statistical sub area using the Other option', () => {
 
   test(
     'Displays matching area codes and coordinates when a partial code is entered',
-    { tag: ['@ui', '@regression', '@statisticalAreaManualEntry'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
+      annotation: { type: 'Scenario', description: 'Typing part of a code suggests matching areas' }
+    },
     async ({ statisticalAreaOtherPage }) => {
       test.info().annotations.push({
         type: 'unverified',
@@ -119,7 +125,10 @@ test.describe('Enter statistical sub area using the Other option', () => {
 
   test(
     'Displays corresponding coordinates as a valid area code is entered',
-    { tag: ['@ui', '@regression', '@statisticalAreaManualEntry'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
+      annotation: { type: 'Scenario', description: 'Typing part of a code suggests matching areas' }
+    },
     async ({ statisticalAreaOtherPage }) => {
       let initialCoordinates: string | undefined;
 
@@ -162,7 +171,10 @@ test.describe('Enter statistical sub area using the Other option', () => {
 
   test(
     'Saves the area code when a suggested result is selected',
-    { tag: ['@ui', '@smoke', '@statisticalAreaManualEntry'] },
+    {
+      tag: ['@ui', '@smoke', '@statisticalAreaManualEntry'],
+      annotation: { type: 'Scenario', description: 'I can save an area chosen from the suggestions' }
+    },
     async ({ catchRecordFlow, statisticalAreaOtherPage, speciesSelectionPage, checkAnswersPage }) => {
       test.info().annotations.push({
         type: 'unverified',
@@ -200,7 +212,13 @@ test.describe('Enter statistical sub area using the Other option', () => {
 
   test(
     'Displays an error when the statistical sub area code is invalid or empty',
-    { tag: ['@ui', '@regression', '@statisticalAreaManualEntry'] },
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
+      annotation: [
+        { type: 'Scenario', description: 'Area code must be in the correct format' },
+        { type: 'Scenario', description: 'A correctly formatted code that does not exist is rejected' }
+      ]
+    },
     async ({ statisticalAreaOtherPage }) => {
       await test.step('Submitting Other without entering a code shows required error', async () => {
         await statisticalAreaOtherPage.selectAreaRadio(areas.otherOption);
@@ -211,21 +229,73 @@ test.describe('Enter statistical sub area using the Other option', () => {
         ).toContainText(errorMessages.areas.required);
       });
 
-      for (const invalidCode of [areas.invalidCode, '46D8']) {
-        await test.step(`Submitting invalid code "${invalidCode}" shows format error`, async () => {
+      for (const invalidCode of [areas.invalidCode, '46D8', areas.nonExistentCode]) {
+        await test.step(`Submitting invalid or non-existent code "${invalidCode}" is rejected`, async () => {
           await statisticalAreaOtherPage.typeInAlternativeArea(invalidCode);
           await statisticalAreaOtherPage.clickSaveAndContinue();
+          await statisticalAreaOtherPage.expectOnPage();
           await expect(statisticalAreaOtherPage.errorSummary(), 'Error summary to be visible').toBeVisible();
-          await expect(
-            statisticalAreaOtherPage.errorSummary(),
-            `Error summary to contain text ${errorMessages.areas.invalidFormat}`
-          ).toContainText(errorMessages.areas.invalidFormat);
-          await expect(
-            statisticalAreaOtherPage.fieldErrorMessage(),
-            `Field error message to contain text ${errorMessages.areas.invalidFormat}`
-          ).toContainText(errorMessages.areas.invalidFormat);
+          if (invalidCode !== areas.nonExistentCode) {
+            await expect(
+              statisticalAreaOtherPage.errorSummary(),
+              `Error summary to contain text ${errorMessages.areas.invalidFormat}`
+            ).toContainText(errorMessages.areas.invalidFormat);
+            await expect(
+              statisticalAreaOtherPage.fieldErrorMessage(),
+              `Field error message to contain text ${errorMessages.areas.invalidFormat}`
+            ).toContainText(errorMessages.areas.invalidFormat);
+          }
         });
       }
+    }
+  );
+
+  test(
+    'Displays an error when continuing without choosing any statistical area',
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
+      annotation: { type: 'Scenario', description: 'I must choose an area' }
+    },
+    async ({ statisticalAreaOtherPage }) => {
+      await test.step('I am on the statistical sub area options page with nothing selected', async () => {
+        await statisticalAreaOtherPage.expectOnPage();
+      });
+
+      await test.step('I select Save and continue without choosing an area', async () => {
+        await statisticalAreaOtherPage.clickSaveAndContinue();
+      });
+
+      await test.step('I remain on the page with a validation error', async () => {
+        await statisticalAreaOtherPage.expectOnPage();
+        await expect(
+          statisticalAreaOtherPage.errorSummary(),
+          'Area required error summary to be visible'
+        ).toBeVisible();
+      });
+    }
+  );
+
+  test(
+    'Entering a lowercase area code in Other behaves consistently with validation rules',
+    {
+      tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
+      annotation: [
+        { type: 'Scenario', description: 'Area code must be in the correct format' },
+        { type: 'Gap', description: 'GAP-A06: lowercase acceptance vs format error to be confirmed' }
+      ]
+    },
+    async ({ statisticalAreaOtherPage, speciesSelectionPage }) => {
+      await test.step(`I enter lowercase code "${areas.lowercaseValidCode}" under Other`, async () => {
+        await statisticalAreaOtherPage.typeInAlternativeArea(areas.lowercaseValidCode);
+        await statisticalAreaOtherPage.clickSaveAndContinue();
+      });
+
+      await test.step('The service either accepts the code or displays a format validation error', async () => {
+        await expect(
+          speciesSelectionPage.pageHeading().or(statisticalAreaOtherPage.errorSummary()),
+          'Lowercase area code either advances to species selection or shows validation error'
+        ).toBeVisible();
+      });
     }
   );
 });

@@ -33,7 +33,7 @@ Follow shift-left stages (AI drafts, human approves — never pass a gate on the
 - **JSDoc header (specs & page objects):** 1–3 line summary, `@author`, `@since YYYY-MM-DD`, plus CRAR key in specs when provided. New files use `git config user.name` and today's date; existing files missing a header use their original Git addition commit author/date.
 - **Mapping:** `Feature` → outer `test.describe`; `Rule` → nested `test.describe`; `Background` → `test.beforeEach` with `test.step` per line; `Scenario` → `test` title verbatim (strip `Scenario:` / `AC1:`); `Scenario Outline` → `for ... of` over typed array substituting `<placeholders>` in test/step titles.
 - **Steps & assertions:** One `test.step` per `Given`/`When`/`Then`/`And`/`But` in order (strip keyword, capitalise first word; never merge/split). Explicit assertions belong only in `Then` steps (built-in sync checks inside page/flow methods are fine). Pass a descriptive message as the 2nd arg to every `expect` (except `expect.poll`), interpolating simple expected variables.
-- **Tags:** `{ tag: ['@ui' | '@api', '@smoke' | '@regression', '@camelCaseFeature'] }` (reuse existing feature tags; flag typos).
+- **Tags & annotations:** `{ tag: ['@ui' | '@api', '@smoke' | '@regression', '@camelCaseFeature'] }` (add `'@e2e'` in `tests/ui/e2e/`, `'@accessibility'` for WCAG/320px/keyboard/error-announcement checks, and `'@welshLanguage'` for Welsh checks; reuse existing feature tags and flag typos). Include `{ type: 'Scenario', description: '<concise title>' }` annotations (without numeric ID prefixes or `UAT` entries), plus `{ type: 'Defect' | 'Gap', description: '...' }` where blocked.
 
 ## Test data, MCP & constraints
 

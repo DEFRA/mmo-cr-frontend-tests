@@ -22,7 +22,11 @@ test.describe('Landing Information', () => {
     'Confirm all catch will be landed',
     {
       tag: ['@ui', '@regression', '@landingInformation', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-12' }
+      annotation: [
+        { type: 'Scenario', description: 'I am asked whether any catch will not be landed straight away' },
+        { type: 'Scenario', description: 'All catch is landed straight away' },
+        { type: 'Scenario', description: 'Catch not landed shows No when all catch was landed' }
+      ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, catchNotLandedPage, checkAnswersPage }) => {
       const port = accountFavourites.port(0);

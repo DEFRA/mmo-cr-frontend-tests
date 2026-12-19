@@ -20,7 +20,6 @@
   },
   "include": [
     "allure-setup.ts",
-    "reference-data-setup.ts",
     "playwright.config.ts",
     "playwright.integration.config.ts",
     "fixtures/**/*.ts",

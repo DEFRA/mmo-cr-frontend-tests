@@ -22,7 +22,10 @@ test.describe('Catch Location', () => {
     'Record where catch was caught',
     {
       tag: ['@ui', '@regression', '@catchLocation', '@e2e'],
-      annotation: { type: 'UAT', description: 'UAT-08' }
+      annotation: [
+        { type: 'Scenario', description: 'I can choose a sub-rectangle at sea' },
+        { type: 'Scenario', description: 'Continuing saves the area and moves to species' }
+      ]
     },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, speciesSelectionPage }) => {
       const port = accountFavourites.port(0);
@@ -69,7 +72,10 @@ test.describe('Catch Location', () => {
 
   test(
     'Record catch area using the Other option',
-    { tag: ['@ui', '@regression', '@catchLocation', '@e2e'] },
+    {
+      tag: ['@ui', '@regression', '@catchLocation', '@e2e'],
+      annotation: { type: 'Scenario', description: 'I can save an area chosen from the suggestions' }
+    },
     async ({ createdRecords, accountFavourites, catchRecordFlow, checkAnswersPage, confirmationPage }) => {
       void createdRecords;
       const port = accountFavourites.port(0);

@@ -8,13 +8,28 @@ import { expect, test } from '../../../fixtures/commonfixture';
 import { errorMessages, signInData } from '../../../test-data/testData';
 
 const missingCredentialsReason = 'CATCH_RECORDING_EMAIL and CATCH_RECORDING_PASSWORD must be set in .env';
+const errorTitlePattern = /^Error: /;
+
+const protectedRouteScenarios: Record<string, string> = {
+  '/records': 'Pages with catch information ask me to sign in first; Dashboard requires sign-in',
+  '/account': 'Pages with catch information ask me to sign in first; I must be signed in to see my account',
+  '/select-vessel': 'Vessel question requires sign-in',
+  '/check-answers': 'I must be signed in to review a record',
+  '/confirmation': 'I must be signed in to see a confirmation'
+};
 
 test.describe('Sign in form', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test(
     'Sign-in page displays the required controls',
-    { tag: ['@ui', '@smoke', '@signIn'] },
+    {
+      tag: ['@ui', '@smoke', '@signIn'],
+      annotation: [
+        { type: 'Scenario', description: 'Sign in page shows the fields and help I need' },
+        { type: 'Scenario', description: 'Sign in meets accessibility standards' }
+      ]
+    },
     async ({ navigationFlow, signInPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
         await navigationFlow.openSignIn();
@@ -57,7 +72,10 @@ test.describe('Sign in form', () => {
 
   test(
     'Entered email address is shown in the Email field',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Scenario', description: 'Sign in page shows the fields and help I need' }
+    },
     async ({ navigationFlow, signInPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
         await navigationFlow.openSignIn();
@@ -78,7 +96,10 @@ test.describe('Sign in form', () => {
 
   test(
     'Leading and trailing spaces in the email address are removed',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Scenario', description: 'Registered fisher signs in' }
+    },
     async ({ testAccount, navigationFlow, signInPage, recordsPage }) => {
       test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
 
@@ -98,7 +119,13 @@ test.describe('Sign in form', () => {
 
   test(
     'Password is masked when entered',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Scenario',
+        description: 'My password is hidden and my browser can fill in my details'
+      }
+    },
     async ({ navigationFlow, signInPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
         await navigationFlow.openSignIn();
@@ -119,7 +146,10 @@ test.describe('Sign in form', () => {
 
   test(
     'Opens the records page when sign-in credentials are valid',
-    { tag: ['@ui', '@smoke', '@signIn'] },
+    {
+      tag: ['@ui', '@smoke', '@signIn'],
+      annotation: { type: 'Scenario', description: 'Registered fisher signs in' }
+    },
     async ({ testAccount, navigationFlow, signInPage, recordsPage, accountPage }) => {
       test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
 
@@ -147,7 +177,10 @@ test.describe('Sign in form', () => {
 
   test(
     'Displays an error when sign-in credentials are invalid',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Scenario', description: 'Incorrect sign-in details are rejected' }
+    },
     async ({ navigationFlow, signInPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
         await navigationFlow.openSignIn();
@@ -180,7 +213,10 @@ test.describe('Sign in form', () => {
 
   test(
     'Forgotten password link opens the Forgot Password screen',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: { type: 'Scenario', description: 'I can ask to reset a forgotten password' }
+    },
     async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
       await test.step('The user is on the Sign In screen', async () => {
         await navigationFlow.openSignIn();
@@ -198,10 +234,16 @@ test.describe('Sign in form', () => {
     }
   );
 
-  for (const path of signInData.protectedRoutes) {
+  for (const path of [...signInData.protectedRoutes, ...signInData.additionalProtectedRoutes]) {
     test(
       `Redirects unauthenticated user to Sign In from ${path}`,
-      { tag: ['@ui', '@regression', '@signIn'] },
+      {
+        tag: ['@ui', '@regression', '@signIn'],
+        annotation: {
+          type: 'Scenario',
+          description: protectedRouteScenarios[path] ?? 'Pages with catch information ask me to sign in first'
+        }
+      },
       async ({ navigationFlow, signInPage }) => {
         await test.step(`The user navigates directly to "${path}"`, async () => {
           await navigationFlow.openProtectedPage(path);
@@ -215,8 +257,38 @@ test.describe('Sign in form', () => {
   }
 
   test(
+    'After signing in I return to the protected page I originally requested',
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: [
+        { type: 'Scenario', description: 'After signing in I return to the page I asked for' },
+        { type: 'Decision', description: 'DEC-008: verify post-login redirect returns to /account' }
+      ]
+    },
+    async ({ testAccount, navigationFlow, signInPage, accountPage }) => {
+      test.skip(!testAccount?.email || !testAccount?.password, missingCredentialsReason);
+
+      await test.step('I am signed out and request "Your account" directly', async () => {
+        await navigationFlow.openProtectedPage('/account');
+        await signInPage.expectOnPage();
+      });
+
+      await test.step('I sign in with valid credentials', async () => {
+        await signInPage.login(testAccount!.email, testAccount!.password);
+      });
+
+      await test.step('I should be taken directly to "Your account"', async () => {
+        await accountPage.expectOnPage();
+      });
+    }
+  );
+
+  test(
     'Displays the Sign in page without horizontal overflow on a 320px mobile screen',
-    { tag: ['@ui', '@regression', '@signIn'] },
+    {
+      tag: ['@ui', '@regression', '@signIn', '@accessibility'],
+      annotation: { type: 'Scenario', description: 'Sign in works on a small mobile screen' }
+    },
     async ({ navigationFlow, signInPage }) => {
       await test.step('I open the Sign in page at 320px width', async () => {
         await signInPage.setMobileViewport();
@@ -228,6 +300,85 @@ test.describe('Sign in form', () => {
         await expect(signInPage.passwordInput(), 'Password input to be visible').toBeVisible();
         await expect(signInPage.signInButton(), 'Sign in button to be visible').toBeVisible();
         await signInPage.expectNoHorizontalOverflow();
+      });
+    }
+  );
+
+  test(
+    'My browser can fill in my sign-in details',
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: {
+        type: 'Scenario',
+        description: 'My password is hidden and my browser can fill in my details'
+      }
+    },
+    async ({ navigationFlow, signInPage }) => {
+      await test.step('I am on the "Sign in" page', async () => {
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('My browser or password manager should be able to fill in my email address', async () => {
+        await expect(signInPage.emailInput(), 'Email input to allow autofill').toHaveAttribute(
+          'autocomplete',
+          signInData.autocomplete.email
+        );
+      });
+
+      await test.step('My browser or password manager should be able to fill in my password', async () => {
+        await expect(signInPage.passwordInput(), 'Password input to allow autofill').toHaveAttribute(
+          'autocomplete',
+          signInData.autocomplete.password
+        );
+      });
+    }
+  );
+
+  test(
+    'Back link returns me to the homepage',
+    {
+      tag: ['@ui', '@regression', '@signIn'],
+      annotation: [
+        { type: 'Scenario', description: 'Back link returns me to the homepage' },
+        { type: 'Defect', description: 'ISS-007: Back goes to /guidance, which shows "Page not found"' }
+      ]
+    },
+    async ({ navigationFlow, signInPage, homePage }) => {
+      await test.step('I opened the "Sign in" page from the homepage', async () => {
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('I select "Back"', async () => {
+        await signInPage.common.backLink().click();
+      });
+
+      await test.step('I should return to the homepage "How to record your catch"', async () => {
+        await homePage.expectOnPage();
+      });
+    }
+  );
+
+  test(
+    'Sign in page with an error is announced as an error',
+    {
+      tag: ['@ui', '@regression', '@signIn', '@accessibility'],
+      annotation: [
+        { type: 'Scenario', description: 'Error pages are announced as errors' },
+        { type: 'Defect', description: 'ISS-009: the browser title does not start with "Error:"' }
+      ]
+    },
+    async ({ navigationFlow, signInPage }) => {
+      await test.step('I am on the "Sign in" page', async () => {
+        await navigationFlow.openSignIn();
+      });
+
+      await test.step('I submit the form with an error', async () => {
+        await signInPage.signInButton().click();
+        await signInPage.expectOnPage();
+      });
+
+      await test.step('The browser tab title should start with "Error:"', async () => {
+        await signInPage.expectTitle(errorTitlePattern);
       });
     }
   );

@@ -16,6 +16,15 @@ export class AccountPage extends BasePage {
   public readonly personalDetailsHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('account.personalDetailsHeading') });
 
+  public readonly personalSummary = (): Locator =>
+    this.personalDetailsHeading().locator('xpath=following-sibling::dl[1]');
+
+  public readonly personalSummaryRow = (key: string): Locator =>
+    this.summaryRowIn(this.personalSummary(), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
+
+  public readonly personalSummaryValue = (key: string): Locator =>
+    this.summaryValueIn(this.personalSummary(), new RegExp(`^\\s*${escapeRegExp(key)}\\s*$`)).first();
+
   public readonly vesselDetailsHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('account.vesselDetailsHeading') });
 
@@ -24,6 +33,14 @@ export class AccountPage extends BasePage {
       level: 3,
       name: new RegExp(`^${escapeRegExp(vesselName)}\\s*\\(`)
     });
+
+  // Each linked vessel is a level-3 heading in the form "NAME (PLN)"
+  public readonly vesselHeadings = (): Locator =>
+    this.page.getByRole('heading', { level: 3, name: /^.+\s\([^)]+\)\s*$/ });
+
+  async getVesselNames(): Promise<string[]> {
+    return (await this.vesselHeadings().allInnerTexts()).map((heading) => heading.replace(/\s*\([^)]+\)\s*$/, ''));
+  }
 
   /** Summary list under a vessel heading; defaults to the configured test vessel. */
   public readonly vesselSummary = (vesselName: string = vessels.testVessel): Locator =>

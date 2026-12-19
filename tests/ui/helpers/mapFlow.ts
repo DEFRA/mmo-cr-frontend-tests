@@ -37,7 +37,6 @@ export class MapFlow {
   }
 
   async openMap(portName = ports.first, vesselName = vessels.testVessel): Promise<string> {
-    await this.installCanvasProbe();
     await this.navigationFlow.openStatisticalAreaMap({
       portName,
       vesselName,

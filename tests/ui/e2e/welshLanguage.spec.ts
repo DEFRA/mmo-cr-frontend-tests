@@ -6,8 +6,8 @@
  * @since 2026-11-17
  */
 import { expect, test } from '../../../fixtures/commonfixture';
-import { type Favourites, type GearCatch } from '../helpers/catchRecordFlow';
-import { amendReason, areas, catchSpecies, gears, ports, vessels } from '../../../test-data/testData';
+import { type Favourites, type GearCatch, daysAgo } from '../helpers/catchRecordFlow';
+import { amendReason, areas, catchSpecies, externalLinks, gears, ports, vessels } from '../../../test-data/testData';
 
 const testFavourites: Favourites = {
   ports: [ports.first, ports.second],
@@ -21,7 +21,14 @@ test.describe('Welsh Language', () => {
 
     test(
       'Switch between English and Welsh on the home and sign-in pages',
-      { tag: ['@ui', '@regression', '@welshLanguage'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@accessibility', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'I can read the guidance in Welsh' },
+          { type: 'Scenario', description: 'My Welsh choice is kept when I start the service' },
+          { type: 'Scenario', description: 'Homepage meets accessibility standards' }
+        ]
+      },
       async ({ navigationFlow, homePage, signInPage, i18n }) => {
         await test.step('I am on the home page', async () => {
           await navigationFlow.openHomePage();
@@ -77,11 +84,14 @@ test.describe('Welsh Language', () => {
     test(
       'Displays Welsh inline validation errors on the sign-in screen',
       {
-        tag: ['@ui', '@regression', '@welshLanguage'],
-        annotation: {
-          type: 'Defect',
-          description: 'Sign-in validation errors remain in English when language is switched to Welsh'
-        }
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'I can sign in in Welsh' },
+          {
+            type: 'Defect',
+            description: 'Sign-in validation errors remain in English when language is switched to Welsh'
+          }
+        ]
       },
       async ({ navigationFlow, signInPage, i18n }) => {
         await test.step('I am on the sign-in screen in Welsh', async () => {
@@ -109,7 +119,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Reset password page and validation error are displayed in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@forgottenPassword', '@e2e'],
+        annotation: { type: 'Scenario', description: 'I can reset my password in Welsh' }
+      },
       async ({ navigationFlow, signInPage, forgottenPasswordPage }) => {
         await test.step('I switch to Welsh on Sign in and open Forgotten your password', async () => {
           await navigationFlow.openSignIn();
@@ -130,6 +143,84 @@ test.describe('Welsh Language', () => {
         });
       }
     );
+
+    test(
+      'App links on the Welsh homepage open the store in Welsh',
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'I can read the guidance in Welsh' },
+          {
+            type: 'Defect',
+            description: 'ISS-006: on the Welsh page the app links open the English store pages'
+          }
+        ]
+      },
+      async ({ navigationFlow, homePage }) => {
+        await test.step('I am on the homepage in Welsh', async () => {
+          await navigationFlow.openHomePage();
+          await homePage.switchToWelsh();
+          await homePage.expectOnPage();
+        });
+
+        // The Apple App Store has no Welsh storefront, so only the Google Play link can be localised
+        await test.step('The Android app link should open Google Play in Welsh', async () => {
+          await expect(homePage.androidAppLink(), 'Android app link to open Google Play in Welsh').toHaveAttribute(
+            'href',
+            externalLinks.googlePlayWelsh
+          );
+        });
+      }
+    );
+  });
+
+  test.describe('Catch records dashboard in Welsh', () => {
+    test(
+      'Dashboard headings and help are displayed in Welsh',
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@catchRecords', '@e2e'],
+        annotation: { type: 'Scenario', description: 'Dashboard works in Welsh' }
+      },
+      async ({ navigationFlow, recordsPage, i18n }) => {
+        await test.step('I am signed in', async () => {
+          await navigationFlow.signIn();
+        });
+
+        await test.step('I have selected "Cymraeg"', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I open "Your catch records"', async () => {
+          await recordsPage.expectOnPage();
+        });
+
+        await test.step('The page heading and "Create a new catch record" button should be in Welsh', async () => {
+          await recordsPage.expectLanguage('cy');
+          await recordsPage.expectTitle(i18n.t('records.title'));
+          await expect(
+            recordsPage.createNewRecordButton(),
+            `Create button to be ${i18n.t('records.createNewRecord')}`
+          ).toBeVisible();
+        });
+
+        await test.step('The table headings should be in Welsh', async () => {
+          const columns = [
+            i18n.t('records.columns.tripEndDate'),
+            i18n.t('records.columns.vessel'),
+            i18n.t('records.columns.status'),
+            i18n.t('records.columns.createdBy')
+          ];
+          await expect(recordsPage.columnHeaders(), `Table headings to be ${columns.join(', ')}`).toHaveText(columns);
+        });
+
+        await test.step('The help sections should be in Welsh', async () => {
+          const helpSections = [i18n.t('records.helpWithCatchRecording'), i18n.t('records.catchRecordStatuses')];
+          await expect(recordsPage.howToRecordSummary(), `Help sections to be ${helpSections.join(', ')}`).toHaveText(
+            helpSections
+          );
+        });
+      }
+    );
   });
 
   test.describe('Authenticated catch-recording journey in Welsh', () => {
@@ -139,7 +230,11 @@ test.describe('Welsh Language', () => {
       'Use service in Welsh',
       {
         tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
-        annotation: { type: 'UAT', description: 'UAT-31' }
+        annotation: [
+          { type: 'Scenario', description: 'Check your details works in Welsh' },
+          { type: 'Scenario', description: 'The confirmation works in Welsh' },
+          { type: 'Scenario', description: 'The whole journey works in Welsh' }
+        ]
       },
       async ({
         createdRecords,
@@ -188,7 +283,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Journey validation errors in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: { type: 'Scenario', description: 'Trip date pages work in Welsh' }
+      },
       async ({ createdRecords, navigationFlow, recordsPage, catchRecordFlow, tripDatePage, i18n }) => {
         void createdRecords;
 
@@ -220,8 +318,122 @@ test.describe('Welsh Language', () => {
     );
 
     test(
+      'Vessel question works in Welsh',
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: { type: 'Scenario', description: 'Vessel question works in Welsh' }
+      },
+      async ({ createdRecords, navigationFlow, recordsPage, selectVesselPage, i18n }) => {
+        void createdRecords;
+
+        await test.step('I am signed in', async () => {
+          await navigationFlow.openRecords();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I open "Which vessel did you use?" and continue without choosing', async () => {
+          await recordsPage.createNewRecordButton().click();
+          await selectVesselPage.expectOnPage();
+          await selectVesselPage.clickSaveAndContinue();
+        });
+
+        await test.step('The question, button and error message should be in Welsh', async () => {
+          await selectVesselPage.expectLanguage('cy');
+          await expect(
+            selectVesselPage.pageHeading(),
+            `Vessel question to be ${i18n.t('selectVessel.heading')}`
+          ).toBeVisible();
+          await expect(
+            selectVesselPage.common.saveAndContinueButton(),
+            `Button to be ${i18n.t('common.saveAndContinue')}`
+          ).toBeVisible();
+          await expect(
+            selectVesselPage.errorSummary(),
+            `Error summary to contain ${i18n.t('selectVessel.errors.vesselRequired')}`
+          ).toContainText(i18n.t('selectVessel.errors.vesselRequired'));
+          await expect(
+            selectVesselPage.errorMessage(),
+            `Inline error to contain ${i18n.t('selectVessel.errors.vesselRequired')}`
+          ).toContainText(i18n.t('selectVessel.errors.vesselRequired'));
+        });
+      }
+    );
+
+    test(
+      'Trip date pages work in Welsh',
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: { type: 'Scenario', description: 'Trip date pages work in Welsh' }
+      },
+      async ({
+        createdRecords,
+        navigationFlow,
+        recordsPage,
+        catchRecordFlow,
+        tripDatePage,
+        tripDepartureDatePage,
+        tripReturnDatePage,
+        i18n
+      }) => {
+        void createdRecords;
+        const referenceDate = new Date();
+        let departureError = '';
+        let returnError = '';
+
+        await test.step('I am signed in', async () => {
+          await navigationFlow.openRecords();
+        });
+
+        await test.step('I have changed the service language to Welsh', async () => {
+          await recordsPage.switchToWelsh();
+        });
+
+        await test.step('I answer the trip date questions and make an error on each', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await tripDatePage.selectSameDate(false);
+          await tripDatePage.clickSaveAndContinue();
+          await tripDepartureDatePage.expectOnPage();
+          await tripDepartureDatePage.clickSaveAndContinue();
+          departureError = await tripDepartureDatePage.errorSummary().innerText();
+          await tripDepartureDatePage.enterDateFrom(daysAgo(2, referenceDate));
+          await tripDepartureDatePage.clickSaveAndContinue();
+          await tripReturnDatePage.expectOnPage();
+          await tripReturnDatePage.enterDateFrom(daysAgo(3, referenceDate));
+          await tripReturnDatePage.clickSaveAndContinue();
+          returnError = await tripReturnDatePage.errorSummary().innerText();
+        });
+
+        await test.step('The questions, field labels and error messages should be in Welsh', async () => {
+          await tripReturnDatePage.expectLanguage('cy');
+          await expect(
+            tripReturnDatePage.pageHeading(),
+            `Return date question to be ${i18n.t('tripDate.returnHeading')}`
+          ).toBeVisible();
+          await expect(tripReturnDatePage.dayInput(), `Day label to be ${i18n.t('common.day')}`).toBeVisible();
+          await expect(tripReturnDatePage.monthInput(), `Month label to be ${i18n.t('common.month')}`).toBeVisible();
+          await expect(tripReturnDatePage.yearInput(), `Year label to be ${i18n.t('common.year')}`).toBeVisible();
+          expect(departureError, `Departure error to contain ${i18n.t('tripDate.errors.departureRequired')}`).toContain(
+            i18n.t('tripDate.errors.departureRequired')
+          );
+          expect(returnError, `Return error to contain ${i18n.t('tripDate.errors.returnBeforeDeparture')}`).toContain(
+            i18n.t('tripDate.errors.returnBeforeDeparture')
+          );
+        });
+      }
+    );
+
+    test(
       'Amend a submitted record in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@amendCatchRecord', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'Viewing and editing work in Welsh' },
+          { type: 'Scenario', description: 'The whole journey works in Welsh' }
+        ]
+      },
       async ({
         createdRecords,
         accountFavourites,
@@ -274,7 +486,10 @@ test.describe('Welsh Language', () => {
 
     test(
       'Resume an unfinished record in Welsh',
-      { tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'] },
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@draftRecords', '@e2e'],
+        annotation: { type: 'Scenario', description: 'Draft record page works in Welsh' }
+      },
       async ({ createdRecords, catchRecordFlow, navigationFlow, recordsPage, draftRecordPage, tripDatePage, i18n }) => {
         void createdRecords;
         let reference = '';
@@ -316,6 +531,143 @@ test.describe('Welsh Language', () => {
 
         await test.step('My previously entered information should be retained', async () => {
           await expect(tripDatePage.yesRadio(), 'Previously answered Yes radio to remain checked').toBeChecked();
+        });
+      }
+    );
+
+    test(
+      'Gear, catch area, species, catch not landed and account pages display Welsh headings and errors',
+      {
+        tag: ['@ui', '@regression', '@welshLanguage', '@e2e'],
+        annotation: [
+          { type: 'Scenario', description: 'Gear pages work in Welsh' },
+          { type: 'Scenario', description: 'Catch area pages work in Welsh' },
+          { type: 'Scenario', description: 'Species pages work in Welsh' },
+          { type: 'Scenario', description: 'Catch landing pages work in Welsh' },
+          { type: 'Scenario', description: 'Your account works in Welsh' }
+        ]
+      },
+      async ({
+        createdRecords,
+        accountFavourites,
+        navigationFlow,
+        catchRecordFlow,
+        recordsPage,
+        accountPage,
+        gearSelectionPage,
+        addGearPage,
+        removeGearPage,
+        statisticalAreaPage,
+        statisticalAreaOtherPage,
+        speciesSelectionPage,
+        addSpeciesPage,
+        removeSpeciesPage,
+        catchNotLandedPage,
+        speciesNotLandedPage,
+        i18n
+      }) => {
+        void createdRecords;
+        test.slow();
+        const port = accountFavourites.port(0);
+        const gear = accountFavourites.gear(0);
+        const species = accountFavourites.speciesCatch(0);
+
+        await test.step('I switch to Welsh and verify Your account labels', async () => {
+          await navigationFlow.openRecords();
+          await recordsPage.switchToWelsh();
+          await navigationFlow.openAccount();
+          await accountPage.expectLanguage('cy');
+          await accountPage.expectOnPage();
+          await expect(
+            accountPage.personalDetailsHeading(),
+            `Personal details heading to be ${i18n.t('account.personalDetailsHeading')}`
+          ).toBeVisible();
+          await expect(
+            accountPage.vesselDetailsHeading(),
+            `Vessel details heading to be ${i18n.t('account.vesselDetailsHeading')}`
+          ).toBeVisible();
+        });
+
+        await test.step('Gear selection, Add gear and Remove gear show Welsh headings and errors', async () => {
+          await catchRecordFlow.startRecord(vessels.testVessel);
+          await catchRecordFlow.enterSameDayTrip();
+          await catchRecordFlow.selectPorts(port, port);
+          await gearSelectionPage.expectLanguage('cy');
+          await gearSelectionPage.expectOnPage();
+          await gearSelectionPage.clickSaveAndContinue();
+          await expect(gearSelectionPage.errorSummary(), 'Welsh gear required error shown').toContainText(
+            i18n.t('gears.errors.selectionRequired')
+          );
+
+          await gearSelectionPage.addGearLink().click();
+          await addGearPage.expectOnPage();
+          await addGearPage.clickSaveAndContinue();
+          await expect(addGearPage.errorSummary(), 'Welsh add gear error shown').toContainText(
+            i18n.t('gears.errors.noneSelected')
+          );
+          await addGearPage.common.backLink().click();
+
+          await gearSelectionPage.removeGearLink().click();
+          await removeGearPage.expectOnPage();
+          await removeGearPage.common.backLink().click();
+        });
+
+        await test.step('Catch area map and Other show Welsh headings, controls and errors', async () => {
+          await catchRecordFlow.selectGears([gear]);
+          await statisticalAreaPage.expectLanguage('cy');
+          await statisticalAreaPage.expectOnPage();
+          await expect(statisticalAreaPage.zoomInButton(), 'Welsh Zoom in button visible').toBeVisible();
+          await expect(statisticalAreaPage.zoomOutButton(), 'Welsh Zoom out button visible').toBeVisible();
+
+          await statisticalAreaPage.clickOther();
+          await statisticalAreaOtherPage.expectOnPage();
+          await statisticalAreaOtherPage.selectAreaRadio(i18n.t('statisticalAreaOther.otherOption'));
+          await statisticalAreaOtherPage.clickSaveAndContinue();
+          await expect(statisticalAreaOtherPage.errorSummary(), 'Welsh area required error shown').toContainText(
+            i18n.t('statisticalAreaOther.errors.alternativeRequired')
+          );
+          await statisticalAreaOtherPage.searchAndSelectAlternativeArea(areas.validCode);
+          await statisticalAreaOtherPage.clickSaveAndContinue();
+        });
+
+        await test.step('Species selection, Add species and Remove species show Welsh headings and errors', async () => {
+          await speciesSelectionPage.expectLanguage('cy');
+          await speciesSelectionPage.expectOnPage();
+          await speciesSelectionPage.clickSaveAndContinue();
+          await expect(speciesSelectionPage.errorSummary(), 'Welsh species required error shown').toContainText(
+            i18n.t('species.errors.noneSelected')
+          );
+
+          await speciesSelectionPage.clickAddSpecies();
+          await addSpeciesPage.expectOnPage();
+          await addSpeciesPage.clickSaveAndContinue();
+          await expect(addSpeciesPage.errorSummary(), 'Welsh add species error shown').toContainText(
+            i18n.t('species.errors.unapproved')
+          );
+          await addSpeciesPage.common.backLink().click();
+
+          await speciesSelectionPage.clickRemoveSpecies();
+          await removeSpeciesPage.expectOnPage();
+          await removeSpeciesPage.common.backLink().click();
+          await catchRecordFlow.enterSpeciesForCurrentGear([species]);
+        });
+
+        await test.step('Catch not landed and Species not landed show Welsh headings and errors', async () => {
+          await catchNotLandedPage.expectLanguage('cy');
+          await catchNotLandedPage.expectOnPage();
+          await catchNotLandedPage.clickSaveAndContinue();
+          await expect(catchNotLandedPage.errorSummary(), 'Welsh catch not landed error shown').toContainText(
+            i18n.t('catchNotLanded.errors.selectionRequired')
+          );
+
+          await catchNotLandedPage.selectCatchNotLanded(true);
+          await catchNotLandedPage.clickSaveAndContinue();
+          await speciesNotLandedPage.expectOnPage();
+          await speciesNotLandedPage.selectSpecies(species.name);
+          await speciesNotLandedPage.clickSaveAndContinue();
+          await expect(speciesNotLandedPage.errorSummary(), 'Welsh weight kept onboard error shown').toContainText(
+            i18n.t('speciesNotLanded.errors.weightRequired')
+          );
         });
       }
     );
