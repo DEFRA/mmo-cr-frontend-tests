@@ -20,7 +20,7 @@ import { type GearSelectionPage } from '../../../pages/gears/gearSelectionPage';
 import { type RecordsPage } from '../../../pages/records/recordsPage';
 import { type ReturnPortPage } from '../../../pages/ports/returnPortPage';
 import { type SelectVesselPage } from '../../../pages/trip/selectVesselPage';
-import { type SigninPage } from '../../../pages/account/sign-in.page';
+import { type SigninPage } from '../../../pages/account/signInPage';
 import { type SpeciesSelectionPage } from '../../../pages/species/speciesSelectionPage';
 import { type StatisticalAreaOtherPage } from '../../../pages/statistical-area/statisticalAreaOtherPage';
 import { type StatisticalAreaPage } from '../../../pages/statistical-area/statisticalAreaPage';

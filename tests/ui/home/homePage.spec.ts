@@ -5,10 +5,10 @@
  * @author Randhir Patel
  * @since 2026-11-16
  */
-import { expect, test } from '../../fixtures/commonfixture';
-import { escapeRegExp } from '../../pages/shared/basePage';
-import { type HomePage } from '../../pages/account/homePage';
-import { externalLinks } from '../../test-data/testData';
+import { expect, test } from '../../../fixtures/commonfixture';
+import { escapeRegExp } from '../../../pages/shared/basePage';
+import { type HomePage } from '../../../pages/account/homePage';
+import { externalLinks } from '../../../test-data/testData';
 
 type LinkCase = {
   name: string;

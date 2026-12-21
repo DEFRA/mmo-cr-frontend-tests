@@ -1,6 +1,6 @@
 import { devices, expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
 import { allure } from 'allure-playwright';
-import { SigninPage } from '../pages/account/sign-in.page';
+import { SigninPage } from '../pages/account/signInPage';
 import { ForgottenPasswordPage } from '../pages/account/forgottenPasswordPage';
 import { ForgottenPasswordCodePage } from '../pages/account/forgottenPasswordCodePage';
 import { HomePage } from '../pages/account/homePage';
