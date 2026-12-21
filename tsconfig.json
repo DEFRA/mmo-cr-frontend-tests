@@ -21,6 +21,7 @@
   "include": [
     "allure-setup.ts",
     "playwright.config.ts",
+    "playwright.integration.config.ts",
     "fixtures/**/*.ts",
     "locales/**/*.ts",
     "pages/**/*.ts",

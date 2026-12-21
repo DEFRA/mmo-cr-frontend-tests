@@ -5,7 +5,7 @@
  * @author Randhir Patel
  * @since 2026-12-17
  */
-import { expect, test } from '../../fixtures/commonfixture';
+import { expect, test } from '../../../fixtures/commonfixture';
 
 test.describe('Common pages', () => {
   test.use({ storageState: { cookies: [], origins: [] } });

@@ -15,6 +15,9 @@ export class ConfirmationPage extends BasePage {
 
   public readonly referenceText = (): Locator => this.confirmationPanel().locator('.govuk-panel__body');
 
+  // GOV.UK panel body: the reference label followed by the reference in bold
+  public readonly reference = (): Locator => this.referenceText().locator('strong');
+
   public readonly whatHappensNextHeading = (): Locator =>
     this.page.getByRole('heading', { name: this.t('confirmation.whatHappensNextHeading') });
 

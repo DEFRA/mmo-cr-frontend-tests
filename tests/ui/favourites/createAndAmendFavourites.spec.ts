@@ -1,7 +1,8 @@
 /**
  * Create and amend favourites.
- * Fishers save, view and remove favourite species, gear and ports, with validation for duplicate and unapproved entries.
- * Favourites offered during catch recording are covered in favouritesInCatchRecording.spec.ts.
+ * Fishers save, view and remove favourite species and ports, with validation for duplicate and unapproved entries.
+ * Favourite gear is covered in gears/addGear.spec.ts and gears/removeFavouriteGear.spec.ts; favourites offered
+ * during catch recording are covered in favouritesInCatchRecording.spec.ts.
  *
  * @author Randhir Patel
  * @since 2026-11-16
@@ -11,10 +12,8 @@ import { type Favourites } from '../helpers/catchRecordFlow';
 import { ports, gears, catchSpecies, errorMessages } from '../../../test-data/testData';
 import { searchTermFor } from '../../../utils/search';
 import { type AccountPage } from '../../../pages/account/accountPage';
-import { type AddGearPage } from '../../../pages/gears/addGearPage';
 import { type AddPortPage } from '../../../pages/ports/addPortPage';
 import { type AddSpeciesPage } from '../../../pages/species/addSpeciesPage';
-import { type RemoveGearPage } from '../../../pages/gears/removeGearPage';
 import { type RemovePortPage } from '../../../pages/ports/removePortPage';
 import { type RemoveSpeciesPage } from '../../../pages/species/removeSpeciesPage';
 import { type FavouritesFlow } from '../helpers/favouritesFlow';
@@ -22,7 +21,6 @@ import { type FavouritesFlow } from '../helpers/favouritesFlow';
 import { type SpeciesFlow } from '../helpers/speciesFlow';
 
 const duplicateSpeciesError = `${catchSpecies.cod.name}${errorMessages.species.duplicateSuffix}`;
-const duplicateGearError = `${gears.setLonglines.name}${errorMessages.gears.duplicateSuffix}`;
 
 // Favourites modified by the tests; removed at sign-in and restored after each test if already saved
 const absentFavourites: Favourites = {
@@ -47,14 +45,6 @@ const saveableFavourites = [
     addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addSpeciesToAccount(catchSpecies.cod.name)
   },
   {
-    kind: 'gear',
-    tag: '@favouriteGear',
-    scenario: 'I add favourite gear with its measurements',
-    searchStep: 'I search for and save approved gear with its required measurements',
-    removeExisting: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.removeGearFromAccount(gears.setLonglines.name),
-    addFavourite: ({ favouritesFlow }: SaveFixtures) => favouritesFlow.addGearToAccount(gears.setLonglines.name)
-  },
-  {
     kind: 'port',
     tag: '@favouritePorts',
     scenario: 'I add a favourite port',
@@ -69,9 +59,7 @@ type DuplicateFixtures = {
   speciesFlow: SpeciesFlow;
   accountPage: AccountPage;
   addSpeciesPage: AddSpeciesPage;
-  addGearPage: AddGearPage;
   addPortPage: AddPortPage;
-  removeGearPage: RemoveGearPage;
 };
 
 const duplicateFavouriteCases = [
@@ -93,24 +81,6 @@ const duplicateFavouriteCases = [
           async () => (await accountPage.getSpeciesCaught()).filter((name) => name === catchSpecies.cod.name).length
         )
         .toBe(1);
-    }
-  },
-  {
-    kind: 'gear',
-    tag: '@favouriteGear',
-    scenario: 'I cannot add the same gear or species twice',
-    errorMatcher: duplicateGearError as string | RegExp,
-    ensureAdded: ({ favouritesFlow }: DuplicateFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
-    attemptDuplicate: async ({ accountPage, addGearPage }: DuplicateFixtures) => {
-      await accountPage.clickAddGear();
-      await addGearPage.gearInput().fill(gears.setLonglines.name);
-      await addGearPage.clickSaveAndContinue();
-    },
-    expectOnAddPage: ({ addGearPage }: DuplicateFixtures) => addGearPage.expectOnPage(),
-    errorSummary: ({ addGearPage }: DuplicateFixtures) => addGearPage.errorSummary(),
-    expectSingleCopy: async ({ accountPage, removeGearPage }: DuplicateFixtures) => {
-      await accountPage.clickRemoveGear();
-      await expect(removeGearPage.gearCheckbox(gears.setLonglines.name), 'Gear checkbox to have count').toHaveCount(1);
     }
   },
   {
@@ -140,7 +110,6 @@ type RemovalFixtures = {
   favouritesFlow: FavouritesFlow;
   accountPage: AccountPage;
   removeSpeciesPage: RemoveSpeciesPage;
-  removeGearPage: RemoveGearPage;
   removePortPage: RemovePortPage;
 };
 
@@ -160,20 +129,6 @@ const removableFavourites = [
     savedValue: (accountPage: AccountPage) => accountPage.speciesCaughtValue()
   },
   {
-    kind: 'gear',
-    tag: '@favouriteGear',
-    scenario: 'I remove favourite gear and species',
-    name: gears.setLonglines.name,
-    haveStep: 'I have favourite gear',
-    ensureAdded: ({ favouritesFlow }: RemovalFixtures) => favouritesFlow.ensureGearAdded(gears.setLonglines.name),
-    chooseToRemove: async ({ accountPage, removeGearPage }: RemovalFixtures) => {
-      await accountPage.clickRemoveGear();
-      await removeGearPage.selectGearToRemove(gears.setLonglines.name);
-    },
-    confirmRemoval: ({ removeGearPage }: RemovalFixtures) => removeGearPage.clickContinue(),
-    savedValue: (accountPage: AccountPage) => accountPage.gearOnboardValue()
-  },
-  {
     kind: 'port',
     tag: '@favouritePorts',
     scenario: 'I remove a favourite port',
@@ -191,24 +146,11 @@ const removableFavourites = [
 
 type AddFavouritePages = {
   accountPage: AccountPage;
-  addGearPage: AddGearPage;
   addSpeciesPage: AddSpeciesPage;
   addPortPage: AddPortPage;
 };
 
 const unapprovedFavourites = [
-  {
-    kind: 'gear',
-    tag: '@favouriteGear',
-    scenario: 'Gear must be chosen from the catalogue',
-    trySaveStep: 'I try to save gear outside the approved catalogue',
-    rejectedStep: 'I must select valid gear from the list',
-    error: errorMessages.gears.unapproved,
-    heading: ({ addGearPage }: AddFavouritePages) => addGearPage.pageHeading(),
-    openAdd: ({ accountPage }: AddFavouritePages) => accountPage.clickAddGear(),
-    enterUnapproved: ({ addGearPage }: AddFavouritePages) => addGearPage.gearInput().fill(gears.unapproved),
-    addPage: ({ addGearPage }: AddFavouritePages) => addGearPage
-  },
   {
     kind: 'species',
     tag: '@favouriteSpecies',
@@ -293,24 +235,13 @@ test.describe('Create and amend favourites', () => {
         tag: ['@ui', '@regression', duplicate.tag],
         annotation: { type: 'Scenario', description: duplicate.scenario }
       },
-      async ({
-        favouritesFlow,
-        speciesFlow,
-        accountPage,
-        addSpeciesPage,
-        addGearPage,
-        addPortPage,
-        removeGearPage,
-        navigationFlow
-      }) => {
+      async ({ favouritesFlow, speciesFlow, accountPage, addSpeciesPage, addPortPage, navigationFlow }) => {
         const fixtures = {
           favouritesFlow,
           speciesFlow,
           accountPage,
           addSpeciesPage,
-          addGearPage,
-          addPortPage,
-          removeGearPage
+          addPortPage
         };
 
         await test.step(`I already have a favourite ${duplicate.kind}`, async () => {
@@ -343,8 +274,8 @@ test.describe('Create and amend favourites', () => {
         tag: ['@ui', '@regression', favourite.tag],
         annotation: { type: 'Scenario', description: favourite.scenario }
       },
-      async ({ favouritesFlow, accountPage, removeSpeciesPage, removeGearPage, removePortPage }) => {
-        const fixtures = { favouritesFlow, accountPage, removeSpeciesPage, removeGearPage, removePortPage };
+      async ({ favouritesFlow, accountPage, removeSpeciesPage, removePortPage }) => {
+        const fixtures = { favouritesFlow, accountPage, removeSpeciesPage, removePortPage };
 
         await test.step(favourite.haveStep, async () => {
           await favourite.ensureAdded(fixtures);
@@ -433,8 +364,8 @@ test.describe('Create and amend favourites', () => {
         tag: ['@ui', '@regression', favourite.tag],
         annotation: { type: 'Scenario', description: favourite.scenario }
       },
-      async ({ accountPage, addGearPage, addSpeciesPage, addPortPage }) => {
-        const pages = { accountPage, addGearPage, addSpeciesPage, addPortPage };
+      async ({ accountPage, addSpeciesPage, addPortPage }) => {
+        const pages = { accountPage, addSpeciesPage, addPortPage };
 
         await test.step(`I am adding a ${favourite.kind} favourite`, async () => {
           await favourite.openAdd(pages);

@@ -340,5 +340,21 @@ export const en = {
     privacyNoticeHeading: 'Privacy notice',
     cookiesHeading: 'Cookies',
     notFoundHeading: 'Page not found'
+  },
+  skippers: {
+    addHeading: 'Do you want to add a skipper for {{vesselName}}?',
+    detailsHeading: 'Enter skipper details',
+    firstName: 'First name',
+    lastName: 'Last name',
+    email: 'Email address (optional)',
+    phoneNumber: 'Phone number (optional)',
+    checkHeading: 'Check skipper details',
+    confirmDetails: 'I confirm the information is complete and correct',
+    submit: 'Submit',
+    confirmationHeading: 'Skipper added for vessel {{vesselName}}',
+    goToAccount: 'Go to account',
+    removeHeading: 'Remove skippers from vessel',
+    removeSelected: 'Remove selected skippers',
+    summaryKey: 'Skippers'
   }
 } as const;

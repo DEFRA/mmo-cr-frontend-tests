@@ -18,3 +18,7 @@ allure-results/
 allure-report/
 test-cases/
 .env
+
+# Integration test run state (per-run signing key, cookie password)
+.integration/
+playwright-report-integration/
