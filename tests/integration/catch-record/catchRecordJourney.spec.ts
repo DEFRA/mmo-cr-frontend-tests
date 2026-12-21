@@ -4,11 +4,11 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { integrationData } from '../../test-data/integrationData';
-import { recordReferencePattern } from '../ui/helpers/catchRecordFlow';
-import { expectStoredPdfReceipt } from './support/artifacts';
-import { testUser } from './support/stack';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { integrationData } from '../../../test-data/integrationData';
+import { recordReferencePattern } from '../../ui/helpers/catchRecordFlow';
+import { expectStoredPdfReceipt } from '../support/artifacts';
+import { testUser } from '../support/stack';
 
 const { ownedVessel, port, gear, gears, area, areaCode, species, speciesList } = integrationData;
 // Another seeded sub-rectangle, so each gear has its own area

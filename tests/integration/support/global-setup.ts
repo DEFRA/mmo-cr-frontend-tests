@@ -5,8 +5,8 @@
  * @since 2026-12-13
  */
 import { randomBytes } from 'node:crypto';
-import { compose, apiAudience, serviceIdentityObjectId, writeRunState, type RunState } from './support/stack';
-import { generateSigningKey, publishOidcDocuments, signAccessToken } from './support/tokens';
+import { compose, apiAudience, serviceIdentityObjectId, writeRunState, type RunState } from './stack';
+import { generateSigningKey, publishOidcDocuments, signAccessToken } from './tokens';
 
 export default function globalSetup(): void {
   const signingKey = generateSigningKey();

@@ -6,7 +6,7 @@
  */
 import { rmSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { compose, oidcGeneratedDir, readRunState, removeRunState } from './support/stack';
+import { compose, oidcGeneratedDir, readRunState, removeRunState } from './stack';
 
 export default function globalTeardown(): void {
   if (process.env.INTEGRATION_KEEP_STACK === '1') {

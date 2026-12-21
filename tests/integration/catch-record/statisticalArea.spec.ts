@@ -4,8 +4,8 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { integrationData, seededReferenceData } from '../../test-data/integrationData';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { integrationData, seededReferenceData } from '../../../test-data/integrationData';
 
 const { ownedVessel, port, gears, area } = integrationData;
 

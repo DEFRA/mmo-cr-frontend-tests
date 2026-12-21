@@ -5,9 +5,9 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { integrationData } from '../../test-data/integrationData';
-import { stackService } from './support/stack';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { integrationData } from '../../../test-data/integrationData';
+import { stackService } from '../support/stack';
 
 const { ownedVessel } = integrationData;
 

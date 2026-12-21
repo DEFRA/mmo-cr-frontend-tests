@@ -5,8 +5,8 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { readSession } from './support/session';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { readSession } from '../support/session';
 
 const protectedPaths = ['/records', '/account', '/select-vessel', '/add-port', '/check-answers'];
 const publicPaths = ['/', '/cookies', '/privacy-notice'];

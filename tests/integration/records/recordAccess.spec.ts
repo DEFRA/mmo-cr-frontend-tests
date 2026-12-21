@@ -5,8 +5,8 @@
  * @since 2026-12-19
  */
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '../../fixtures/integrationFixture';
-import { integrationData } from '../../test-data/integrationData';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { integrationData } from '../../../test-data/integrationData';
 
 const { ownedVessel, port, gears, area, speciesList } = integrationData;
 

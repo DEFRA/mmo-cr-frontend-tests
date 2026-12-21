@@ -5,9 +5,9 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { checkAnswers } from '../../test-data/testData';
-import { integrationData } from '../../test-data/integrationData';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { checkAnswers } from '../../../test-data/testData';
+import { integrationData } from '../../../test-data/integrationData';
 
 const { ownedVessel, ports, gears, area, speciesList } = integrationData;
 const keys = checkAnswers.summaryKeys;

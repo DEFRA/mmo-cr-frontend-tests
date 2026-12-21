@@ -3,7 +3,7 @@
 #
 # Real frontend + real backends + real Mongo/Redis/S3 emulator. Only Entra ID is
 # replaced, by a static OIDC stub (discovery document + JWKS) whose signing key is
-# generated per run by tests/integration/global-setup.ts.
+# generated per run by tests/integration/support/global-setup.ts.
 #
 # Uses published images by default. To build from the sibling repos in
 # mmo-cr-workspace instead, add `-f compose.integration.local.yml`.

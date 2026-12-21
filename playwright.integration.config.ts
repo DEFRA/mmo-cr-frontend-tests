@@ -15,8 +15,8 @@ export default defineConfig({
   ...(reuseStack
     ? {}
     : {
-        globalSetup: './tests/integration/global-setup.ts',
-        globalTeardown: './tests/integration/global-teardown.ts'
+        globalSetup: './tests/integration/support/global-setup.ts',
+        globalTeardown: './tests/integration/support/global-teardown.ts'
       }),
   forbidOnly: !!process.env.CI,
   retries: 0,

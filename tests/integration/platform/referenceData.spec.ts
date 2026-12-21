@@ -4,8 +4,8 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { seededReferenceData } from '../../test-data/integrationData';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { seededReferenceData } from '../../../test-data/integrationData';
 
 test.describe('Reference data', { tag: '@integration' }, () => {
   test('signed-in user sees the seeded vessels on the select vessel page', async ({ page, selectVesselPage }) => {

@@ -5,9 +5,9 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { integrationData, seededReferenceData } from '../../test-data/integrationData';
-import { testUser } from './support/stack';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { integrationData, seededReferenceData } from '../../../test-data/integrationData';
+import { testUser } from '../support/stack';
 
 const { ownedVessel, skipperOnlyVessel, port, gears, speciesList } = integrationData;
 const skipper = {

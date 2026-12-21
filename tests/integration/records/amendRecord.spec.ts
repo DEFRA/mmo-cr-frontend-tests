@@ -5,10 +5,10 @@
  *
  * @since 2026-12-13
  */
-import { expect, test } from '../../fixtures/integrationFixture';
-import { amendReason, checkAnswers, recordStatuses } from '../../test-data/testData';
-import { integrationData, isoDate } from '../../test-data/integrationData';
-import { daysAgo } from '../ui/helpers/catchRecordFlow';
+import { expect, test } from '../../../fixtures/integrationFixture';
+import { amendReason, checkAnswers, recordStatuses } from '../../../test-data/testData';
+import { integrationData, isoDate } from '../../../test-data/integrationData';
+import { daysAgo } from '../../ui/helpers/catchRecordFlow';
 
 const { ownedVessel, port, gears, area, speciesList } = integrationData;
 
