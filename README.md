@@ -23,6 +23,7 @@ not included in the automated browser matrix until an IE11-compatible test appro
   - [Running the tests](#running-the-tests)
 - [Requirements of CDP Environment Tests](#requirements-of-cdp-environment-tests)
 - [Running on GitHub](#running-on-github)
+- [Branch naming](#branch-naming)
 - [Licence](#licence)
   - [About the licence](#about-the-licence)
 
@@ -244,6 +245,26 @@ Steps:
 By default, the provided workflow will run when triggered manually from GitHub or when triggered by another workflow.
 
 If you want to use the repository exclusively for running docker composed based test suites consider disabling the `publish.yml` workflow.
+
+## Branch naming
+
+Use this format for new branches:
+
+```text
+<type>/CRAR-<issue-number>-<short-kebab-case-description>
+```
+
+Use a lowercase type such as `feature`, `fix`, `chore`, `docs`, `test` or `refactor`. Keep the issue key uppercase
+(`CRAR-123`) and separate the words in a short, lowercase description with hyphens. Do not use spaces, underscores or
+mixed-case descriptions. For work without a CRAR issue, omit the issue key and number.
+
+Examples:
+
+- `feature/CRAR-123-add-junit-playwright-reporter`
+- `fix/CRAR-540-fix-automation-pipeline`
+- `chore/add-pr-summary-template` (no CRAR issue)
+
+Existing branches may use older formats; apply this standard to new branches.
 
 ## Licence
 
