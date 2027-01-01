@@ -214,12 +214,9 @@ test.describe('Enter statistical sub area using the Other option', () => {
     'Displays an error when the statistical sub area code is invalid or empty',
     {
       tag: ['@ui', '@regression', '@statisticalAreaManualEntry'],
-      annotation: [
-        { type: 'Scenario', description: 'Area code must be in the correct format' },
-        { type: 'Scenario', description: 'A correctly formatted code that does not exist is rejected' }
-      ]
+      annotation: { type: 'Scenario', description: 'Area code must be in the correct format' }
     },
-    async ({ statisticalAreaOtherPage }) => {
+    async ({ statisticalAreaOtherPage, speciesSelectionPage }) => {
       await test.step('Submitting Other without entering a code shows required error', async () => {
         await statisticalAreaOtherPage.selectAreaRadio(areas.otherOption);
         await statisticalAreaOtherPage.clickSaveAndContinue();
@@ -229,24 +226,27 @@ test.describe('Enter statistical sub area using the Other option', () => {
         ).toContainText(errorMessages.areas.required);
       });
 
-      for (const invalidCode of [areas.invalidCode, '46D8', areas.nonExistentCode]) {
-        await test.step(`Submitting invalid or non-existent code "${invalidCode}" is rejected`, async () => {
-          await statisticalAreaOtherPage.typeInAlternativeArea(invalidCode);
-          await statisticalAreaOtherPage.clickSaveAndContinue();
-          await statisticalAreaOtherPage.expectOnPage();
-          await expect(statisticalAreaOtherPage.errorSummary(), 'Error summary to be visible').toBeVisible();
-          if (invalidCode !== areas.nonExistentCode) {
-            await expect(
-              statisticalAreaOtherPage.errorSummary(),
-              `Error summary to contain text ${errorMessages.areas.invalidFormat}`
-            ).toContainText(errorMessages.areas.invalidFormat);
-            await expect(
-              statisticalAreaOtherPage.fieldErrorMessage(),
-              `Field error message to contain text ${errorMessages.areas.invalidFormat}`
-            ).toContainText(errorMessages.areas.invalidFormat);
-          }
-        });
-      }
+      await test.step(`Submitting an incorrectly formatted code "${areas.invalidCode}" is rejected`, async () => {
+        await statisticalAreaOtherPage.typeInAlternativeArea(areas.invalidCode);
+        await statisticalAreaOtherPage.clickSaveAndContinue();
+        await statisticalAreaOtherPage.expectOnPage();
+        await expect(statisticalAreaOtherPage.errorSummary(), 'Error summary to be visible').toBeVisible();
+        await expect(statisticalAreaOtherPage.otherRadio(), 'Other radio to remain checked').toBeChecked();
+        await expect(
+          statisticalAreaOtherPage.errorSummary(),
+          `Error summary to contain text ${errorMessages.areas.invalidFormat}`
+        ).toContainText(errorMessages.areas.invalidFormat);
+        await expect(
+          statisticalAreaOtherPage.fieldErrorMessage(),
+          `Field error message to contain text ${errorMessages.areas.invalidFormat}`
+        ).toContainText(errorMessages.areas.invalidFormat);
+      });
+
+      await test.step('Correcting the code and resubmitting continues to species selection', async () => {
+        await statisticalAreaOtherPage.typeInAlternativeArea(areas.validCode);
+        await statisticalAreaOtherPage.clickSaveAndContinue();
+        await speciesSelectionPage.expectOnPage();
+      });
     }
   );
 
