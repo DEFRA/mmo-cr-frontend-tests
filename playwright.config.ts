@@ -39,12 +39,8 @@ const configuredAccounts = getConfiguredTestAccounts();
 const parallelWorkers = Number(process.env.PLAYWRIGHT_WORKERS) || 1;
 
 /* Ensure storageState files exist for every configured account even when --grep skips setup. */
-if (configuredAccounts.length === 0) {
-  ensureAuthStorageFile(getAuthFilePath(environmentName, 'user1'));
-} else {
-  for (const account of configuredAccounts) {
-    ensureAuthStorageFile(getAuthFilePath(environmentName, account.id));
-  }
+for (const account of configuredAccounts) {
+  ensureAuthStorageFile(getAuthFilePath(environmentName, account.id));
 }
 
 /**
@@ -128,6 +124,10 @@ export default defineConfig({
       testDir: './tests/ui',
       dependencies: ['setup'],
       use: { ...devices['Desktop Safari'], viewport: hdViewport }
+    },
+    {
+      name: 'unit',
+      testDir: './tests/unit'
     },
     {
       name: 'api',

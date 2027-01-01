@@ -4,7 +4,7 @@
  * @author Randhir Patel
  * @since 2026-11-30
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { expect, test as setup } from '../fixtures/commonfixture';
 import { getAuthFilePath, getConfiguredTestAccounts, getEnvironmentName } from '../utils/testAccounts';
@@ -15,13 +15,8 @@ const configuredAccounts = getConfiguredTestAccounts();
 setup.use({ storageState: { cookies: [], origins: [] } });
 setup.describe.configure({ mode: 'serial' });
 
-if (configuredAccounts.length === 0) {
-  setup('Authenticate test user and save storageState', { tag: ['@smoke', '@regression', '@e2e'] }, async () => {
-    const authFile = getAuthFilePath(environmentName, 'user1');
-    mkdirSync(dirname(authFile), { recursive: true });
-    writeFileSync(authFile, JSON.stringify({ cookies: [], origins: [] }));
-  });
-} else {
+// With no configured accounts nothing is written; tests that need sign-in fail with a clear configuration error
+if (configuredAccounts.length > 0) {
   for (const account of configuredAccounts) {
     const title =
       configuredAccounts.length === 1

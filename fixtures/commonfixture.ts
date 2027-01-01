@@ -46,6 +46,7 @@ import {
   getEnvironmentName,
   getNamedTestAccount,
   getTestAccount,
+  requireTestAccount,
   type TestAccount
 } from '../utils/testAccounts';
 import { MapFlow } from '../tests/ui/helpers/mapFlow';
@@ -175,7 +176,7 @@ export const test = base.extend<CommonFixtures>({
   testUser: [undefined, { option: true }],
   storageState: async ({ testUser }, use, testInfo) => {
     const environmentName = getEnvironmentName();
-    const accountId = testUser ?? getTestAccount(testInfo.parallelIndex)?.id ?? 'user1';
+    const { id: accountId } = requireTestAccount(testUser, testInfo.parallelIndex);
     const authFile = getAuthFilePath(environmentName, accountId);
     ensureAuthStorageFile(authFile);
     await use(authFile);
