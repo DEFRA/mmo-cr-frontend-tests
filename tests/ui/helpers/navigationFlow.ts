@@ -207,7 +207,8 @@ export class NavigationFlow {
     if (await gearSelectionPage.pageHeading().isVisible()) {
       const savedGearCheckbox = gearSelectionPage.gearCheckbox(gearName).first();
       if (await savedGearCheckbox.isVisible()) {
-        await savedGearCheckbox.check();
+        // Fills any empty measurement fields revealed by the selection (e.g. hooks for longlines)
+        await gearSelectionPage.selectGear(gearName);
         await gearSelectionPage.clickSaveAndContinue();
         return;
       }
